@@ -65,7 +65,7 @@ Note: the draft does NOT use `ParchShell` — the screenshots have their own hea
 |---|---|---|---|
 | Step circles indicator | `_components/StepIndicator.tsx` | No wizard/progress UI exists | yes — any multi-step flow will need it |
 | Chip single-select | `_components/ChipSelect.tsx` | No chip/tag selector exists | yes |
-| Slide-out info panel (tabs, fullscreen) | `_components/InfoPanel.tsx` | `InkModal` is a centered modal, not a side panel | maybe — useful for help/guidance panels |
+| Info panel — "codex" parchment scroll with wooden rollers that unrolls from the right (one continuous sheet, tabs, fullscreen, Esc/focus trap) | `_components/InfoPanel.tsx` + `_components/info-panel.css` | `InkModal` has no tabs / fullscreen layout | maybe — useful for help/guidance panels |
 | Wizard bottom bar (autosave + prev/next + hint) | `_components/WizardNav.tsx` | No wizard exists | yes (with the indicator) |
 | Per-step page frame | `_components/DraftFrame.tsx` | `ParchShell` has a fixed sub and a language switcher, which the design omits | maybe — if more wizard pages appear |
 | Avatar picker modal | `_components/PhotoPicker.tsx` | `InkModal` doesn't give this grid/radio layout; no avatar picker exists | maybe |
@@ -73,8 +73,11 @@ Note: the draft does NOT use `ParchShell` — the screenshots have their own hea
 | Setting-calendar helpers | `_components/settingCalendar.ts` | No calendar utility exists | yes — move to `src/utils/` |
 | `Field` / `SectionHeading` / `StepHeading` / `InfoButton` / `PhotoCircle` / `StepTerms` / `StepStory` | `_components/` | Small compositions of existing classes | no (trivial) |
 | `PreviewBar` | `_components/PreviewBar.tsx` | Draft-only tool | no — remove when promoting |
+| Bloodline 3-level selector (type → dominant + secondary → sub-race/spirit) | `_components/BloodlineSelect.tsx` | `ChipSelect` has no icon/description cards or disabled option; inline SVG icons because the repo has no icon package | maybe |
 
 New colours / fonts / spacing / animations / CSS (anything beyond `docs/ai/COMPONENTS.md`):
+- `_components/identity.css` (step 3 only, imported by `StepIdentity.tsx`): portrait column, name-format panel + live preview, bloodline cards, `bloodline-enter` fade-up keyframe. Existing palette and fonts only. Kept in the draft because drafts may not edit `globals.css`.
+- `_components/info-panel.css` (imported by `InfoPanel.tsx`): unrolling scroll (two wooden rollers, scaleX from the right), backdrop fade, stacked-sheet edges, one continuous sheet (no spine). Existing palette and fonts only.
 - none — only Tailwind arbitrary values with the existing palette. Kimi's `.info-scroll-panel` slide-in keyframe was NOT ported (it is not in `globals.css`); the panel uses a Tailwind `transition-transform` instead.
 
 ## 5. Needs dev (couldn't be done inside the draft)
@@ -85,6 +88,7 @@ New colours / fonts / spacing / animations / CSS (anything beyond `docs/ai/COMPO
 - Guest access: confirm the wizard really is public/no-auth (per request) and what happens on submit for a guest (account linking?).
 - Setting-year numbering is a placeholder (`CURRENT_SETTING_YEAR = 340`, anchor real year 2026 → two setting years per real year). The lore team has not finalised it; change it in one place (`settingCalendar.ts`).
 - Move `settingCalendar.ts` to `src/utils/` and the long Thai copy in `_mock/guideContent.ts` to `messages/th|en/*.json`.
+- `.info-open-shift` in `src/styles/globals.css` (~line 755) is no longer used (the info panel is now a centred dialog) — dev may delete it.
 - `getBirthInfo` falls back to `todaySetting()` (real "now") when age is empty — fine for a draft, but the backend should own the birth-year rule.
 
 ## 6. Page states
@@ -154,3 +158,6 @@ User actions that will need an endpoint:
 | – | 2026-10-15 | Status synced to `ready-for-dev` and files re-synced to round 2 to match `DESIGN-REQUEST.md` (CONTEXT.md still said `designing` / round 1). The approval itself was not recorded here: confirm with the designer. | Consistency fix |
 | 3 | 2026-10-16 | Filled the missing info from the Kimi reference: steps 1–2, real calendar + both date lines, bloodline cascade (half-beast race / nymph spirit), name validation, 8-avatar picker, per-step gating with hints, info panel with 3 topics + Story Intro tab + fullscreen, localStorage autosave, review step updates, draft-only Preview bar. Status set back to `designing`. | Designer asked to fill the missing info from the Kimi version |
 | 4 | 2026-10-16 | รูปแบบการแสดงชื่อ in step 3 rebuilt exactly like Kimi `IdentityStep` (full-width dashed box, two checkboxes, name preview on the right); round-2 star design removed. Status stays `designing`. | Designer asked to follow the Kimi folder exactly |
+| 5 | 2026-11-29 | Step 3 layout updated: portrait column with label and one-line pick button, name-format panel with radio semantics and a live preview (shows the Thai reading too), bloodline as 3 numbered levels with cards, new **สายเลือดรอง** (`secondary`, required when mixed, can't match dominant; shown in review). Section heading renamed "สายเลือด" so it no longer repeats the stage-1 title; the duplicate info pill on stage 2 removed. | Designer screenshots + reference code |
+| 6 | 2026-11-29 | Info panel ("รายละเอียด") changed from a right slide-out to a centred codex dialog: dark book spine (volume, topic icon, wax seal; hidden on mobile), eyebrow + title + caption, round expand/close buttons, numbered sections, underline tabs, footer. Backdrop click / Esc closes, focus is trapped and returned. The page no longer shifts left while it is open. | Designer screenshots + reference code |
+| 7 | 2026-11-29 | Info panel: dark book spine (ARCANE VALE · VOL., topic icon, wax seal) removed on all screen sizes. Panel is now a hanging scroll anchored right: two wooden rollers, the paper unrolls right→left (free roller travels with it), text fades in after. One continuous sheet. | User request + reference screenshots |

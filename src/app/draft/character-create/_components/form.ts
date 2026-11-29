@@ -34,6 +34,8 @@ export interface CharacterForm {
   settingMonth: number
   bloodlineType: string
   dominant: string
+  /** second bloodline when bloodlineType = "mixed" (never equal to dominant) */
+  secondary: string
   beastRace: string
   nymphSpirit: string
   hairColor: string
@@ -66,6 +68,7 @@ export function defaultForm(): CharacterForm {
     settingMonth: -1,
     bloodlineType: "",
     dominant: "",
+    secondary: "",
     beastRace: "",
     nymphSpirit: "",
     hairColor: "",
@@ -226,6 +229,7 @@ export function validateIdentity(form: CharacterForm): StepCheck {
     return { valid: false, hint: form.birthMode === "" ? "กรุณาเลือกรูปแบบวันเกิด" : "กรุณาระบุวันเกิดให้ครบถ้วน" }
   if (form.bloodlineType === "") return { valid: false, hint: "กรุณาเลือกประเภทสายเลือด" }
   if (form.dominant === "") return { valid: false, hint: "กรุณาเลือกสายเลือดเด่น" }
+  if (form.bloodlineType === "mixed" && form.secondary === "") return { valid: false, hint: "กรุณาเลือกสายเลือดรอง" }
   if (needsBeast && form.beastRace === "") return { valid: false, hint: "กรุณาเลือกสายพันธุ์ของฮาล์ฟบีสต์" }
   if (needsNymph && form.nymphSpirit === "") return { valid: false, hint: "กรุณาเลือกจิตวิญญาณของนิมฟ์" }
   return { valid: true, hint: null }

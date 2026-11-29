@@ -157,9 +157,8 @@ export default function CharacterCreateDraftPage() {
   return (
     <>
       <DraftFrame sub={sub} title={STEP_TITLE[index]}>
-        {/* content shifts left while the info panel is open (left/relative, not transform: a transform would
-            re-anchor the fixed photo-picker modal to this wrapper instead of the viewport) */}
-        <div className={`relative transition-[left] duration-300 ${info.open ? "info-open-shift" : "left-0"}`}>
+        {/* the info panel is a centred dialog now, so the page no longer shifts while it is open */}
+        <div className="relative">
           <div className="wizard-stage">
             <StepIndicator current={step} total={TOTAL_STEPS} labels={STEP_TITLE} onStep={goToStep} />
             <div className="wizard-sheet-column">

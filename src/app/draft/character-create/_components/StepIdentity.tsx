@@ -1,8 +1,8 @@
 import { useState } from "react"
 import Field from "./Field"
+import BloodlineSelect from "./BloodlineSelect"
 import ChipSelect from "./ChipSelect"
 import SectionHeading from "./SectionHeading"
-import InfoButton from "./InfoButton"
 import NameRules from "./NameRules"
 import PhotoCircle from "./PhotoCircle"
 import PhotoPicker from "./PhotoPicker"
@@ -15,16 +15,9 @@ import {
   type FormPatch,
 } from "./form"
 import { SETTING_MONTHS, monthsForSeason, seasonInfo, seasonsForDay, type SettingSeasonKey } from "./settingCalendar"
-import {
-  BEAST_RACES,
-  BIRTH_MODES,
-  BLOODLINE_TYPES,
-  DOMINANT_BLOODLINES,
-  NAME_FORMATS,
-  NYMPH_SPIRITS,
-  PHOTO_PRESETS,
-} from "../_mock/options"
+import { BIRTH_MODES, NAME_FORMATS, PHOTO_PRESETS } from "../_mock/options"
 import type { InfoTopicKey } from "../_mock/guideContent"
+import "./identity.css"
 
 interface StepIdentityProps {
   form: CharacterForm
@@ -59,23 +52,24 @@ export default function StepIdentity({ form, onChange, onOpenInfo }: StepIdentit
     <div className="space-y-8">
       {/* profile picture + names */}
       <section>
-      <div className="grid gap-8 sm:grid-cols-[200px_1fr]">
-        <div className="flex flex-col items-center gap-3">
+      <div className="identity-profile-grid">
+        <div className="identity-photo-column">
+          <p className="identity-photo-label">CHARACTER PORTRAIT</p>
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
             aria-label="เลือกรูปภาพโปรไฟล์"
-            className="transition hover:opacity-85"
+            className="identity-photo-button"
           >
             <PhotoCircle photo={form.photo} />
           </button>
-          <button type="button" onClick={() => setPickerOpen(true)} className="parch-btn-outline px-5 py-2 text-sm">
-            เลือกรูปภาพโปรไฟล์
+          <button type="button" onClick={() => setPickerOpen(true)} className="identity-photo-pick">
+            {form.photo ? "เปลี่ยนรูปโปรไฟล์" : "เลือกรูปโปรไฟล์"}
           </button>
         </div>
 
-        <div className="space-y-5">
-          <div className="grid gap-5 sm:grid-cols-2">
+        <div className="identity-name-fields">
+          <div className="identity-name-row">
             <Field id="cc-first-name" label="ชื่อ (ภาษาอังกฤษ)">
               <input
                 id="cc-first-name"
@@ -122,30 +116,42 @@ export default function StepIdentity({ form, onChange, onOpenInfo }: StepIdentit
               </>
             )}
           </Field>
-          <p className="font-ui text-[11.5px] leading-relaxed text-[#a68d5f]">
+          <p className="identity-name-note">
+            <span aria-hidden="true">✦</span>
             ชื่อ Display Name ที่แสดงต่อสาธารณะจะใช้เป็นภาษาอังกฤษ — ส่วนภาษาไทยเป็นคำอ่านของชื่อนั้น
           </p>
         </div>
       </div>
 
-      {/* display-name format — same markup as the Kimi reference app */}
-      <div className="mt-6 border border-dashed border-[#c9ad77] bg-[#efe3c6]/30 p-4">
-        <p className="parch-label mb-3">รูปแบบการแสดงชื่อ (เลือก 1 รูปแบบ)</p>
-        <div className="flex flex-wrap items-center gap-4">
-          {NAME_FORMATS.map((f) => (
-            <label key={f.id} className="flex cursor-pointer items-center gap-2.5">
-              <input
-                type="checkbox"
-                className="parch-check"
-                checked={form.nameFormat === f.id}
-                onChange={() => onChange({ nameFormat: f.id })}
-              />
-              <span className="font-ui text-[13px] text-[#5d4626]">{f.label}</span>
-            </label>
-          ))}
-          <span className="ml-auto font-display text-lg text-[#3a2c1a]">
-            {displayName || <span className="font-ui text-[12px] text-[#a68d5f]">ตัวอย่างจะปรากฏเมื่อกรอกชื่อ</span>}
-          </span>
+      {/* display-name format + live preview */}
+      <div className="name-format-panel">
+        <div className="name-format-header">
+          <p className="parch-label" id="cc-name-format-label">รูปแบบการแสดงชื่อ</p>
+          <span>เลือก 1 รูปแบบ</span>
+        </div>
+        <div className="name-format-layout">
+          <div className="name-format-options" role="radiogroup" aria-labelledby="cc-name-format-label">
+            {NAME_FORMATS.map((f) => (
+              <label key={f.id} className={`name-format-option ${form.nameFormat === f.id ? "is-selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="cc-name-format"
+                  className="parch-check"
+                  checked={form.nameFormat === f.id}
+                  onChange={() => onChange({ nameFormat: f.id })}
+                />
+                <span>{f.label}</span>
+              </label>
+            ))}
+          </div>
+          <div className="name-format-preview" aria-live="polite">
+            <span className="name-format-preview-label">LIVE PREVIEW · ชื่อในสมุดทะเบียน</span>
+            <p className={`name-format-preview-name ${displayName ? "has-name" : ""}`}>
+              {displayName || "ตัวอย่างจะปรากฏเมื่อกรอกชื่อ"}
+            </p>
+            {form.nameTh.trim() && <p className="name-format-preview-th">อ่านว่า “{form.nameTh.trim()}”</p>}
+            <span className="name-format-preview-rule" aria-hidden="true">✦</span>
+          </div>
         </div>
       </div>
       </section>
@@ -267,60 +273,8 @@ export default function StepIdentity({ form, onChange, onOpenInfo }: StepIdentit
 
       {/* bloodline */}
       <section className="space-y-5">
-        <SectionHeading title="ประเภทสายเลือด" onDetail={() => onOpenInfo("bloodline")} />
-        <ChipSelect
-          options={BLOODLINE_TYPES}
-          value={form.bloodlineType}
-          onChange={(id) => onChange({ bloodlineType: id })}
-          ariaLabel="ประเภทสายเลือด"
-        />
-
-        {form.bloodlineType !== "" && (
-          <div className="space-y-5 border-l-2 border-[#b89a63] pl-5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <p className="parch-label">สายเลือดเด่น (Dominant Bloodline)</p>
-                <InfoButton label="ข้อมูลสายเลือดเด่น" onClick={() => onOpenInfo("bloodline")} />
-              </div>
-              <ChipSelect
-                options={DOMINANT_BLOODLINES}
-                value={form.dominant}
-                onChange={(id) =>
-                  onChange({
-                    dominant: id,
-                    beastRace: id === "halfbeast" ? form.beastRace : "",
-                    nymphSpirit: id === "nymph" ? form.nymphSpirit : "",
-                  })
-                }
-                ariaLabel="สายเลือดเด่น"
-              />
-            </div>
-
-            {form.dominant === "halfbeast" && (
-              <div className="space-y-3 border-l-2 border-[#c9ad77] pl-5">
-                <p className="parch-label">เลือกสายพันธุ์ (ฮาล์ฟบีสต์)</p>
-                <ChipSelect
-                  options={BEAST_RACES}
-                  value={form.beastRace}
-                  onChange={(id) => onChange({ beastRace: id })}
-                  ariaLabel="สายพันธุ์ของฮาล์ฟบีสต์"
-                />
-              </div>
-            )}
-
-            {form.dominant === "nymph" && (
-              <div className="space-y-3 border-l-2 border-[#c9ad77] pl-5">
-                <p className="parch-label">เลือกจิตวิญญาณ (นิมฟ์)</p>
-                <ChipSelect
-                  options={NYMPH_SPIRITS}
-                  value={form.nymphSpirit}
-                  onChange={(id) => onChange({ nymphSpirit: id })}
-                  ariaLabel="จิตวิญญาณของนิมฟ์"
-                />
-              </div>
-            )}
-          </div>
-        )}
+        <SectionHeading title="สายเลือด" onDetail={() => onOpenInfo("bloodline")} />
+        <BloodlineSelect form={form} onChange={onChange} />
       </section>
 
       {pickerOpen && (

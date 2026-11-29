@@ -106,6 +106,9 @@ export default function StepReview({ form }: StepReviewProps) {
         <ReviewRow label="อายุ" value={form.age.trim() ? `${form.age.trim()} ปี` : "—"} />
         <ReviewRow label="ประเภทสายเลือด" value={optionLabel(BLOODLINE_TYPES, form.bloodlineType)} />
         <ReviewRow label="สายเลือดเด่น" value={dominantLine} />
+        {form.bloodlineType === "mixed" && (
+          <ReviewRow label="สายเลือดรอง" value={optionLabel(DOMINANT_BLOODLINES, form.secondary)} />
+        )}
         <ReviewRow label="สีผม / สีตา / สีผิว" value={colors} />
         <ReviewRow label="กลิ่นประจำตัว" value={form.scent.trim() || "—"} />
         <ReviewRow label="ส่วนสูง / น้ำหนัก" value={size} />
