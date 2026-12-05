@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ParchShell, Flourish, InkDivider, WaxSeal, SheetCorners, PasswordInput } from '@/components/Parchment';
 import { useRouter } from 'next/navigation';
 import { routes, DRAFT_PREFIX } from '@/config/routes';
@@ -155,7 +155,8 @@ function PriceRow({ label, price }: { label: string; price: string }) {
 /* main page                                                           */
 /* ------------------------------------------------------------------ */
 
-type View = 'select' | 'create' | 'buy-slot';
+type View = 'select' | 'create' | 'buy-slot' | 'checkout';
+type Order = { price: number; item: string; back: View };
 type Modal =
   | { type: 'locked'; char: Character }
   | { type: 'restore'; char: Character }
@@ -177,6 +178,12 @@ export default function AccountDraftPage() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [wayfarerInfo, setWayfarerInfo] = useState(false);
   const [slotsFullDraft, setSlotsFullDraft] = useState(false);
+  const [order, setOrder] = useState<Order>({ price: 80, item: '1 สล็อตตัวละคร', back: 'buy-slot' });
+  const goCheckout = (price: number, item: string, back: View) => {
+    setModal(null);
+    setOrder({ price, item, back });
+    setView('checkout');
+  };
 
   /* account menu state */
   const [username, setUsername] = useState('wanderer_01');
@@ -267,15 +274,15 @@ export default function AccountDraftPage() {
           </p>
           <div className="grid gap-6 sm:grid-cols-3">
             {[
-              { n: 1, price: '฿80', note: 'สล็อตเดียว' },
-              { n: 3, price: '฿210', note: 'คุ้มกว่า · ลด 12%' },
-              { n: 5, price: '฿320', note: 'สำหรับนักสร้างตัวละคร' },
+              { n: 1, price: '฿80', amount: 80, note: 'สล็อตเดียว' },
+              { n: 3, price: '฿210', amount: 210, note: 'คุ้มกว่า · ลด 12%' },
+              { n: 5, price: '฿320', amount: 320, note: 'สำหรับนักสร้างตัวละคร' },
             ].map((p) => (
               <div key={p.n} className="parch-sheet relative p-7 text-center">
                 <p className="parch-label">{p.n} สล็อต</p>
                 <p className="font-display mt-2 text-4xl text-[#3a2c1a]">{p.price}</p>
                 <p className="mt-2 font-ui text-[12px] text-[#8a7350]">{p.note}</p>
-                <button type="button" className="parch-btn mt-5 w-auto px-8" onClick={() => setView('select')}>
+                <button type="button" className="parch-btn mt-5 w-auto px-8" onClick={() => goCheckout(p.amount, `${p.n} สล็อตตัวละคร`, 'buy-slot')}>
                   เลือกแพ็กเกจนี้
                 </button>
               </div>
@@ -283,6 +290,15 @@ export default function AccountDraftPage() {
           </div>
           <p className="mt-8 text-center font-ui text-[12px] text-[#a68d5f]">(หน้าตัวอย่าง — ระบบชำระเงินจริงยังไม่เชื่อมต่อ)</p>
         </div>
+      </ParchShell>
+    );
+  }
+
+  /* ================= checkout page ================= */
+  if (view === 'checkout') {
+    return (
+      <ParchShell title="ชำระเงิน" sub="— The Treasury · Checkout —" onBack={() => setView(order.back)}>
+        <CheckoutView order={order} onDone={() => setView('select')} />
       </ParchShell>
     );
   }
@@ -527,7 +543,7 @@ export default function AccountDraftPage() {
             <button type="button" onClick={() => setModal({ type: 'locked', char: modal.char })} className="parch-btn-outline px-6 py-2.5 text-sm">
               ย้อนกลับ
             </button>
-            <button type="button" onClick={() => setModal(null)} className="parch-btn w-auto px-8">
+            <button type="button" onClick={() => goCheckout(150, `กู้คืนตัวละคร · ${modal.char.name}`, 'select')} className="parch-btn w-auto px-8">
               ยืนยันการกู้คืน
             </button>
           </div>
@@ -555,7 +571,7 @@ export default function AccountDraftPage() {
             <button type="button" onClick={() => setModal({ type: 'locked', char: modal.char })} className="parch-btn-outline px-6 py-2.5 text-sm">
               ย้อนกลับ
             </button>
-            <button type="button" onClick={() => setModal(null)} className="parch-btn w-auto px-8">
+            <button type="button" onClick={() => goCheckout(100, `ปลดล็อกสล็อต · ${modal.char.name}`, 'select')} className="parch-btn w-auto px-8">
               ยืนยันปลดล็อกสล็อต
             </button>
           </div>
@@ -677,6 +693,292 @@ export default function AccountDraftPage() {
       {modal?.type === 'acc-email' && <AccEmailModal current={ACCOUNT_EMAIL} onClose={() => setModal(null)} />}
       {modal?.type === 'acc-delete' && <AccDeleteModal username={username} onClose={() => setModal(null)} />}
     </ParchShell>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* checkout (payment layout)                                           */
+/* ------------------------------------------------------------------ */
+
+const PACKAGES = [
+  { price: 80, item: '1 สล็อตตัวละคร' },
+  { price: 210, item: '3 สล็อตตัวละคร (ลด 12%)' },
+  { price: 320, item: '5 สล็อตตัวละคร' },
+  { price: 150, item: 'กู้คืนตัวละคร · Seraphina Crowe' },
+  { price: 100, item: 'ปลดล็อกสล็อต · Seraphina Crowe' },
+];
+
+const baht = (n: number) => `฿${n.toFixed(2)}`;
+type Pay = 'qr' | 'bank' | 'wallet';
+
+/* deterministic fake QR (prototype only) */
+function FakeQr() {
+  const cells: React.ReactNode[] = [];
+  let seed = 42;
+  const rnd = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  for (let y = 0; y < 29; y++)
+    for (let x = 0; x < 29; x++) {
+      if ((x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20)) continue;
+      if (rnd() > 0.52) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="#3a2c1a" />);
+    }
+  [[0, 0], [22, 0], [0, 22]].forEach(([x, y]) =>
+    cells.push(
+      <g key={`f${x}${y}`}>
+        <rect x={x} y={y} width={7} height={7} fill="#3a2c1a" />
+        <rect x={x + 1} y={y + 1} width={5} height={5} fill="#f7efd9" />
+        <rect x={x + 2} y={y + 2} width={3} height={3} fill="#3a2c1a" />
+      </g>,
+    ),
+  );
+  return (
+    <svg viewBox="0 0 29 29" shapeRendering="crispEdges" className="h-44 w-44 border border-[#c9ad77] bg-[#f7efd9] p-3 shadow-[0_4px_14px_rgba(80,58,22,0.2)]">
+      {cells}
+    </svg>
+  );
+}
+
+function CheckoutView({ order, onDone }: { order: Order; onDone: () => void }) {
+  const [sel, setSel] = useState(() => PACKAGES.findIndex((p) => p.price === order.price && p.item === order.item));
+  const [custom] = useState(sel < 0 ? order : null);
+  const current = sel >= 0 ? PACKAGES[sel] : custom!;
+  const [code, setCode] = useState('');
+  const [disc, setDisc] = useState(0);
+  const [couponMsg, setCouponMsg] = useState<'ok' | 'bad' | null>(null);
+  const [pm, setPm] = useState<Pay>('qr');
+  const [secs, setSecs] = useState(899);
+  const [copied, setCopied] = useState(false);
+  const [wallet, setWallet] = useState('');
+  const [paid, setPaid] = useState(false);
+
+  useEffect(() => {
+    if (pm !== 'qr') return;
+    setSecs(899);
+    const t = setInterval(() => setSecs((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [pm]);
+
+  const discount = current.price * disc;
+  const total = current.price - discount;
+
+  const applyCode = () => {
+    if (code.trim().toUpperCase() === 'ARCANE10') {
+      setDisc(0.1);
+      setCouponMsg('ok');
+    } else {
+      setDisc(0);
+      setCouponMsg('bad');
+    }
+  };
+
+  const methods: { key: Pay; label: string; icon: React.ReactNode }[] = [
+    {
+      key: 'qr',
+      label: 'QR PromptPay',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-2" />
+        </svg>
+      ),
+    },
+    {
+      key: 'bank',
+      label: 'โอนบัญชี',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M3 9l9-6 9 6M4 9v10M20 9v10M8 13v4M12 13v4M16 13v4M2 19h20" />
+        </svg>
+      ),
+    },
+    {
+      key: 'wallet',
+      label: 'TrueMoney Wallet',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <rect x="3" y="6" width="18" height="14" rx="3" />
+          <path d="M3 9h18" />
+          <circle cx="16.5" cy="14.5" r="1" fill="currentColor" />
+        </svg>
+      ),
+    },
+  ];
+
+  if (paid) {
+    return (
+      <div className="mx-auto max-w-md px-6 py-14 sm:px-12">
+        <div className="parch-sheet relative p-10 text-center">
+          <WaxSeal letter="✓" size={64} className="mx-auto" />
+          <h3 className="font-jimthompson mt-5 text-2xl text-[#3a2c1a]">ชำระเงินสำเร็จ</h3>
+          <p className="mt-3 font-ui text-[13.5px] leading-relaxed text-[#5d4626]">
+            {current.item} — <span className="font-medium">{baht(total)}</span>
+          </p>
+          <p className="mt-1 font-ui text-[11px] text-[#a68d5f]">(หน้าตัวอย่าง — ยังไม่มีการตัดเงินจริง)</p>
+          <button type="button" onClick={onDone} className="parch-btn mx-auto mt-6 w-auto px-10">
+            กลับหน้าบัญชี
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+  const ss = String(secs % 60).padStart(2, '0');
+
+  return (
+    <div className="mx-auto grid max-w-5xl items-start gap-6 px-6 py-10 sm:px-12 lg:grid-cols-[1fr_1.25fr]">
+      {/* ---- 1. summary ---- */}
+      <div className="parch-sheet relative p-7">
+        <p className="parch-label flex items-center gap-2">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#b89a63] text-[11px]">1</span>
+          สรุปรายการ
+        </p>
+        <InkDivider>
+          <Flourish className="h-4 w-4" />
+        </InkDivider>
+
+        <div className="flex items-center justify-between gap-3 border border-dashed border-[#c9ad77] bg-[#efe3c6]/40 p-3">
+          <select className="parch-input min-w-0 flex-1 font-serithai" value={sel} onChange={(e) => setSel(Number(e.target.value))}>
+            {sel < 0 && <option value={-1}>{custom!.item}</option>}
+            {PACKAGES.map((p, i) => (
+              <option key={p.item} value={i}>
+                {p.item} — ฿{p.price}
+              </option>
+            ))}
+          </select>
+          <span className="font-display text-xl whitespace-nowrap text-[#3a2c1a]">฿{current.price}</span>
+        </div>
+
+        <div className="mt-4 flex gap-2">
+          <input
+            className="parch-input min-w-0 flex-1 font-serithai"
+            placeholder="โค้ดส่วนลด (ลอง: ARCANE10)"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <button type="button" onClick={applyCode} className="parch-btn-outline px-5 py-2 text-sm">
+            ใช้โค้ด
+          </button>
+        </div>
+        {couponMsg === 'ok' && <p className="mt-2 font-ui text-[12px] text-[#5b7a3d]">✓ ใช้โค้ด ARCANE10 แล้ว — ลด 10%</p>}
+        {couponMsg === 'bad' && <p className="mt-2 font-ui text-[12px] text-[#8a2a1f]">✕ โค้ดไม่ถูกต้องหรือหมดอายุ</p>}
+
+        <div className="mt-5 space-y-1.5 border-t border-dashed border-[#c9ad77] pt-4 font-ui text-[13.5px] text-[#5d4626]">
+          <div className="flex justify-between">
+            <span>{current.item}</span>
+            <span>{baht(current.price)}</span>
+          </div>
+          {disc > 0 && (
+            <div className="flex justify-between text-[#5b7a3d]">
+              <span>ส่วนลด (ARCANE10)</span>
+              <span>-{baht(discount)}</span>
+            </div>
+          )}
+        </div>
+        <PriceRow label="ยอดสุทธิ" price={baht(total)} />
+
+        <p className="mt-4 flex items-center gap-2 font-ui text-[11.5px] text-[#8a7350]">
+          <LockIcon className="h-3.5 w-3.5 text-[#5b7a3d]" />
+          การชำระเงินได้รับการเข้ารหัสและปลอดภัย
+        </p>
+      </div>
+
+      {/* ---- 2. payment method ---- */}
+      <div className="parch-sheet relative p-7">
+        <p className="parch-label flex items-center gap-2">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#b89a63] text-[11px]">2</span>
+          ช่องทางชำระเงิน
+        </p>
+        <InkDivider>
+          <Flourish className="h-4 w-4" />
+        </InkDivider>
+
+        <div className="grid grid-cols-3 gap-2.5">
+          {methods.map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              onClick={() => setPm(m.key)}
+              className={`flex flex-col items-center gap-1.5 border px-2 py-3 font-ui text-[12px] transition ${
+                pm === m.key
+                  ? 'border-[#8a6a35] bg-[#43331c] text-[#e9d9ae] shadow-[0_4px_12px_rgba(50,36,14,0.3)]'
+                  : 'border-[#c9ad77] text-[#8a7350] hover:text-[#5d4626]'
+              }`}
+            >
+              {m.icon}
+              {m.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 flex min-h-[260px] flex-col items-center justify-center gap-3.5 border border-dashed border-[#c9ad77] bg-[#efe3c6]/30 p-5 text-center">
+          {pm === 'qr' && (
+            <>
+              <span className="border border-[#d9b872] bg-[#fbf1d4] px-3.5 py-1 font-ui text-[12px] text-[#92400e]">
+                ⏱ โค้ดหมดอายุใน {mm}:{ss}
+              </span>
+              <FakeQr />
+              <p className="max-w-xs font-ui text-[12.5px] leading-relaxed text-[#6b5533]">
+                สแกน QR ด้วยแอปธนาคารหรือแอปเป๋าตัง
+                <br />
+                ยอดรับ <b className="text-[#3a2c1a]">{baht(total)}</b> · ยืนยันอัตโนมัติภายใน 1–2 นาที
+              </p>
+            </>
+          )}
+          {pm === 'bank' && (
+            <>
+              <div className="flex w-full max-w-sm items-center justify-between border border-[#c9ad77] bg-[#f7efd9] p-4 text-left">
+                <div>
+                  <p className="font-ui text-[12px] text-[#8a7350]">ไทยพาณิชย์ · SCB</p>
+                  <p className="font-display text-lg tracking-wider text-[#3a2c1a]">402-123456-7</p>
+                  <p className="font-ui text-[12px] text-[#8a7350]">บจก. อาร์เคน เวล</p>
+                </div>
+                <button
+                  type="button"
+                  className="parch-btn-outline px-4 py-1.5 text-xs"
+                  onClick={() => {
+                    navigator.clipboard?.writeText('4021234567');
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1500);
+                  }}
+                >
+                  {copied ? 'คัดลอกแล้ว ✓' : 'คัดลอก'}
+                </button>
+              </div>
+              <p className="font-ui text-[12.5px] leading-relaxed text-[#6b5533]">
+                โอนยอด <b className="text-[#3a2c1a]">{baht(total)}</b> แล้วแนบสลิปหรือรอระบบตรวจสอบอัตโนมัติ
+              </p>
+              <p className="font-ui text-[11.5px] text-[#a68d5f]">ตรวจสอบยอดอัตโนมัติทุก 5 นาที · รายการจะยืนยันภายใน 10 นาที</p>
+            </>
+          )}
+          {pm === 'wallet' && (
+            <>
+              <p className="font-ui text-[12.5px] leading-relaxed text-[#6b5533]">
+                กรอกหมายเลข TrueMoney Wallet ของท่าน
+                <br />
+                ระบบจะตัดยอด <b className="text-[#3a2c1a]">{baht(total)}</b> จากวอลเล็ตทันทีหลังยืนยัน
+              </p>
+              <input
+                className="parch-input w-full max-w-sm text-center font-serithai tracking-widest"
+                placeholder="0X-XXX-XXXX"
+                maxLength={12}
+                value={wallet}
+                onChange={(e) => setWallet(e.target.value)}
+              />
+              <p className="font-ui text-[11.5px] text-[#a68d5f]">ต้องมียอดเงินในวอลเล็ตเพียงพอสำหรับยอดชำระ</p>
+            </>
+          )}
+        </div>
+
+        <button type="button" onClick={() => setPaid(true)} className="parch-btn mt-5 w-full">
+          ยืนยันชำระเงิน {baht(total)}
+        </button>
+      </div>
+    </div>
   );
 }
 
