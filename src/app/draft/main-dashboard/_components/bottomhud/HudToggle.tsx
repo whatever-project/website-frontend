@@ -43,8 +43,8 @@ function toneBehind(btn: HTMLElement): Tone {
 }
 
 /**
- * Expand / collapse control of the Bottom HUD: two stacked chevrons, no background, border or shadow.
- * Direction follows the real HUD state: collapsed (`mini`) → two chevrons up (expands), expanded → two chevrons down (collapses).
+ * Expand / collapse control of the Bottom HUD: a single chevron, no background, border or shadow.
+ * Direction follows the real HUD state: collapsed (`mini`) → a chevron up (expands), expanded → a chevron down (collapses).
  */
 export default function HudToggle({ mini, onToggle }: { mini: boolean; onToggle: () => void }) {
   const ref = useRef<HTMLButtonElement>(null)
@@ -82,17 +82,7 @@ export default function HudToggle({ mini, onToggle }: { mini: boolean; onToggle:
   return (
     <button ref={ref} type="button" className="bh-toggle bh-dc" data-tone="dark" aria-label={label} title={label} aria-expanded={!mini} onClick={onToggle}>
       <svg viewBox="0 0 24 24" aria-hidden focusable="false" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        {mini ? (
-          <>
-            <path d="m6 11 6-6 6 6" />
-            <path d="m6 19 6-6 6 6" />
-          </>
-        ) : (
-          <>
-            <path d="m6 5 6 6 6-6" />
-            <path d="m6 13 6 6 6-6" />
-          </>
-        )}
+        {mini ? <path d="m6 15 6-6 6 6" /> : <path d="m6 9 6 6 6-6" />}
       </svg>
     </button>
   )

@@ -7,6 +7,12 @@ import "../_styles/frame.css"
 import "../_styles/hud-compact.css"
 import "../_styles/frameless.css"
 import "../_styles/sky-mist.css"
+import "../_styles/emergency-card.css"
+import "../_styles/lang-toggle.css"
+import "../_styles/chronicle-np.css"
+import "../_styles/magical-moments.css"
+import "../_styles/moments-arc.css"
+import "../_styles/dashboard3.css"
 import "../_styles/hud-toggle.css"
 import { SkeletonProvider, useSkeleton } from "./SkeletonContext"
 import { useReveal } from "./useReveal"
@@ -16,6 +22,7 @@ import FrameToggle from "./frame/FrameToggle"
 import { useFrameVisible } from "./frame/useFrameVisible"
 import { useCloudDrift } from "./frame/useCloudDrift"
 import { useShowDashboardContent } from "./frame/useShowDashboardContent"
+import { useShowHud } from "./frame/useShowHud"
 import AccountPopover from "./hud/AccountPopover"
 import Overlay from "./hud/Overlay"
 
@@ -24,6 +31,7 @@ function SkeletonShell({ children }: { children: ReactNode }) {
   const [frameVisible] = useFrameVisible()
   const [cloudDrift] = useCloudDrift()
   const [showDashboardContent] = useShowDashboardContent()
+  const [showHud] = useShowHud() // preview switch: hide the bottom HUD bar ("task bar")
   /* the key makes useReveal observe the sections that appear when the preview flag turns on (otherwise they stay at opacity 0 forever) */
   const ref = useReveal<HTMLDivElement>(showDashboardContent ? "content" : "hero-only")
   return (
@@ -34,7 +42,7 @@ function SkeletonShell({ children }: { children: ReactNode }) {
         {/* preview-only switch for the decorative frame (frameVisible) */}
         <FrameToggle />
         {/* Bottom game HUD replaces the old left sidebar. The earlier dome (hud/Hud.tsx) is no longer rendered. */}
-        <BottomHud />
+        {showHud && <BottomHud />}
         <AccountPopover />
         <Overlay />
         {toasts.map((t) => (

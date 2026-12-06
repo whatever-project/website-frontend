@@ -3,6 +3,7 @@ import HomeView from "./_components/home/HomeView"
 import ForumsPage from "./_components/forums/ForumsPage"
 import ForumDetailPage from "./_components/forums/ForumDetailPage"
 import Footer from "./_components/Footer"
+import PageSwitchExtras from "./_components/PageSwitchExtras"
 
 /**
  * Skeleton mock-up: grayscale wireframe of the forum main page (ported from veymour-athenaeum-thai-v2.html).
@@ -15,6 +16,7 @@ export default function SkeletonMockupDraftPage() {
       <ForumsPage />
       <ForumDetailPage />
       <Footer />
+      <PageSwitchExtras />
     </SkeletonRoot>
   )
 }

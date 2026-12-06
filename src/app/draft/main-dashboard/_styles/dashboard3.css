@@ -1,0 +1,124 @@
+/* Dashboard 3 (home/Dashboard3.tsx): one fixed game-like screen, cards slide page to page. Everything is scoped to .d3 (inside the Hero banner, absolute inset 0). */
+.sk-root .d3 { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.sk-root .d3 > * { pointer-events: auto; }
+/* the area for the cards: under the navigation, above the dock and the bottom HUD */
+.sk-root .d3-viewport { position: absolute; inset: 112px 0 118px 0; overflow: hidden; pointer-events: none; }
+.sk-root .d3-viewport > * { pointer-events: auto; }
+.sk-root .d3-track { display: flex; width: 300%; height: 100%; transform: translateX(calc(var(--d3-page, 0) * -33.3333%)); transition: transform 0.85s cubic-bezier(0.65, 0, 0.2, 1); }
+.sk-root .d3-page { flex: 0 0 33.3333%; min-width: 0; height: 100%; display: flex; padding: 0 clamp(70px, 6vw, 120px); box-sizing: border-box; opacity: 0; transform: scale(0.93); filter: blur(2px); transition: opacity 0.6s ease, transform 0.85s cubic-bezier(0.65, 0, 0.2, 1), filter 0.6s ease; }
+.sk-root .d3-page.is-active { opacity: 1; transform: none; filter: none; }
+
+.sk-root .d3-fit { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+.sk-root .d3-fit-in { width: 100%; display: flex; justify-content: center; transform-origin: center center; }
+.sk-root .d3-folk { flex: 1; }
+
+/* page 2: the newspaper, centred */
+.sk-root .d3-np { flex: 0 0 auto; width: min(100%, 1000px); margin: 0; max-width: none; container-type: inline-size; }
+
+/* page 3: the arc of the latest repliers, centred in the area */
+.sk-root .d3-folk { position: relative; width: 100%; height: 100%; }
+.sk-root .d3-folk .md-arc-zone { position: absolute; left: 0; right: 0; top: 62%; }
+
+/* previous / next: round gold buttons at both sides, level with the middle of the cards */
+.sk-root .d3-arrow { position: absolute; top: 50%; z-index: 4; display: grid; place-items: center; width: 54px; height: 54px; margin-top: -27px; padding: 0; cursor: pointer; border-radius: 50%; color: #fbe6a6;
+  background: radial-gradient(circle at 35% 28%, rgba(120, 90, 190, 0.7), rgba(36, 24, 70, 0.82)); border: 1.5px solid rgba(236, 207, 140, 0.85);
+  box-shadow: inset 0 0 0 3px rgba(20, 12, 44, 0.45), 0 0 18px rgba(236, 207, 140, 0.35), 0 4px 14px rgba(20, 12, 50, 0.45); transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.3s ease; }
+.sk-root .d3-arrow svg { width: 26px; height: 26px; }
+.sk-root .d3-arrow--prev { left: clamp(20px, 2.6vw, 52px); }
+.sk-root .d3-arrow--next { right: clamp(20px, 2.6vw, 52px); }
+.sk-root .d3-arrow:hover:not(:disabled) { transform: scale(1.08); box-shadow: inset 0 0 0 3px rgba(20, 12, 44, 0.45), 0 0 26px rgba(246, 226, 164, 0.6), 0 4px 14px rgba(20, 12, 50, 0.45); }
+.sk-root .d3-arrow:disabled { opacity: 0.35; cursor: default; }
+.sk-root .d3-arrow:focus-visible, .sk-root .d3-tab:focus-visible { outline: 2px solid #f1d99b; outline-offset: 3px; }
+
+/* the dock: three page tabs (plum glass, gold rim, like the quick buttons of a game screen) and the pager "2 / 3" under them */
+.sk-root .d3-dock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sk-root .d3-tabs { display: flex; gap: 14px; }
+.sk-root .d3-tab { display: inline-flex; align-items: center; gap: 12px; min-width: 210px; padding: 7px 18px 7px 12px; cursor: pointer; text-align: left; color: #efe3c2; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(58, 44, 104, 0.78), rgba(30, 22, 64, 0.86)); border: 1px solid rgba(214, 181, 112, 0.65);
+  box-shadow: inset 0 0 0 2px rgba(20, 12, 44, 0.5), inset 0 0 0 3px rgba(214, 181, 112, 0.2), 0 4px 14px rgba(20, 12, 50, 0.4); transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease; }
+.sk-root .d3-tab svg { width: 28px; height: 28px; flex: none; color: #f3d98c; }
+.sk-root .d3-tab span { display: flex; flex-direction: column; line-height: 1.25; }
+.sk-root .d3-tab b { font-family: var(--head); font-size: 16px; font-weight: 400; letter-spacing: 0.04em; }
+.sk-root .d3-tab small { font-size: 11px; opacity: 0.75; }
+.sk-root .d3-tab:hover { border-color: #f3d98c; }
+.sk-root .d3-tab.is-on { color: #fff6dc; border-color: #f6e2a4; background: linear-gradient(180deg, rgba(92, 70, 156, 0.85), rgba(46, 32, 92, 0.9)); box-shadow: inset 0 0 0 2px rgba(20, 12, 44, 0.45), inset 0 0 0 3px rgba(246, 226, 164, 0.4), 0 0 20px rgba(243, 217, 140, 0.4), 0 4px 14px rgba(20, 12, 50, 0.4); }
+.sk-root .d3-pager { display: inline-flex; align-items: center; gap: 14px; padding: 3px 26px; color: #f3d98c; font-family: var(--head); font-size: 16px; letter-spacing: 0.14em; text-shadow: 0 1px 4px rgba(14, 9, 40, 0.8); }
+.sk-root .d3-pager i { font-style: normal; font-size: 9px; opacity: 0.85; }
+
+/* a gentle float of the cards on the page that is showing (not for people who asked for less motion) */
+@keyframes d3-bob { from { translate: 0 0; } to { translate: 0 -7px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sk-root .d3-page.is-active .eec { animation: d3-bob 6s ease-in-out infinite alternate; }
+  .sk-root .d3-page.is-active .md-np-shadow { animation: d3-bob 6.5s ease-in-out -2s infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) { .sk-root .d3-track, .sk-root .d3-page { transition-duration: 0.01s; } }
+@media (max-width: 1100px) { .sk-root .d3-tab { min-width: 0; } .sk-root .d3-tab small { display: none; } }
+
+/* ---------- page 1: the scene (newspaper on a desk | emergency card on a pedestal | notice board). Props are drawn with CSS only (wood grain, gold trim, glow): no painted assets exist for them yet ---------- */
+.sk-root .d3-scene { --wood-a: #8a5a3a; --wood-b: #5a3724; --wood-c: #3b2417; --gold: #e4c27a; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.3fr); gap: clamp(16px, 2.2vw, 40px); align-items: end; width: min(100%, 1560px); }
+.sk-root .d3-scene > * { min-width: 0; }
+
+/* left: the desk */
+.sk-root .d3-desk { position: relative; display: flex; flex-direction: column; align-items: center; padding-bottom: 66px; }
+.sk-root .d3-desk-np { flex: 0 0 auto; width: 1000px; max-width: none; margin: 0 0 -10px; zoom: 0.46; rotate: -2.2deg; container-type: inline-size; position: relative; z-index: 2; }
+.sk-root .d3-desk-np .md-np-paper { --np-zoom: 1; }
+.sk-root .d3-desk-top { position: absolute; z-index: 1; left: -3%; right: -3%; bottom: 52px; height: 30px; border-radius: 5px 5px 8px 8px; border-top: 2px solid #c79a62;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 46px, rgba(40, 20, 8, 0.18) 46px 48px), linear-gradient(180deg, var(--wood-a), var(--wood-b));
+  box-shadow: inset 0 -4px 0 rgba(30, 14, 4, 0.35), 0 10px 22px rgba(20, 10, 40, 0.45); }
+.sk-root .d3-desk-leg { position: absolute; bottom: 0; width: 22px; height: 56px; background: linear-gradient(90deg, var(--wood-b), var(--wood-a) 45%, var(--wood-c)); border-radius: 0 0 4px 4px; box-shadow: 0 6px 12px rgba(20, 10, 40, 0.4); }
+.sk-root .d3-desk-leg--l { left: 6%; }
+.sk-root .d3-desk-leg--r { right: 6%; }
+
+/* centre: halo (ring + gems), the card, the pedestal */
+.sk-root .d3-stage { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 56px; }
+.sk-root .d3-emg { position: relative; z-index: 2; width: 100%; container-type: inline-size; }
+.sk-root .d3-emg .eec-wrap { margin: 0; width: 100%; min-width: 0; }
+.sk-root .d3-halo { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 130px; pointer-events: none; }
+.sk-root .d3-ring { position: absolute; left: 8%; right: 8%; top: 14px; height: 74px; border-radius: 50%; border: 2px solid rgba(228, 194, 122, 0.9); box-shadow: 0 0 18px rgba(228, 194, 122, 0.55), inset 0 0 14px rgba(160, 120, 255, 0.35); transform: perspective(300px) rotateX(58deg); }
+.sk-root .d3-ring::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1px solid rgba(255, 244, 205, 0.55); }
+.sk-root .d3-gem { position: absolute; width: 14px; height: 26px; background: linear-gradient(135deg, #e4d6ff, #8f5ee8 55%, #4a2a9a); clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%); filter: drop-shadow(0 0 7px rgba(170, 120, 255, 0.95)); }
+.sk-root .d3-gem--1 { left: 4%; top: 36px; } .sk-root .d3-gem--2 { left: 13%; top: 8px; scale: 0.7; } .sk-root .d3-gem--3 { right: 13%; top: 6px; scale: 0.8; } .sk-root .d3-gem--4 { right: 4%; top: 40px; }
+.sk-root .d3-pedestal { position: relative; z-index: 1; width: 92%; height: 96px; margin-top: -22px; }
+.sk-root .d3-disc { position: absolute; left: 0; right: 0; border-radius: 50%; }
+.sk-root .d3-disc--top { top: 6px; height: 54px; background: radial-gradient(ellipse at 50% 40%, #f3e2ff, #b99af0 38%, #5d4396 72%); border: 2px solid #e4c27a; box-shadow: 0 0 34px rgba(190, 150, 255, 0.85), inset 0 0 18px rgba(255, 255, 255, 0.5); }
+.sk-root .d3-disc--base { top: 36px; height: 58px; z-index: -1; background: linear-gradient(180deg, #8d7d9f, #4d4160); border: 2px solid #c9a766; box-shadow: 0 14px 26px rgba(20, 10, 44, 0.5); }
+.sk-root .d3-beam { position: absolute; z-index: -2; left: 14%; right: 14%; bottom: 50px; height: 150px; background: linear-gradient(0deg, rgba(190, 150, 255, 0.55), rgba(190, 150, 255, 0)); clip-path: polygon(8% 100%, 92% 100%, 100% 0, 0 0); filter: blur(5px); }
+
+/* right: the notice board */
+.sk-root .d3-board { position: relative; display: flex; flex-direction: column; align-items: center; padding-bottom: 54px; }
+.sk-root .d3-board-sign { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; min-width: 62%; padding: 8px 26px 7px; margin-bottom: -16px; border-radius: 10px 10px 4px 4px; color: #f6e6bd; text-align: center;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 40px, rgba(40, 20, 8, 0.2) 40px 42px), linear-gradient(180deg, #7b4d31, #4f301f); border: 2px solid #c79a62; box-shadow: 0 6px 16px rgba(20, 10, 40, 0.5), inset 0 0 0 2px rgba(30, 14, 4, 0.4); }
+.sk-root .d3-board-sign span { position: absolute; top: -17px; font-size: 26px; line-height: 1; color: #f3d98c; text-shadow: 0 0 10px rgba(243, 217, 140, 0.8); }
+.sk-root .d3-board-sign b { font-family: var(--head); font-size: 19px; font-weight: 400; letter-spacing: 0.04em; }
+.sk-root .d3-board-sign small { font-size: 9.5px; letter-spacing: 0.22em; opacity: 0.8; }
+.sk-root .d3-board-panel { position: relative; z-index: 2; width: fit-content; max-width: 100%; padding: 30px 14px 14px; border-radius: 12px; border: 3px solid #c79a62;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 38px, rgba(30, 14, 4, 0.22) 38px 40px), linear-gradient(180deg, #7b4d31, #4a2d1c);
+  box-shadow: inset 0 0 0 5px #3b2417, inset 0 0 0 7px rgba(199, 154, 98, 0.55), 0 16px 30px rgba(20, 10, 44, 0.5); }
+.sk-root .d3-board-in { width: 700px; max-width: none; zoom: 0.78; margin-inline: auto; padding: 4px 0; border-radius: 6px; background: radial-gradient(circle at 50% 30%, rgba(214, 190, 150, 0.22), rgba(60, 36, 22, 0.55)); }
+.sk-root .d3-board-in .md-notices { gap: 18px; padding: 0 10px; box-sizing: border-box; }
+.sk-root .d3-board-in .md-np-notice { height: auto; }
+.sk-root .d3-board-in .md-notices > :nth-child(1) { rotate: -1.8deg; }
+.sk-root .d3-board-in .md-notices > :nth-child(2) { rotate: 1.5deg; }
+/* a red wax pin on each pinned paper */
+.sk-root .d3-board-in .md-np-shadow { position: relative; }
+.sk-root .d3-board-in .md-notices > * > .md-np-shadow::after { content: ""; position: absolute; z-index: 5; top: 6px; left: 50%; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a8a, #c4343f 50%, #7a1822); box-shadow: 0 3px 5px rgba(20, 8, 8, 0.55); }
+.sk-root .d3-board-post { position: absolute; bottom: 0; width: 26px; height: 62px; z-index: 1; background: linear-gradient(90deg, #4a2d1c, #7b4d31 45%, #36200f); border-radius: 0 0 4px 4px; }
+.sk-root .d3-board-post--l { left: 16%; }
+.sk-root .d3-board-post--r { right: 16%; }
+
+/* the three page tabs as carved plaques (like "PATCH NOTES" in the reference): chamfered corners, gold double rim */
+.sk-root .d3-tab { position: relative; border: 0; border-radius: 0; padding: 9px 22px 9px 16px; min-width: 232px; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  background: linear-gradient(180deg, #f1d58f, #b98d45); box-shadow: none; }
+.sk-root .d3-tab::before { content: ""; position: absolute; inset: 2px; clip-path: inherit; background: linear-gradient(180deg, #3b2f6e, #251c50); }
+.sk-root .d3-tab::after { content: ""; position: absolute; inset: 5px; clip-path: inherit; border: 1px solid rgba(228, 194, 122, 0.55); }
+.sk-root .d3-tab > * { position: relative; z-index: 1; }
+.sk-root .d3-tab.is-on { background: linear-gradient(180deg, #fff1c4, #e4b95e); box-shadow: none; }
+.sk-root .d3-tab.is-on::before { background: linear-gradient(180deg, #5a4a9c, #35296f); }
+.sk-root .d3-tab:hover { filter: brightness(1.12); }
+.sk-root .d3-tabs { filter: drop-shadow(0 6px 10px rgba(20, 10, 50, 0.5)); }
+/* the pager: a chamfered plaque with the page count between two diamonds */
+.sk-root .d3-pager { padding: 4px 34px; margin-top: 2px; background: linear-gradient(180deg, rgba(60, 46, 110, 0.9), rgba(34, 24, 74, 0.95)); border: 1px solid rgba(228, 194, 122, 0.8); clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+
+/* navigation: sits on a plum plaque with a gold rim while Dashboard 3 is shown */
+.sk-root #view-home.is-d3 .hn { padding: 2px clamp(18px, 2.4vw, 38px); border-radius: 999px; background: linear-gradient(180deg, rgba(56, 42, 104, 0.82), rgba(30, 22, 66, 0.88)); border: 1.5px solid rgba(228, 194, 122, 0.85); box-shadow: inset 0 0 0 3px rgba(20, 12, 44, 0.45), inset 0 0 0 4px rgba(228, 194, 122, 0.22), 0 6px 18px rgba(20, 10, 50, 0.45); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.sk-root #view-home.is-d3 .hn-item { padding-block: 10px; font-size: 16px; }

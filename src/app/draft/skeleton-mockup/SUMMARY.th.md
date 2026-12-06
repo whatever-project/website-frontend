@@ -51,3 +51,12 @@
 
 ---
 **พอใจแล้วหรือยัง?** ถ้าต้องการแก้ไข พิมพ์ `/design-request` แล้วบอกว่าอยากแก้ตรงไหน  ถ้าพอใจแล้ว บอก Kimi ว่า "อนุมัติ" เพื่อส่งต่อให้ dev
+
+## 7. หน้าเพิ่มเติม (เพิ่มเมื่อ 3 ธ.ค. 2026 — แยกจากหน้า wireframe ด้านบน)
+สร้างจากโฟลเดอร์ที่ส่งมา 5 โฟลเดอร์ สลับหน้าได้จากปุ่ม "เลือกหน้า" ในแผง Preview state (มีในหน้า skeleton-mockup, ทุกหน้าด้านล่าง และ main-dashboard)
+- Example 2 (celestial 1) — /draft/skeleton-mockup/observatory-1 — Aethermoor แบบหอดูดาว (โทนน้ำเงินเข้ม)
+- Example 3 (celestial 2) — /draft/skeleton-mockup/observatory-3 — Nocterra แผนที่ดาวแบบโต้ตอบ
+- Example 4 (newspaper) — /draft/skeleton-mockup/observatory-2 — Aethermoor แบบหนังสือพิมพ์และกระดานคอร์ก (โทนน้ำตาล)
+- Example 5 (game hud) — /draft/skeleton-mockup/observatory-4 — Aetherveil ฉากเมืองมีกลางวัน/กลางคืนและปุ่มเสียง
+- Example 6 (botanical) — /draft/skeleton-mockup/observatory-5 — The Verdant Veil เรือนกระจกพรรณไม้ (โทนครีมกับเขียวเข้ม)
+ข้อมูลทุกอย่างเป็นข้อมูลตัวอย่างจากไฟล์ที่ส่งมา การปักประกาศ ส่งแสง ลงชื่อกิจกรรม ทำได้แต่หายเมื่อรีเฟรช และ "เข้าสู่ระบบ" เป็นแค่สวิตช์จำลอง ไม่ได้ต่อระบบล็อกอินจริง

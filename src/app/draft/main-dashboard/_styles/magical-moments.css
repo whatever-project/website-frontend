@@ -1,0 +1,133 @@
+/* Magical Moments arc (scrying orbs) copied from the Example 2 / observatory-1 stylesheet: only the moments + moment-dialog rules, re-scoped to .md-mo (wrapper of home/MagicalMoments.tsx). */
+
+
+  .sk-root .md-mo {
+    /* Primitive palette: reference midnight, aged parchment, mustard gold and muted metal. */
+    --p-night: oklch(0.225 0.042 240);
+    --p-velvet: oklch(0.17 0.027 250);
+    --p-paper: oklch(0.925 0.029 86);
+    --p-paper-deep: oklch(0.835 0.038 80);
+    --p-parchment: oklch(0.949 0.033 87);
+    --p-ink: oklch(0.275 0.035 238);
+    --p-ink-soft: oklch(0.405 0.031 236);
+    --p-bronze: oklch(0.565 0.079 62);
+    --p-gold: oklch(0.724 0.092 79);
+    --p-sand: oklch(0.805 0.041 79);
+    --p-silver: oklch(0.875 0.018 205);
+    --p-oxblood: oklch(0.36 0.083 26);
+    --p-crimson: oklch(0.56 0.137 32);
+
+    /* Semantic tokens. */
+    --paper: var(--p-paper);
+    --paper-deep: var(--p-paper-deep);
+    --parchment: var(--p-parchment);
+    --ink: var(--p-ink);
+    --ink-soft: var(--p-ink-soft);
+    --bronze: var(--p-bronze);
+    --gold: var(--p-gold);
+    --sand: var(--p-sand);
+    --silver: var(--p-silver);
+    --oxblood: var(--p-oxblood);
+    --crimson: var(--p-crimson);
+    --desk: var(--p-night);
+    --leather: var(--p-velvet);
+    --on-dark: var(--p-parchment);
+    --focus: var(--p-silver);
+
+    /* Component tokens. */
+    --button-bg: var(--p-gold);
+    --button-text: var(--p-velvet);
+    --line-on-paper: color-mix(in oklch, var(--p-ink) 25%, transparent);
+    --line-on-dark: color-mix(in oklch, var(--p-silver) 25%, transparent);
+    --paper-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+
+    --background: 216 42% 11%;
+    --foreground: 43 40% 90%;
+    --card: 216 34% 13%;
+    --card-foreground: 43 40% 90%;
+    --popover: 216 34% 13%;
+    --popover-foreground: 43 40% 90%;
+    --primary: 39 43% 62%;
+    --primary-foreground: 224 39% 10%;
+    --secondary: 211 19% 28%;
+    --secondary-foreground: 43 40% 90%;
+    --muted: 211 19% 23%;
+    --muted-foreground: 43 20% 76%;
+    --accent: 39 43% 62%;
+    --accent-foreground: 224 39% 10%;
+    --destructive: 13 56% 48%;
+    --destructive-foreground: 43 40% 94%;
+    --border: 39 22% 40%;
+    --input: 39 22% 40%;
+    --ring: 198 15% 83%;
+    --radius: 0.25rem;
+  }
+
+  .sk-root .md-mo * { box-sizing: border-box; }
+  .sk-root .md-mo { }
+  .sk-root .md-mo {
+    color: var(--ink);
+    font-family: "Noto Sans Thai", Tahoma, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .sk-root .md-mo button, .sk-root .md-mo input, .sk-root .md-mo textarea, .sk-root .md-mo select { font: inherit; }
+  .sk-root .md-mo button, .sk-root .md-mo a { -webkit-tap-highlight-color: transparent; }
+  .sk-root .md-mo button { cursor: pointer; }
+  .sk-root .md-mo a { color: inherit; text-decoration: none; }
+  .sk-root .md-mo img { display: block; max-width: 100%; }
+  .sk-root .md-mo ::selection { background: var(--gold); color: var(--leather); }
+  .sk-root .md-mo :focus-visible { outline: 2px solid var(--focus); outline-offset: 5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-root .md-mo * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+.sk-root .md-mo .dialog-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--oxblood); font-family: "Marcellus", "Noto Sans Thai", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+.sk-root .md-mo .empty-ink { padding: 24px 0; color: var(--sand); }
+.sk-root .md-mo .paper .empty-ink { color: var(--ink-soft); }
+.sk-root .md-mo .moments-observatory { position: relative; min-height: 232px; color: var(--on-dark); }
+.sk-root .md-mo .moments-arc { position: absolute; top: 2px; right: 0; width: calc(100% - 240px); height: 178px; overflow: visible; }
+.sk-root .md-mo .moments-arc path { fill: none; stroke: var(--bronze); stroke-width: .8; opacity: .55; }
+.sk-root .md-mo .moments-strip { position: relative; display: flex; justify-content: space-around; gap: 20px; margin-left: 250px; padding: 4px 5% 0; }
+.sk-root .md-mo .moment-button { --arc-y: 36px; flex: 0 0 94px; min-height: 148px; padding: 0; border: 0; background: transparent; color: var(--on-dark); text-align: center; transform: translateY(var(--arc-y)); transition: transform 180ms ease-out; }
+.sk-root .md-mo .moment-button:nth-child(2), .sk-root .md-mo .moment-button:nth-child(3) { --arc-y: 3px; }
+.sk-root .md-mo .moment-button:hover, .sk-root .md-mo .moment-button:focus-visible { transform: translateY(calc(var(--arc-y) - 6px)); }
+.sk-root .md-mo .orb-assembly { position: relative; display: block; width: 94px; height: 94px; margin: 0 auto 6px; }
+.sk-root .md-mo .mirror-frame { position: absolute; inset: 7px; display: block; padding: 4px; overflow: hidden; border: 1px solid var(--gold); border-radius: 50%; box-shadow: inset 0 0 0 3px var(--desk), inset 0 0 0 4px var(--bronze); }
+.sk-root .md-mo .mirror-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; filter: sepia(.14) saturate(.75) contrast(1.06); }
+.sk-root .md-mo .orb-assembly::before, .sk-root .md-mo .orb-assembly::after { content: ""; position: absolute; inset: 0; border: 1px solid color-mix(in oklch, var(--p-gold) 60%, transparent); border-radius: 50%; transition: transform 220ms ease-out; }
+.sk-root .md-mo .orb-assembly::after { inset: -5px 13px; transform: rotate(35deg); }
+.sk-root .md-mo .moment-button:hover .orb-assembly::before { transform: rotate(24deg); }
+.sk-root .md-mo .moment-button:hover .orb-assembly::after { transform: rotate(65deg); }
+.sk-root .md-mo .mirror-glint { position: absolute; inset: 4px; border-radius: inherit; background: var(--paper-noise); opacity: .13; transform: translateX(-24%); transition: transform 220ms ease-out, opacity 220ms ease-out; }
+.sk-root .md-mo .moment-button:hover .mirror-glint { transform: translateX(18%); opacity: .04; }
+.sk-root .md-mo .orb-coordinate { position: absolute; right: -1px; bottom: 1px; display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid var(--bronze); border-radius: 50%; background: var(--desk); color: var(--gold); font-family: "Marcellus", serif; font-size: 9px; }
+.sk-root .md-mo .moment-name { display: block; overflow: hidden; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.sk-root .md-mo .moment-time { display: block; color: var(--sand); font-size: 10px; }
+.sk-root .md-mo .arc-caption { position: absolute; right: 0; bottom: 6px; color: var(--sand); font-family: "Marcellus", serif; font-size: 9px; letter-spacing: .14em; opacity: .7; }
+.sk-root .md-mo .moment-dialog { display: grid; grid-template-columns: minmax(220px, .85fr) minmax(260px, 1fr); width: min(760px, calc(100% - 32px)); max-width: 760px; max-height: 90dvh; padding: 0; overflow: hidden; border: 1px solid var(--gold); border-radius: 48% 0 0 48% / 10% 0 0 10%; background: var(--leather); color: var(--on-dark); }
+.sk-root .md-mo .moment-dialog-image { min-height: 460px; }
+.sk-root .md-mo .moment-dialog-image img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.15) saturate(.75); }
+.sk-root .md-mo .moment-dialog-copy { display: flex; flex-direction: column; justify-content: center; padding: 30px; }
+.sk-root .md-mo .moment-dialog-copy .dialog-eyebrow { color: var(--gold); }
+.sk-root .md-mo .moment-dialog-copy [data-slot="dialog-title"] { font-family: "Noto Serif Thai", serif; font-size: 25px; }
+.sk-root .md-mo .moment-dialog-copy [data-slot="dialog-description"] { display: flex; align-items: center; gap: 5px; color: var(--sand); }
+.sk-root .md-mo .moment-dialog-copy blockquote { margin: 25px 0; font-family: "Noto Serif Thai", serif; font-size: 19px; line-height: 1.8; }
+.sk-root .md-mo .moment-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line-on-dark); }
+.sk-root .md-mo .moment-navigation button { display: inline-flex; min-height: 44px; align-items: center; gap: 4px; padding: 5px; border: 0; background: transparent; color: var(--on-dark); font-size: 12px; }
+.sk-root .md-mo .moment-navigation span { color: var(--gold); font-family: "Marcellus", serif; font-size: 12px; }
+
+@media (max-width: 760px) {
+  .sk-root .md-mo .moments-observatory { min-height: 236px; padding-top: 4px; }
+  .sk-root .md-mo .moments-arc { top: 48px; width: 100%; height: 140px; }
+  .sk-root .md-mo .moments-strip { justify-content: flex-start; gap: 13px; margin-left: 0; overflow-x: auto; padding: 10px 8px 17px; scrollbar-width: thin; scrollbar-color: var(--bronze) transparent; }
+  .sk-root .md-mo .moment-button, .sk-root .md-mo .moment-button:nth-child(n) { --arc-y: 0px; flex-basis: 84px; min-height: 140px; }
+  .sk-root .md-mo .orb-assembly { width: 82px; height: 82px; }
+  .sk-root .md-mo .moment-name, .sk-root .md-mo .moment-time { font-size: 12px; }
+  .sk-root .md-mo .arc-caption { display: none; }
+  .sk-root .md-mo .moment-dialog { grid-template-columns: 1fr; max-height: 92dvh; overflow-y: auto; border-radius: 0; }
+  .sk-root .md-mo .moment-dialog-image { min-height: 280px; max-height: 38dvh; }
+  .sk-root .md-mo .moment-dialog-copy { padding: 22px; }
+  .sk-root .md-mo .moment-dialog-copy blockquote { margin: 15px 0; font-size: 17px; }
+  .sk-root .md-mo .dialog-eyebrow { font-size: 12px; }
+}

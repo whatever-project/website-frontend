@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import DeviceButtons from "./DeviceButtons"
+import DevicePreviewBar from "./DevicePreviewBar"
 import { DEV_PREVIEW_ENABLED } from "./devPreviewFlag"
 import { buttonClass } from "./previewStyles"
 import {
@@ -110,18 +111,7 @@ html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
       )}
       {children}
-      {!preview.embed && (
-        <div
-          data-dev-preview
-          className="fixed top-3 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 border border-[#c9ad77] bg-[#f6ecd2]/90 px-2.5 py-1.5 font-ui text-[12px] text-[#3a2c1a] shadow"
-        >
-          <span className="parch-label mr-1">Device</span>
-          <DeviceButtons
-            value="desktop"
-            onSelect={(device) => device !== "desktop" && replacePreviewSearch((p) => writeDeviceParams(p, device))}
-          />
-        </div>
-      )}
+      {!preview.embed && <DevicePreviewBar />}
     </>
   )
 }

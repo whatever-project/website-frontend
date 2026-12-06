@@ -1,0 +1,140 @@
+/*
+ * Emergency Event Notice Card (home/EmergencyEventNoticeCard.tsx). Own styles, scoped to `.eec*`; nothing of the original dashboard cards is reused or changed.
+ * It sits left-aligned just below the hero, over the cloud band: 37.5% of the content width (max 680px), 2% from the left, 60px under the hero.
+ *
+ * Layers (frame aspect 1672 : 941):
+ *   artwork   <img>, positioned over the frame's opening and clipped by emergency-frame-opening.png (mask). That mask is generated from the frame PNG's own
+ *             alpha: the transparent opening, grown 6px under the gold, never into transparent gaps outside it. It belongs to the FRAME, not to any artwork, so any
+ *             future image fits the same opening with no CSS change. (Box = x 42..1629, y 81..863 of the 1672 x 941 frame.)
+ *   content   HTML text + button above the artwork, inside the opening
+ *   frame     emergency-frame.png on top, pointer-events: none
+ * Text sizes use container query units (cqw = 1% of the card width), so the whole composition scales with the card.
+ */
+.sk-root .eec-wrap {
+  width: min(37.5%, 680px); min-width: 240px; margin: 60px 0 0 2%; padding: 0; /* left-aligned under the hero, over the cloud band (placement from the design screenshot) */
+}
+.sk-root .eec {
+  --a-l: 2.512%; --a-t: 8.608%; --a-w: 94.916%; --a-h: 83.103%;   /* artwork / mask box, % of the card */
+  position: relative; width: 100%; aspect-ratio: 1672 / 941; container-type: inline-size; isolation: isolate;
+  /* lifts the card off the sky: drop-shadow follows the card's real outline (the ornate frame alpha), unlike box-shadow on a rectangle */
+  filter: drop-shadow(0 3px 5px rgba(18, 10, 44, 0.45)) drop-shadow(0 14px 26px rgba(24, 14, 60, 0.5));
+}
+.sk-root .eec-art {
+  position: absolute; z-index: 0; left: var(--a-l); top: var(--a-t); width: var(--a-w); height: var(--a-h); max-width: none;
+  object-fit: cover; object-position: var(--eec-pos, 50% 50%); user-select: none; -webkit-user-drag: none;
+  -webkit-mask: url(/assets/main-dashboard/emergency-frame-opening.png) center / 100% 100% no-repeat;
+  mask: url(/assets/main-dashboard/emergency-frame-opening.png) center / 100% 100% no-repeat;
+}
+.sk-root .eec-content {
+  position: absolute; z-index: 1; left: 2.87%; right: 2.93%; top: 9.2%; bottom: 8.9%;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.7cqw; box-sizing: border-box;
+  padding: 4cqw 4.6cqw 3.8cqw; color: #f7efe0;
+}
+/* readable text without hiding the artwork: a soft gradient from the lower-left, fading out toward the upper right. It is clipped by the same opening mask as the artwork
+   (a plain rectangle would show its corners beside the ornate gold corners). */
+.sk-root .eec-shade {
+  position: absolute; z-index: 1; left: var(--a-l); top: var(--a-t); width: var(--a-w); height: var(--a-h); pointer-events: none;
+  background: linear-gradient(to top right, rgba(14, 10, 32, 0.8) 0%, rgba(14, 10, 32, 0.5) 40%, rgba(14, 10, 32, 0) 74%);
+  -webkit-mask: url(/assets/main-dashboard/emergency-frame-opening.png) center / 100% 100% no-repeat;
+  mask: url(/assets/main-dashboard/emergency-frame-opening.png) center / 100% 100% no-repeat;
+}
+.sk-root .eec-content { z-index: 2; }.sk-root .eec-content > * { max-width: 64cqw; margin: 0; } /* text column: about two thirds of the card, so the text stays on the dark left part of the artwork */
+/* the label at the top-left (between the artwork and the frame). emergency-tag.png (2172 x 724) has empty padding around the visible label (x 9..2163, y 227..496) and a star (plus a small tip) inside
+   each end, so it is drawn as a 3-slice border-image: left cap (x 0..290, the pointed end with its star), stretchable middle (the red field) and right cap (x 1882..2172). The box therefore hugs the
+   text: its width is the text width, always between the two stars. --s = size of one image pixel; the label is 270px tall in the image, so its height = 270 * --s. Both ends are alike, so left
+   and right padding are equal. Font: Jim Thompson (--head). */
+.sk-root .eec-tag {
+  --s: 0.0229cqw;
+  position: absolute; z-index: 2; margin: 0; pointer-events: none; box-sizing: border-box; white-space: nowrap;
+  left: calc(7.2% - 9 * var(--s)); top: calc(15.9% - 227 * var(--s)); /* the VISIBLE label starts at 7.2% / 15.9% of the card: as far under the opening top as the text block is above its bottom */
+  border-style: solid; border-color: transparent;
+  border-width: calc(227 * var(--s)) calc(290 * var(--s)) calc(227 * var(--s)) calc(290 * var(--s));
+  border-image: url(/assets/main-dashboard/emergency-tag.png) 227 290 227 290 fill / calc(227 * var(--s)) calc(290 * var(--s)) calc(227 * var(--s)) calc(290 * var(--s)) stretch;
+  padding: 0 1.2cqw; height: auto; line-height: calc(270 * var(--s));
+  font-family: var(--head); font-weight: 400; font-size: clamp(8px, 2.4cqw, 19px); letter-spacing: 0.02em; color: #f8e8b8; text-shadow: 0 1px 3px rgba(30, 6, 10, 0.8);
+}
+.sk-root .eec-title { font-family: var(--display); font-weight: 700; font-size: clamp(15px, 4cqw, 32px); line-height: 1.15; letter-spacing: 0.02em; text-shadow: 0 2px 10px rgba(10, 8, 24, 0.75); }
+.sk-root .eec-sub { font-family: var(--sans); font-size: clamp(11px, 2.2cqw, 17px); color: #e6d9f5; letter-spacing: 0.03em; }
+.sk-root .eec-desc { font-family: var(--sans); font-size: clamp(10.5px, 1.95cqw, 15.5px); line-height: 1.7; color: #f2ead9; text-shadow: 0 1px 6px rgba(10, 8, 24, 0.85); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sk-root .eec-details { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3cqw 1.4cqw; padding: 0; font-family: var(--sans); font-size: clamp(10px, 1.7cqw, 13.5px); color: #d9cdee; }
+.sk-root .eec-details li::before { content: "✦"; color: #d6b77b; margin-right: 0.5em; font-size: 0.8em; }
+/* the button sits at the bottom-right of the opening, on the same inset as the text block's left/bottom padding (4.6cqw / 3.8cqw); Jim Thompson (--head), regular weight */
+.sk-root .eec-btn {
+  position: absolute; right: 4.6cqw; bottom: 3.8cqw; margin: 0; display: inline-flex; align-items: center; padding: 0.6cqw 1.8cqw; cursor: pointer; text-decoration: none;
+  font-family: var(--head); font-weight: 400; font-size: clamp(9.5px, 1.9cqw, 15px); color: #f6e7b8; letter-spacing: 0.03em;
+  background: rgba(20, 16, 40, 0.55); border: 1px solid rgba(214, 183, 123, 0.85); border-radius: 5px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.sk-root .eec-btn:hover { background: rgba(214, 183, 123, 0.22); color: #fff3cf; border-color: #f1d99b; }
+.sk-root .eec-btn:focus-visible { outline: 2px solid #f1d99b; outline-offset: 2px; }
+.sk-root .eec-frame { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+
+/* very small cards: drop the detail line to keep the text from crowding the artwork */
+@container (max-width: 300px) { .sk-root .eec-details { display: none; } }
+
+/* Thai tone marks / ์ sit above the line, so the glyphs look high inside the label: nudge the text down to centre it optically */
+.sk-root .eec-tag-text { position: relative; top: 0.08cqw; }
+.sk-root .eec-tag-text { color: #fbe6a6; font-weight: 600; letter-spacing: 0.04em; text-shadow: 0 1px 3px rgba(30, 6, 10, 0.8); }
+
+/* the emergency card with the newspaper under it, as one column under the hero over the cloud band (left aligned, as wide as the card) */
+/* the row under the profile arc: the emergency card on the left, the newspaper to its right (in the open sky area). 96px under the arc zone so the arc labels never touch the card. */
+.sk-root .md-feature-row { display: flex; align-items: flex-start; gap: 3%; margin: 96px 2% 0 2%; }
+.sk-root .md-feature-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 30px 28px; align-items: start; flex: 0 0 min(74%, 1380px); min-width: 300px; margin: 0; container-type: inline-size; }
+/* Latest activity sits beside the card (right column, as tall as card + patch paper); the patch paper stays under the card */
+.sk-root .md-feature-col .md-notices { display: contents; }
+.sk-root .md-feature-col .eec-wrap { grid-column: 1; grid-row: 1; }
+.sk-root .md-feature-col .md-notices > :nth-child(1) { grid-column: 1; grid-row: 2; }
+.sk-root .md-feature-col .md-notices > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+@media (max-width: 1000px) { .sk-root .md-feature-col { grid-template-columns: 1fr; } .sk-root .md-feature-col .md-notices > :nth-child(n) { grid-column: 1; grid-row: auto; } }
+.sk-root .md-feature-np { flex: 1 1 0; min-width: 0; max-width: 1000px; margin-top: 30px; container-type: inline-size; }
+@media (max-width: 1000px) { .sk-root .md-feature-row { flex-direction: column; gap: 30px; } .sk-root .md-feature-np { width: 100%; margin-top: 0; } }
+.sk-root .md-feature-col .eec-wrap { margin: 0; width: 100%; min-width: 0; }
+/* the newspaper keeps the layout it was designed with (about 940px wide: masthead on one line, picture + text columns) and is shrunk as a whole with zoom to the width of the column */
+.sk-root .md-feature-np .md-np-paper { --np-zoom: 0.85; width: calc(100cqw / var(--np-zoom)); zoom: var(--np-zoom); }
+@media (min-width: 1700px) { .sk-root .md-feature-np .md-np-paper { --np-zoom: 1; } }
+@media (max-width: 1400px) { .sk-root .md-feature-np .md-np-paper { --np-zoom: 0.72; } }
+@media (max-width: 1150px) { .sk-root .md-feature-np .md-np-paper { --np-zoom: 0.6; } }
+/* its picture: no brown frame or caption bar; square corners (one class more than chronicle-np.css, which loads later) */
+.sk-root .md-feature-np .md-np-paper .living-illustration { padding: 0; border: 0; background: none; }
+.sk-root .md-feature-np .md-np-paper .illustration-button { border-radius: 0; background: none; cursor: pointer; }
+.sk-root .md-feature-np .md-np-paper .illustration-button img { border-radius: 0; }
+/* lift the newspaper off the sky with the SAME shadow as the emergency card. It is a filter on the wrapper around the paper (not on the paper): the paper is clipped to its torn edge by clip-path,
+   and a filter on the same element would be clipped with it. zoom shrinks everything inside, so the offsets / blur are divided by the zoom to look the same size as the card's. */
+.sk-root .md-np-shadow { filter: drop-shadow(0 calc(3px / var(--np-zoom)) calc(5px / var(--np-zoom)) rgba(18, 10, 44, 0.45)) drop-shadow(0 calc(14px / var(--np-zoom)) calc(26px / var(--np-zoom)) rgba(24, 14, 60, 0.5)) }
+
+/* the two small papers under the card: equal width and height */
+.sk-root .md-notices { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; width: 100%; }
+@media (max-width: 700px) { .sk-root .md-notices { grid-template-columns: 1fr; } }
+
+/* the whole card is the link (no button inside): pointer cursor, a light lift on hover, a focus ring that follows the frame's opening */
+.sk-root .eec.is-clickable { cursor: pointer; transition: transform 180ms ease-out, filter 180ms ease-out; }
+.sk-root .eec.is-clickable:hover { transform: translateY(-3px); filter: brightness(1.06); }
+.sk-root .eec.is-clickable:focus-visible { outline: 2px solid #f1d99b; outline-offset: 4px; }
+
+/* ---- "one set" treatment (preview switch): the four cards keep their own graphics but share a gold rim light + cast shadow and a slow staggered float ---- */
+.sk-root .md-board.md-unify .eec,
+.sk-root .md-board.md-unify .md-np-shadow,
+.sk-root .md-board.md-unify .md-np.decree-wrap .md-np-shadow {
+  filter: drop-shadow(0 0 1.2px rgba(250, 222, 150, 0.75)) drop-shadow(0 4px 6px rgba(18, 10, 44, 0.42)) drop-shadow(0 16px 28px rgba(24, 14, 60, 0.5));
+}
+@keyframes md-bob { from { translate: 0 0; } to { translate: 0 -7px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sk-root .md-board.md-unify .eec { animation: md-bob 6s ease-in-out infinite alternate; }
+  .sk-root .md-board.md-unify .md-feature-np .md-np-shadow { animation: md-bob 7s ease-in-out -2s infinite alternate; }
+  .sk-root .md-board.md-unify .md-notices > :nth-child(1) .md-np-shadow { animation: md-bob 5.5s ease-in-out -1s infinite alternate; }
+  .sk-root .md-board.md-unify .md-notices > :nth-child(2) .md-np-shadow { animation: md-bob 6.5s ease-in-out -3.5s infinite alternate; }
+}
+/* Latest activity takes only the height its rows need (not the full height of the card + patch paper beside it) */
+.sk-root .md-feature-col .md-notices > :nth-child(2), .sk-root .md-feature-col .md-notices > :nth-child(2) .md-np-shadow, .sk-root .md-feature-col .md-notices > :nth-child(2) .paper { height: auto; }
+/* The frame PNG has transparent margins (left/right 1.3%, top 5.2%, bottom 6.7% of the image), so its visible gold edge sat inside the paper beside it.
+   Scale the card up 2.6% and shift it so the visible gold rim (not the outer ornaments) lines up with the paper top edge, and pull the gap below back by the same amount. */
+.sk-root .md-feature-col .eec-wrap { transform-origin: 0 0; transform: translate(-1.29%, -9.9%) scale(1.0259); margin-bottom: -8.5%; }
+
+/* Latest activity: about 83% of its grid column (narrower), kept next to the emergency card (the freed space stays on its right) */
+.sk-root .md-feature-col .md-notices > :nth-child(2) { justify-self: start; width: 83%; }
+@media (max-width: 1000px) { .sk-root .md-feature-col .md-notices > :nth-child(2) { width: 100%; } }
+
+/* preview: the black and lilac patch papers side by side below the cards (switch "เปรียบเทียบแพตช์ ดำ / ม่วง") */
+.sk-root .md-compare { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 40px; margin: 60px 2% 0 2%; }
+.sk-root .md-compare > .md-np { position: relative; width: min(410px, 100%); flex: 0 0 auto; margin: 0; }
+.sk-root .md-compare .md-compare-label { display: block; margin-top: 16px; text-align: center; font-size: 14px; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(20, 10, 50, .7); }

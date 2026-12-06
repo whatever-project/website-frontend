@@ -14,7 +14,26 @@ const MIN_H = 110
  * the panel's own fixed position, clamped so the panel can never be dragged off screen, and remembered in localStorage.
  * The grip in the bottom-right corner resizes it (min `MIN_W` x `MIN_H`, never larger than the window); once resized, the content scrolls inside if it no longer fits.
  */
-export default function DraggablePanel({ className, children, onClick }: { className: string; children: ReactNode; onClick?: (event: React.MouseEvent<HTMLDivElement>) => void }) {
+export default function DraggablePanel({
+  className,
+  children,
+  onClick,
+  storageKey = STORAGE_KEY,
+  sizeKey = SIZE_KEY,
+  resizable = true,
+  anchorTop = false,
+}: {
+  className: string
+  children: ReactNode
+  onClick?: (event: React.MouseEvent<HTMLDivElement>) => void
+  /** localStorage keys for the remembered position / size (the defaults are shared by the landing preview panel) */
+  storageKey?: string
+  sizeKey?: string
+  /** false: no resize grip and no remembered size (e.g. a collapsed icon-only panel) */
+  resizable?: boolean
+  /** true: the panel is anchored by its TOP-left corner (fixed top-*), so resizing needs no vertical compensation */
+  anchorTop?: boolean
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const offsetRef = useRef(offset)
@@ -46,7 +65,7 @@ export default function DraggablePanel({ className, children, onClick }: { class
   // Restore the remembered position (after mount, so the server and first client render match).
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY)
+      const raw = localStorage.getItem(storageKey)
       if (!raw) return
       const saved = JSON.parse(raw) as { x: number; y: number }
       if (typeof saved.x === "number" && typeof saved.y === "number") apply(clamp(saved.x, saved.y))
@@ -55,7 +74,7 @@ export default function DraggablePanel({ className, children, onClick }: { class
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(SIZE_KEY)
+      const raw = localStorage.getItem(sizeKey)
       if (!raw) return
       const saved = JSON.parse(raw) as { w: number; h: number }
       if (typeof saved.w === "number" && typeof saved.h === "number") {
@@ -90,7 +109,7 @@ export default function DraggablePanel({ className, children, onClick }: { class
     setDragging(false)
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(offsetRef.current))
+      localStorage.setItem(storageKey, JSON.stringify(offsetRef.current))
     } catch {}
   }
 
@@ -112,27 +131,27 @@ export default function DraggablePanel({ className, children, onClick }: { class
     }
     sizeRef.current = next
     setSize(next)
-    apply({ x: offsetRef.current.x, y: r.baseOffY + (next.h - r.baseH) })
+    apply({ x: offsetRef.current.x, y: anchorTop ? r.baseOffY : r.baseOffY + (next.h - r.baseH) })
   }
   const onGripUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!resize.current) return
     resize.current = null
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
     try {
-      localStorage.setItem(SIZE_KEY, JSON.stringify(sizeRef.current))
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(offsetRef.current))
+      localStorage.setItem(sizeKey, JSON.stringify(sizeRef.current))
+      localStorage.setItem(storageKey, JSON.stringify(offsetRef.current))
     } catch {}
   }
 
   return (
     <div
       ref={ref}
-      className={`${className} ${size ? "has-[[aria-expanded=false]]:h-auto!" : ""} ${dragging ? "cursor-grabbing select-none" : "cursor-grab"}`}
+      className={`${className} ${size ? "has-[[aria-expanded=false]]:h-auto! has-[[aria-expanded=false]]:w-auto!" : ""} ${dragging ? "cursor-grabbing select-none" : "cursor-grab"}`}
       style={{
         // `translate` (not `transform`): the panel's pop-in animation owns `transform` and would override it.
         translate: `${offset.x}px ${offset.y}px`,
         touchAction: "none",
-        ...(size ? { width: size.w, height: size.h, maxWidth: "none" } : null),
+        ...(size && resizable ? { width: size.w, height: size.h, maxWidth: "none" } : null),
       }}
       onClick={onClick}
       onPointerDown={onPointerDown}
@@ -141,7 +160,7 @@ export default function DraggablePanel({ className, children, onClick }: { class
       onPointerCancel={endDrag}
       title="ลากเพื่อย้ายตำแหน่ง"
     >
-      <div className={size ? "h-full overflow-auto" : ""}>{children}</div>
+      <div className={size && resizable ? "h-full overflow-auto" : ""}>{children}</div>
       {/* resize grip, bottom-right corner (outside the scrolling area so it never scrolls away) */}
       <div
         data-resize-grip

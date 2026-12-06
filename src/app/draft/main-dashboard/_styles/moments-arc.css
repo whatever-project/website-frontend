@@ -1,0 +1,70 @@
+/*
+ * The scrying-orbs arc (home/MagicalMoments.tsx): a wide, gentle curve between the hero and the cards, orbs sliding along it with the mouse wheel. The orb / dialog base styles are
+ * Example 2's (magical-moments.css, scoped .md-mo); everything here is the redesign for the sky theme, so selectors are one class longer (.md-arc) and win over those.
+ * Geometry: .md-arc-zone sits at the bottom edge of the hero (height 0); the arc box ends exactly at the top of the card row (60px under the hero), so nothing of it, not even the name / time under the left-most orb, covers the cards;
+ * the curve's ends reach the card row and its peak rises ~180px above it. It is 76% wide, starting 11% from the left.
+ */
+.sk-root .md-arc-zone { position: relative; height: 0; z-index: 4; }
+.sk-root .md-mo.md-arc {
+  --md-ring-bg: linear-gradient(#ecd49a, #ecd49a); --md-edge: rgba(40, 26, 76, 0.9); --md-sh1: rgba(30, 18, 62, 0.75); --md-sh2: rgba(36, 22, 74, 0.6); /* rings (gold), the dark edge + shadow around each portrait (violet): set from the Preview panel (useArcColor.ts) */
+  --md-line: #8f6fe0; --md-line-2: #ffffff; --md-glow: rgba(110, 80, 210, 0.7); /* the two hairlines and their glow (violet, to match the lilac sky): change these three to recolour the arc, e.g. aqua #6cc3e8 / #f2fbff / rgba(60,150,210,.7) or rose #f0a8d0 / #fff3fa / rgba(210,100,170,.65) */
+  position: absolute; left: 11%; width: 76%; top: -200px; height: 260px; pointer-events: none;
+}
+/* the line: two hairlines (a violet one and a white one 9px under it) that fade out at both ends, with a faint violet glow; no thick stroke */
+.sk-root .md-mo.md-arc .md-arc-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sk-root .md-mo.md-arc .md-arc-main { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px var(--md-glow)) drop-shadow(0 1px 2px rgba(36, 22, 70, 0.3)); }
+.sk-root .md-mo.md-arc .md-arc-thin { fill: none; stroke-width: 1.3; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 2px var(--md-glow)); }
+.sk-root .md-mo.md-arc .md-arc-hit { fill: none; stroke: transparent; stroke-width: 90; vector-effect: non-scaling-stroke; pointer-events: stroke; } /* an invisible band around the line so the mouse wheel works near it (kept narrow so it never reaches the cards) */
+.sk-root .md-mo.md-arc .md-arc-star { position: absolute; transform: translate(-50%, -52%); color: #fff3cf; font-style: normal; font-size: 13px; line-height: 1; text-shadow: 0 0 6px rgba(150, 120, 230, 0.9), 0 1px 3px rgba(36, 22, 70, 0.6); pointer-events: none; }
+/* one orb: centred on its point of the curve (the portrait's centre on the line), name and time below it */
+.sk-root .md-mo.md-arc .md-arc-orb {
+  --arc-y: 0px; position: absolute; flex: none; width: 112px; min-height: 0; margin: 0; padding: 0; pointer-events: auto; cursor: pointer; color: #f7efe0;
+  transform: translate(-50%, -47px); transition: left 0.5s cubic-bezier(0.4, 0.1, 0.2, 1), top 0.5s cubic-bezier(0.4, 0.1, 0.2, 1), opacity 0.35s ease, transform 0.18s ease-out;
+}
+.sk-root .md-mo.md-arc .md-arc-orb:hover, .sk-root .md-mo.md-arc .md-arc-orb:focus-visible { transform: translate(-50%, -52px); }
+.sk-root .md-mo.md-arc .md-arc-orb.is-away { opacity: 0; pointer-events: none; }
+.sk-root .md-mo.md-arc .mirror-frame { border-color: transparent; border-width: 1.5px; background: var(--md-edge); box-shadow: inset 0 0 0 3px var(--md-edge), 0 4px 14px var(--md-sh2); }
+.sk-root .md-mo.md-arc .orb-assembly::before, .sk-root .md-mo.md-arc .orb-assembly::after { border: 1px solid transparent; background: var(--md-ring-bg) border-box; opacity: 0.85; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); } /* a ring that can be a gradient: the background shows only in the border area (mask) */
+/* name and time: warm white and warm gold (the cards' cream and gold) on a neutral dark halo, both in IBM Plex Sans Thai (the site's body font, loaded by globals.css) and small */
+.sk-root .md-mo.md-arc .moment-name { margin-top: 3px; color: #fffaf0; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-size: 13.5px; letter-spacing: 0.01em; text-shadow: 0 1px 2px rgba(18, 14, 26, 0.95), 0 0 6px rgba(18, 14, 26, 0.8), 0 0 14px rgba(18, 14, 26, 0.55); }
+.sk-root .md-mo.md-arc .moment-time { color: #ffdf94; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 500; font-size: 10.5px; text-shadow: 0 1px 2px rgba(18, 14, 26, 0.95), 0 0 6px rgba(18, 14, 26, 0.8), 0 0 12px rgba(18, 14, 26, 0.5); }
+/* portraits that have no picture: a monogram on a soft sky-toned gradient */
+.sk-root .md-mo .md-mono { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 50%; color: #fff6e2; font-family: "Marcellus", "Noto Serif Thai", serif; font-size: 26px; letter-spacing: 0.02em; text-shadow: 0 1px 4px rgba(24, 12, 56, 0.7); }
+.sk-root .md-mo .md-tone-0 { background: radial-gradient(circle at 35% 30%, #8d74c9, #3b2a6e); }
+.sk-root .md-mo .md-tone-1 { background: radial-gradient(circle at 35% 30%, #c78fb0, #5a2f5c); }
+.sk-root .md-mo .md-tone-2 { background: radial-gradient(circle at 35% 30%, #7fa8d4, #2f4670); }
+.sk-root .md-mo .md-tone-3 { background: radial-gradient(circle at 35% 30%, #9cc0a4, #355a4b); }
+.sk-root .md-mo .md-tone-4 { background: radial-gradient(circle at 35% 30%, #d6b27a, #6d4a2a); }
+.sk-root .md-mo .md-mono-big { border-radius: 0; font-size: 84px; min-height: 280px; }
+@media (max-width: 760px) { .sk-root .md-arc-zone { display: none; } }
+/* a soft dark-violet shadow behind each orb (rings and badge included) so the gold outlines stand out from the pale sky */
+.sk-root .md-mo.md-arc .orb-assembly { filter: drop-shadow(0 0 2px var(--md-sh1)) drop-shadow(0 6px 10px var(--md-sh2)); }
+/* the avatar pictures are of different shapes (512 x 512 up to 736 x 981): keep the face, which is in the upper part, inside the round frame */
+.sk-root .md-mo.md-arc .mirror-frame img { object-position: 50% 25%; }
+.sk-root .md-mo .moment-dialog-image img { object-position: 50% 25%; }
+/* the portraits keep their own colours: no sepia / desaturation (Example 2 faded them) and no paper-noise glint over them */
+.sk-root .md-mo.md-arc .mirror-frame img, .sk-root .md-mo .moment-dialog-image img { filter: none; }
+.sk-root .md-mo.md-arc .mirror-glint { display: none; }
+
+/* the moment dialog is rendered beside the arc (not inside its pointer-events: none box); while it is open the zone is lifted above the HUD so the dialog is clickable and on top */
+.sk-root .md-arc-zone:has(.moment-dialog) { z-index: 200; }
+.sk-root .md-dialog-host { pointer-events: auto; }
+.sk-root .md-dialog-host .eg-dialog-overlay, .sk-root .md-dialog-host .eg-dialog-content { pointer-events: auto; }
+
+
+/* the ring round the portrait: its own element (the frame itself has the edge colour, which may be transparent), a border-wide band showing the ring colour or gradient */
+.sk-root .md-mo.md-arc .mirror-ring { position: absolute; inset: 7px; border-radius: 50%; border: 1.5px solid transparent; background: var(--md-ring-bg) border-box; pointer-events: none; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
+/* option: the picture fills the circle right up to the ring (no padding between the picture and the frame's edge) */
+.sk-root .md-mo.md-arc.is-fill .mirror-frame { padding: 0; box-shadow: 0 4px 14px var(--md-sh2); }
+
+/* a vertical shade behind the profile arc, the emergency card and the newspaper, like the one the hero banner has: deepest violet at the top, easing out downwards, no border and no panel edge.
+   It makes the three pieces sit on one tinted ground. The board starts at the arc's box (it overlaps the lower part of the hero) and holds the arc zone (height 0) and the card column as before. */
+.sk-root .md-board.is-glass { position: relative; isolation: isolate; margin: -240px 0 0; padding: 240px 0 60px; }
+.sk-root .md-board.is-glass::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(34, 24, 78, 0) 0%, rgba(34, 24, 78, 0.38) 14%, rgba(44, 32, 98, 0.34) 38%, rgba(54, 40, 112, 0.2) 66%, rgba(70, 52, 130, 0.08) 88%, rgba(70, 52, 130, 0) 100%);
+}
+/* the board is a column flex box in BOTH states (shade on or off): flex items never collapse margins, so the card column's top margin can no longer push the arc zone down when the shade is off.
+   The arc and the cards therefore sit at the same place whether the shade is on or off. */
+.sk-root .md-board { display: flex; flex-direction: column; }

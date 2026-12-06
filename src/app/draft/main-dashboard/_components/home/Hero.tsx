@@ -1,6 +1,6 @@
 "use client"
 
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { useSkeleton } from "../SkeletonContext"
 import { clickable } from "../clickable"
 import { HERO, MAP_MARKERS } from "../../_mock/copy"
@@ -31,7 +31,7 @@ const MAP_TEXT: CSSProperties = { fontFamily: "var(--mono)" }
 const BANNER: CSSProperties = { backgroundImage: "url(/assets/main-dashboard/hero-banner.png)" }
 
 /** Hero: banner (artwork + HTML title + frosted-glass navigation) and the map view (opened from the HUD "Locations" item). */
-export default function Hero() {
+export default function Hero({ overlay }: { overlay?: ReactNode }) {
   const { mapOpen, openForum } = useSkeleton()
 
   return (
@@ -51,6 +51,8 @@ export default function Hero() {
           ))}
         </div>
         <HeroNav />
+        {/* in-world overlay slot (e.g. the Emergency Event Notice Card): positioned inside the banner, scrolls away with it */}
+        {overlay}
       </div>
 
       {/* map layer (toggled from the sidebar "สถานที่" or the glass nav) */}

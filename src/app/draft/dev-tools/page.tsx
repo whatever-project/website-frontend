@@ -16,9 +16,34 @@ const DRAFTS = [
     live: "/character-create",
   },
   {
-    label: "หน้าหลักฟอรั่ม (Skeleton Mockup)",
+    label: "Example 1 (skeleton-mockup)",
     draft: "/draft/skeleton-mockup",
     live: "/skeleton-mockup",
+  },
+  {
+    label: "Example 2 (celestial 1)",
+    draft: "/draft/skeleton-mockup/observatory-1",
+    live: "/observatory-1",
+  },
+  {
+    label: "Example 3 (celestial 2)",
+    draft: "/draft/skeleton-mockup/observatory-3",
+    live: "/observatory-3",
+  },
+  {
+    label: "Example 4 (newspaper)",
+    draft: "/draft/skeleton-mockup/observatory-2",
+    live: "/observatory-2",
+  },
+  {
+    label: "Example 5 (game hud)",
+    draft: "/draft/skeleton-mockup/observatory-4",
+    live: "/observatory-4",
+  },
+  {
+    label: "Example 6 (botanical)",
+    draft: "/draft/skeleton-mockup/observatory-5",
+    live: "/observatory-5",
   },
   {
     label: "หน้าหลักแดชบอร์ด (Main Dashboard)",
@@ -124,3 +149,4 @@ export default function DevToolsPage() {
     </div>
   );
 }
+

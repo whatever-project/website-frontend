@@ -1,0 +1,662 @@
+/* Newspaper block ("The Aethermoor Chronicle") copied from the Example 4 / observatory-2 stylesheet: only the newspaper + article-dialog rules, re-scoped to .md-np (wrapper of home/ChronicleNewspaper.tsx). */
+
+
+  .sk-root .md-np {
+    /* Primitive palette: warm paper, charcoal-brown ink, bronze and oxblood. */
+    --p-paper: oklch(0.949 0.022 65);
+    --p-paper-deep: oklch(0.902 0.035 66);
+    --p-parchment: oklch(0.972 0.014 76);
+    --p-ink: oklch(0.322 0.012 61);
+    --p-ink-soft: oklch(0.421 0.018 58);
+    --p-bronze: oklch(0.608 0.104 57);
+    --p-sand: oklch(0.838 0.039 67);
+    --p-oxblood: oklch(0.292 0.069 12);
+    --p-crimson: oklch(0.487 0.156 13);
+    --p-desk: oklch(0.183 0.014 54);
+    --p-leather: oklch(0.248 0.025 41);
+    --p-sage: oklch(0.512 0.035 120);
+
+    /* Semantic tokens. */
+    --paper: var(--p-paper);
+    --paper-deep: var(--p-paper-deep);
+    --parchment: var(--p-parchment);
+    --ink: var(--p-ink);
+    --ink-soft: var(--p-ink-soft);
+    --bronze: var(--p-bronze);
+    --sand: var(--p-sand);
+    --oxblood: var(--p-oxblood);
+    --crimson: var(--p-crimson);
+    --desk: var(--p-desk);
+    --leather: var(--p-leather);
+    --sage: var(--p-sage);
+    --on-dark: var(--p-parchment);
+    --focus: var(--p-bronze);
+
+    /* Component tokens. */
+    --button-bg: var(--p-oxblood);
+    --button-text: var(--p-parchment);
+    --line-on-paper: color-mix(in oklch, var(--p-ink) 24%, transparent);
+    --line-on-dark: color-mix(in oklch, var(--p-sand) 38%, transparent);
+    --paper-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E");
+
+    --background: 34 33% 96%;
+    --foreground: 25 6% 22%;
+    --card: 30 36% 93%;
+    --card-foreground: 25 6% 22%;
+    --popover: 30 36% 93%;
+    --popover-foreground: 25 6% 22%;
+    --primary: 343 52% 19%;
+    --primary-foreground: 36 33% 96%;
+    --secondary: 29 39% 62%;
+    --secondary-foreground: 25 6% 22%;
+    --muted: 31 22% 86%;
+    --muted-foreground: 27 8% 31%;
+    --accent: 29 39% 62%;
+    --accent-foreground: 25 6% 22%;
+    --destructive: 348 70% 39%;
+    --destructive-foreground: 36 33% 96%;
+    --border: 30 18% 73%;
+    --input: 30 18% 73%;
+    --ring: 29 39% 62%;
+    --radius: 0.25rem;
+  }
+
+  .sk-root .md-np * { box-sizing: border-box; }
+  .sk-root .md-np { }
+  .sk-root .md-np {
+    color: var(--ink);
+    font-family: "Noto Sans Thai", Tahoma, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .sk-root .md-np button, .sk-root .md-np input, .sk-root .md-np textarea, .sk-root .md-np select { font: inherit; }
+  .sk-root .md-np button, .sk-root .md-np a { -webkit-tap-highlight-color: transparent; }
+  .sk-root .md-np button { cursor: pointer; }
+  .sk-root .md-np a { color: inherit; text-decoration: none; }
+  .sk-root .md-np img { display: block; max-width: 100%; }
+  .sk-root .md-np ::selection { background: var(--sand); color: var(--ink); }
+  .sk-root .md-np :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-root .md-np * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+.sk-root .md-np .paper {
+  position: relative;
+  background-color: var(--paper);
+  background-image: var(--paper-noise);
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(5, 4, 3, .18), 0 16px 30px rgba(5, 4, 3, .16);
+  clip-path: polygon(.3% .8%, 9% .2%, 20% .6%, 34% .1%, 47% .5%, 63% .2%, 77% .7%, 90% .2%, 99.7% .8%, 99.4% 14%, 99.8% 29%, 99.3% 44%, 99.8% 60%, 99.4% 75%, 99.8% 91%, 99.2% 99.4%, 86% 99.7%, 70% 99.2%, 53% 99.8%, 36% 99.3%, 20% 99.8%, .6% 99.2%, .2% 85%, .7% 69%, .2% 52%, .6% 36%, .2% 20%);
+}
+.sk-root .md-np .dialog-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--oxblood); font-family: "Marcellus", "Noto Sans Thai", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.sk-root .md-np .empty-ink { padding: 28px 0; color: var(--ink-soft); }
+
+.sk-root .md-np .ink-link {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--oxblood);
+  font-weight: 600;
+  text-align: left;
+}
+.sk-root .md-np .ink-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 1px; background: currentColor; transform: scaleX(.3); transform-origin: left; transition: transform 180ms ease-out; }
+.sk-root .md-np .ink-link:hover::after, .sk-root .md-np .ink-link:focus-visible::after { transform: scaleX(1); }
+.sk-root .md-np .newspaper { padding: 22px clamp(22px, 2.4vw, 38px) 30px; transform: rotate(-.16deg); }
+.sk-root .md-np .newspaper-masthead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-bottom: 11px; border-bottom: 3px double var(--ink); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; }
+.sk-root .md-np .newspaper-masthead > :last-child { text-align: right; }
+.sk-root .md-np .masthead-title { font-family: "Marcellus", serif; font-size: clamp(20px, 2vw, 30px); letter-spacing: .03em; text-align: center; text-transform: none; }
+.sk-root .md-np .headline-block { padding: 24px 0 18px; text-align: center; }
+.sk-root .md-np .news-category { color: var(--oxblood); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+.sk-root .md-np .headline-link { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); }
+.sk-root .md-np .headline-link h1 { max-width: 920px; margin: 8px auto 11px; font-family: "Marcellus", "Noto Serif Thai", serif; font-size: clamp(30px, 3.4vw, 52px); font-weight: 700; line-height: 1.18; letter-spacing: -.045em; }
+.sk-root .md-np .headline-link:hover h1 { text-decoration: underline; text-decoration-color: var(--bronze); text-decoration-thickness: 1px; text-underline-offset: 7px; }
+.sk-root .md-np .article-byline { margin: 0; color: var(--ink-soft); font-size: 11px; }
+.sk-root .md-np .main-story-grid { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(190px, .72fr); gap: 24px; padding-top: 17px; border-top: 1px solid var(--ink); }
+.sk-root .md-np .living-illustration { position: relative; align-self: start; padding: 6px; border: 1px solid var(--bronze); background: var(--leather); }
+.sk-root .md-np .illustration-button { display: block; width: 100%; min-height: 44px; padding: 0; overflow: hidden; border: 0; background: var(--leather); }
+.sk-root .md-np .illustration-button img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; filter: sepia(.12) saturate(.83); transform: scale(1.015); }
+.sk-root .md-np .living-illustration.is-living .illustration-button img { animation: md-np-living-portrait 12s ease-in-out infinite alternate; }
+.sk-root .md-np .image-caption { display: block; padding: 7px 3px 2px; color: var(--sand); font-size: 9px; }
+.sk-root .md-np .living-toggle { position: absolute; right: 10px; bottom: 30px; display: inline-flex; min-height: 44px; align-items: center; gap: 5px; padding: 6px 10px; border: 1px solid var(--sand); background: var(--leather); color: var(--on-dark); font-size: 10px; opacity: .85; }
+.sk-root .md-np .living-toggle:hover { opacity: 1; }
+.sk-root .md-np .story-lede { padding-right: 4px; }
+.sk-root .md-np .story-lede p { margin: 0 0 16px; font-family: "Noto Serif Thai", serif; font-size: 15px; line-height: 1.8; }
+.sk-root .md-np .story-lede > p:first-child { font-size: 17px; font-weight: 600; }
+.sk-root .md-np .dropcap::first-letter { float: left; margin: 6px 7px 0 0; color: var(--oxblood); font-family: "Marcellus", "Noto Serif Thai", serif; font-size: 49px; line-height: .75; }
+.sk-root .md-np .substories { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; border-top: 3px double var(--ink); }
+.sk-root .md-np .substory { position: relative; min-height: 196px; padding: 16px 18px 12px; border: 0; border-right: 1px solid var(--line-on-paper); background: transparent; color: var(--ink); text-align: left; transition: transform 180ms ease-out; }
+.sk-root .md-np .substory:last-child { border-right: 0; }
+.sk-root .md-np .substory:hover { transform: translateY(-3px); }
+.sk-root .md-np .substory > span { color: var(--oxblood); font-size: 10px; font-weight: 700; }
+.sk-root .md-np .substory h3 { margin: 6px 0 8px; font-family: "Noto Serif Thai", serif; font-size: 18px; line-height: 1.4; }
+.sk-root .md-np .substory p { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.65; }
+.sk-root .md-np .substory > svg { position: absolute; right: 14px; bottom: 12px; color: var(--bronze); }
+.sk-root .md-np .dialog-paper {
+  max-height: 90dvh;
+  overflow-y: auto;
+  border: 1px solid var(--bronze) !important;
+  border-radius: 0 !important;
+  background-color: var(--paper) !important;
+  background-image: var(--paper-noise) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 20px 60px rgba(5, 4, 3, .4) !important;
+  clip-path: polygon(.4% .6%, 20% 0, 40% .5%, 60% 0, 80% .4%, 99.6% 0, 100% 20%, 99.5% 40%, 100% 60%, 99.6% 80%, 100% 99.4%, 80% 100%, 60% 99.5%, 40% 100%, 20% 99.5%, 0 100%, .5% 80%, 0 60%, .4% 40%, 0 20%);
+}
+.sk-root .md-np .dialog-paper [data-slot="dialog-title"] { font-family: "Marcellus", "Noto Serif Thai", serif; font-size: clamp(23px, 2.5vw, 34px); font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
+.sk-root .md-np .dialog-paper [data-slot="dialog-description"] { color: var(--ink-soft); font-size: 12px; line-height: 1.65; }
+.sk-root .md-np .dialog-paper [data-slot="dialog-close"] { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: var(--ink); }
+.sk-root .md-np .dialog-paper [data-slot="dialog-close"]:hover { background: var(--paper-deep); opacity: 1; }
+.sk-root .md-np .article-dialog { width: min(780px, calc(100% - 32px)) !important; max-width: 780px !important; padding: clamp(24px, 4vw, 44px) !important; }
+.sk-root .md-np .dialog-article-image { width: 100%; max-height: 320px; object-fit: cover; border: 5px solid var(--leather); outline: 1px solid var(--bronze); }
+.sk-root .md-np .article-dialog-lede { margin: 4px 0; font-family: "Noto Serif Thai", serif; font-size: 17px; font-weight: 600; line-height: 1.75; }
+.sk-root .md-np .article-full-copy { column-gap: 32px; }
+.sk-root .md-np .article-full-copy p { margin: 10px 0; font-family: "Noto Serif Thai", serif; font-size: 15px; line-height: 1.85; }
+.sk-root .md-np .emergency-dialog { width: min(680px, calc(100% - 32px)) !important; max-width: 680px !important; }
+.sk-root .md-np .emergency-dialog [data-slot="dialog-title"] { color: var(--oxblood); }
+.sk-root .md-np .moment-dialog-copy .dialog-eyebrow { color: var(--sand); }
+
+@media (max-width: 760px) {
+  .sk-root .md-np .newspaper { padding: 18px 17px 22px; transform: none; }
+  .sk-root .md-np .newspaper-masthead { grid-template-columns: 1fr; }
+  .sk-root .md-np .newspaper-masthead > :first-child, .sk-root .md-np .newspaper-masthead > :last-child { display: none; }
+  .sk-root .md-np .masthead-title { font-size: 22px; text-align: center; white-space: nowrap; }
+  .sk-root .md-np .headline-block { padding: 20px 0 15px; text-align: left; }
+  .sk-root .md-np .headline-link h1 { margin-inline: 0; font-size: clamp(28px, 8vw, 40px); }
+  .sk-root .md-np .main-story-grid { grid-template-columns: 1fr; gap: 17px; }
+  .sk-root .md-np .story-lede { columns: 1; }
+  .sk-root .md-np .substories { grid-template-columns: 1fr; }
+  .sk-root .md-np .substory { min-height: 0; padding: 16px 5px 22px; border-right: 0; border-bottom: 1px solid var(--line-on-paper); }
+  .sk-root .md-np .substory > svg { bottom: 20px; }
+  .sk-root .md-np .article-dialog, .sk-root .md-np .dialog-paper { padding: 25px 20px !important; }
+  .sk-root .md-np .dialog-eyebrow, .sk-root .md-np .news-category, .sk-root .md-np .article-byline, .sk-root .md-np .image-caption, .sk-root .md-np .living-toggle, .sk-root .md-np .substory > span, .sk-root .md-np .substory p { font-size: 12px; }
+}
+@keyframes md-np-living-portrait { from { transform: scale(1.015) translate3d(0, 0, 0); } to { transform: scale(1.075) translate3d(-.8%, -.6%, 0); } }
+/* ---- "Ministry decree" + "From the inkwell" (AlmanacSection of Example 4), under the Emergency card ---- */
+.sk-root .md-np-notice { --np-zoom: 1; height: 100%; }
+.sk-root .md-np-notice .md-np-shadow, .sk-root .md-np-notice .paper { height: 100%; }
+.sk-root .md-np .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line-on-paper); }
+.sk-root .md-np .section-heading h2 { margin: 2px 0 0; font-family: "Marcellus", "Noto Serif Thai", serif; font-size: clamp(22px, 1.9vw, 30px); font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
+.sk-root .md-np .section-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--oxblood); font-family: "Marcellus", "Noto Sans Thai", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.sk-root .md-np .decree { padding: 24px 22px 26px; }
+.sk-root .md-np .decree-version { display: flex; align-items: center; gap: 9px; margin: 22px 0 9px; color: var(--bronze); font-family: "Marcellus", "Noto Serif Thai", serif; font-size: 19px; }
+.sk-root .md-np .decree h3 { margin: 0 0 16px; font-family: "Noto Serif Thai", serif; font-size: 18px; line-height: 1.45; }
+.sk-root .md-np .decree-body p { position: relative; margin: 0; padding: 10px 0 10px 21px; border-top: 1px solid var(--line-on-paper); font-size: 12px; }
+.sk-root .md-np .decree-body p::before { content: "✦"; position: absolute; left: 0; color: var(--bronze); font-size: 9px; }
+.sk-root .md-np .decree footer { margin-top: 20px; padding-top: 14px; border-top: 3px double var(--ink); color: var(--ink-soft); font-size: 10px; }
+.sk-root .md-np .latest-posts { padding: 24px 22px 18px; }
+.sk-root .md-np .post-row { display: block; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line-on-paper); text-align: left; }
+.sk-root .md-np .post-board { color: var(--bronze); font-size: 10px; font-weight: 700; }
+.sk-root .md-np .post-row h3 { margin: 4px 0 6px; font-family: "Noto Serif Thai", serif; font-size: 15px; line-height: 1.45; }
+.sk-root .md-np .post-row > p { display: -webkit-box; margin: 0; overflow: hidden; color: var(--ink-soft); font-size: 11px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.sk-root .md-np .post-row footer { display: flex; align-items: center; gap: 15px; margin-top: 9px; color: var(--ink-soft); font-size: 10px; }
+.sk-root .md-np .post-row footer span { display: inline-flex; align-items: center; gap: 4px; }
+.sk-root .md-np .post-row footer svg:last-child { margin-left: auto; color: var(--bronze); }
+/* the decree is printed on the announcement parchment (public/assets/main-dashboard/announcement.png, 1055 x 1491, ~2.4% / 2.1% transparent margin on each side): the image is a
+   pseudo-element pushed out by exactly that margin so its torn edge is the paper's edge; its own shadow comes from the drop-shadow of .md-np-shadow */
+.sk-root .md-np .decree.paper { background: none; box-shadow: none; clip-path: none; isolation: isolate; padding: 30px 28px 30px; }
+.sk-root .md-np .decree.paper::before { content: ""; position: absolute; z-index: -1; inset: -2.1% -2.4%; background: url(/assets/main-dashboard/announcement.png) center / 100% 100% no-repeat; pointer-events: none; }
+/* the decree is just the parchment image: no drop shadow, no CSS bevel on top (a rectangular inset shadow did not follow the image's own soft edge and read as a separate layer) */
+.sk-root .md-np.decree-wrap .md-np-shadow { filter: none; }
+/* patch update, styled like a Ministry-of-Magic public notice: black letterpress ink on worn grey paper, heavy rules, a black band with the Thai title knocked out of it, ornate numerals.
+   Each entry is a button that opens its notes in a dialog; on hover the entry is printed inverted (paper on ink). */
+.sk-root .md-np { --pn-ink: #1d1a17; --pn-paper: #f3e7cf; }
+.sk-root .md-np .decree.paper { display: flex; flex-direction: column; padding: 30px 26px 24px; color: var(--pn-ink); }
+.sk-root .md-np .pn-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sk-root .md-np .pn-ministry { width: 100%; margin-top: 0; padding: 6px 0 4px; border-top: 3px solid var(--pn-ink); border-bottom: 1px solid var(--pn-ink); font-family: "Marcellus", serif; font-size: 15px; letter-spacing: .12em; }
+.sk-root .md-np .pn-title { margin: 8px 0 0; font-family: "Anton", sans-serif; font-size: 50px; font-weight: 400; line-height: 1; letter-spacing: .01em; text-transform: uppercase; }
+.sk-root .md-np .pn-band { margin: 12px 0 0; padding: 7px 8px 5px; background: var(--pn-ink); color: var(--pn-paper); text-align: center; font-family: "Noto Serif Thai", serif; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.sk-root .md-np .pn-band span { display: inline-block; padding: 0 4px; border: 0; }
+.sk-root .md-np .pn-lead { margin: 12px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--pn-ink); font-family: "Noto Serif Thai", serif; font-size: 16px; font-weight: 900; line-height: 1.4; text-align: center; }
+.sk-root .md-np .patch-list { display: flex; flex-direction: column; flex: 1; }
+.sk-root .md-np .patch-item { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 6px; border: 0; border-bottom: 1px solid rgba(29, 26, 23, .55); background: transparent; color: inherit; text-align: left; transition: background-color 120ms, color 120ms; }
+.sk-root .md-np .patch-item:hover, .sk-root .md-np .patch-item:focus-visible { background: var(--pn-ink); color: var(--pn-paper); outline: 0; }
+.sk-root .md-np .pn-num { flex: none; width: 34px; font-family: "Rye", "Anton", serif; font-size: 36px; line-height: 1; text-align: center; }
+.sk-root .md-np .patch-main { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.sk-root .md-np .patch-title { font-family: "Noto Serif Thai", serif; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.sk-root .md-np .patch-title b { display: block; font-family: "Anton", sans-serif; font-size: 20px; font-weight: 400; letter-spacing: .04em; line-height: 1.15; }
+.sk-root .md-np .patch-count { font-size: 11px; opacity: .8; }
+.sk-root .md-np .pn-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: auto; padding-top: 10px; border-top: 3px solid var(--pn-ink); }
+.sk-root .md-np .pn-hand { font-size: 26px; line-height: 1; }
+.sk-root .md-np .pn-foot b { font-family: "Noto Serif Thai", serif; font-size: 13px; font-weight: 900; }
+.sk-root .md-np .pn-foot small { flex-basis: 100%; font-size: 8px; letter-spacing: .08em; opacity: .75; }
+/* dialog: the same notice, one patch */
+.sk-root .md-np .patch-dialog { width: min(640px, calc(100% - 32px)) !important; max-width: 640px !important; text-align: center; color: var(--pn-ink) !important; background: url(/assets/main-dashboard/announcement.png) center / 100% 100% no-repeat, #f3e7cf !important; }
+.sk-root .md-np .patch-dialog [data-slot="dialog-header"], .sk-root .md-np .patch-dialog [data-slot="dialog-title"], .sk-root .md-np .patch-dialog [data-slot="dialog-description"] { align-items: center; text-align: center; }
+.sk-root .md-np .patch-dialog .dialog-eyebrow { justify-content: center; width: 100%; padding: 6px 0 4px; border-top: 3px solid var(--pn-ink); border-bottom: 1px solid var(--pn-ink); color: var(--pn-ink); font-family: "Marcellus", serif; font-size: 13px; letter-spacing: .12em; }
+.sk-root .md-np .patch-dialog [data-slot="dialog-title"] { margin-top: 10px; font-family: "Anton", sans-serif; font-size: clamp(42px, 7vw, 64px); font-weight: 400; line-height: 1; letter-spacing: .01em; }
+.sk-root .md-np .patch-dialog [data-slot="dialog-description"] { color: var(--pn-ink); font-size: 13px; }
+.sk-root .md-np .patch-dialog .pn-band { margin: 12px 0 0; font-size: 20px; }
+.sk-root .md-np .patch-changes { margin: 6px 0 0; padding: 0; list-style: none; text-align: left; }
+.sk-root .md-np .patch-changes li { position: relative; margin: 0; padding: 14px 0 14px 54px; border-bottom: 1px solid rgba(29, 26, 23, .55); font-family: "Noto Serif Thai", serif; font-size: 16px; font-weight: 700; line-height: 1.65; }
+.sk-root .md-np .patch-changes li::before { content: attr(data-n); position: absolute; left: 0; top: 10px; width: 40px; font-family: "Rye", "Anton", serif; font-size: 34px; font-weight: 400; line-height: 1.1; text-align: center; }
+.sk-root .md-np .patch-effective { margin: 12px 0 0; padding-top: 10px; border-top: 3px solid var(--pn-ink); font-size: 10px; letter-spacing: .06em; line-height: 1.8; text-align: center; opacity: .8; }
+
+/* ---- patch update, certificate design (preview switch "ประกาศแพตช์แบบใบรับรอง"): cream paper, faint pink bands, gold crest, blue-grey wavy rules, red type, a red rubber stamp ---- */
+.sk-root .md-np .decree.paper.is-cert { position: relative; overflow: hidden; padding: 38px 20px 26px; border: 0; color: #3b3a3d; isolation: isolate;
+  background-color: #f1ecdc; background-image: var(--paper-noise), radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, .6), transparent 65%); }
+.sk-root .md-np .is-cert .cert-band { position: absolute; left: 14px; right: 14px; height: 9px; background: repeating-linear-gradient(180deg, rgba(196, 160, 160, .5) 0 2px, transparent 2px 4px); pointer-events: none; }
+.sk-root .md-np .is-cert .cert-band--top { top: 12px; }
+.sk-root .md-np .is-cert .cert-band--bottom { bottom: 12px; }
+.sk-root .md-np .is-cert .cert-watermark { position: absolute; z-index: -1; top: 38px; left: 50%; width: 290px; margin-left: -145px; color: rgba(110, 125, 150, .13); pointer-events: none; }
+.sk-root .md-np .is-cert .cert-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sk-root .md-np .is-cert .cert-crest { position: relative; font-family: "Marcellus", serif; font-size: 78px; font-weight: 700; line-height: .95; color: #b28a3c; background: linear-gradient(180deg, #e2c47a 0%, #b28a3c 45%, #8a6528 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)); }
+.sk-root .md-np .is-cert .cert-crest::after { content: ""; position: absolute; left: 50%; top: 12%; width: 2px; height: 82%; margin-left: -1px; background: linear-gradient(180deg, #e2c47a, #8a6528); }
+.sk-root .md-np .is-cert .cert-ministry { margin-top: 4px; color: #a37d34; font-family: "Marcellus", serif; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.sk-root .md-np .is-cert .cert-title { margin: 22px 0 0; color: #3d3c40; font-family: "Marcellus", serif; font-size: 32px; font-weight: 400; letter-spacing: .02em; line-height: 1.1; }
+.sk-root .md-np .is-cert .cert-rule { height: 5px; margin-top: 18px; border-top: 1px solid #9db2c6; border-bottom: 1px solid #9db2c6; }
+.sk-root .md-np .is-cert .cert-wave { height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 7Q6 1 12 7T24 7' fill='none' stroke='%239db2c6' stroke-width='1'/%3E%3C/svg%3E") repeat-x center; }
+.sk-root .md-np .is-cert .cert-red { margin: 14px 0 0; color: #b33a45; font-family: "Noto Serif Thai", serif; font-size: 22px; font-weight: 600; line-height: 1.3; text-align: center; }
+.sk-root .md-np .is-cert .cert-sub { margin: 6px 0 4px; font-family: "Noto Serif Thai", serif; font-size: 13px; line-height: 1.5; text-align: center; }
+.sk-root .md-np .is-cert .patch-list { flex: 0 0 auto; margin-top: 8px; }
+.sk-root .md-np .is-cert .patch-item { padding: 14px 8px; border-bottom: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4Q6 0 12 4T24 4' fill='none' stroke='%239db2c6' stroke-width='1'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-position: bottom; text-align: center; justify-content: center; }
+.sk-root .md-np .is-cert .patch-item:hover, .sk-root .md-np .is-cert .patch-item:focus-visible { background-color: rgba(179, 58, 69, .08); color: #3b3a3d; }
+.sk-root .md-np .is-cert .patch-title { font-weight: 600; }
+.sk-root .md-np .is-cert .patch-title b { color: #b33a45; font-family: "Marcellus", serif; font-size: 17px; font-weight: 600; letter-spacing: .08em; }
+.sk-root .md-np .is-cert .patch-count { color: #5a6b7e; }
+.sk-root .md-np .is-cert .cert-stamp { display: flex; flex-direction: column; align-items: center; margin: 22px 6px 0; padding: 10px 8px 5px; border: 3px double #c4454f; border-left-width: 14px; border-right-width: 14px; color: #c4454f; font-family: "Special Elite", "Courier New", monospace; transform: rotate(-3.5deg); opacity: .9; }
+.sk-root .md-np .is-cert .cert-stamp span { font-size: 21px; font-weight: 700; letter-spacing: .08em; }
+.sk-root .md-np .is-cert .cert-stamp small { font-size: 8.5px; letter-spacing: .02em; }
+.sk-root .md-np .is-cert .cert-foot { margin: auto 0 0; padding-top: 22px; color: #5a7b99; font-size: 8.5px; font-weight: 700; letter-spacing: .03em; text-align: center; }
+/* dialog of the certificate design */
+.sk-root .md-np .patch-dialog.is-cert { color: #3b3a3d !important; background-color: #f1ecdc !important; }
+.sk-root .md-np .patch-dialog.is-cert .dialog-eyebrow { border-top: 0; border-bottom: 1px solid #9db2c6; color: #a37d34; }
+.sk-root .md-np .patch-dialog.is-cert [data-slot="dialog-title"] { color: #3d3c40; font-family: "Marcellus", serif; font-size: clamp(32px, 5vw, 44px); letter-spacing: .02em; }
+.sk-root .md-np .patch-dialog.is-cert [data-slot="dialog-description"] { color: #5a6b7e; }
+.sk-root .md-np .patch-dialog.is-cert .pn-band { background: none; color: #b33a45; border-top: 1px solid #9db2c6; border-bottom: 1px solid #9db2c6; font-weight: 600; }
+.sk-root .md-np .patch-dialog.is-cert .patch-changes li { border-bottom-color: rgba(157, 178, 198, .8); font-weight: 400; }
+.sk-root .md-np .patch-dialog.is-cert .patch-changes li::before { color: #b33a45; font-family: "Marcellus", serif; font-size: 28px; }
+.sk-root .md-np .patch-dialog.is-cert .patch-effective { border-top-color: #9db2c6; color: #5a7b99; }
+
+/* the certificate design keeps its own cream paper (no parchment image) */
+.sk-root .md-np .decree.paper.is-cert::before { display: none; }
+
+/* ---- patch update, lilac poster design (preview choice "ม่วง"): lilac paper, gold foil heading, big outlined headline, dotted rules, black letterpress ink ---- */
+.sk-root .md-np .decree.paper.is-lilac { position: relative; padding: 24px 22px 18px; color: #17101c; border: 0; isolation: isolate;
+  background-color: #d9bfe9; background-image: var(--paper-noise), radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .35), transparent 52%), radial-gradient(circle at 88% 92%, rgba(80, 30, 110, .2), transparent 58%);
+  clip-path: polygon(0 .3%, 12% 0, 30% .4%, 52% 0, 74% .3%, 100% 0, 99.7% 30%, 100% 62%, 99.6% 100%, 70% 99.7%, 40% 100%, 12% 99.6%, 0 100%, .3% 65%, 0 30%); }
+.sk-root .md-np .decree.paper.is-lilac::before { display: none; }
+.sk-root .md-np .is-lilac .lp-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sk-root .md-np .is-lilac .lp-foil { font-family: "Marcellus", serif; font-size: 24px; font-weight: 600; letter-spacing: .18em; background: linear-gradient(100deg, #9a6d0a 0%, #d9ac2c 38%, #8a5f08 62%, #cfa02a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(90, 60, 0, .35)); }
+.sk-root .md-np .is-lilac .lp-team { width: 100%; margin-top: 6px; padding: 5px 0 3px; border-top: 3px solid #17101c; border-bottom: 1px solid #17101c; font-family: "Marcellus", serif; font-size: 14px; letter-spacing: .3em; }
+.sk-root .md-np .is-lilac .lp-title { margin: 8px 0 0; font-family: "Anton", sans-serif; font-size: 54px; font-weight: 400; line-height: 1; text-transform: uppercase; }
+.sk-root .md-np .is-lilac .lp-lead { margin: 8px 0 0; font-family: "Noto Serif Thai", serif; font-size: 22px; font-weight: 900; line-height: 1.3; }
+.sk-root .md-np .is-lilac .lp-lead--small { margin-top: 2px; font-family: "Anton", sans-serif; font-size: 13px; font-weight: 400; letter-spacing: .08em; line-height: 1.4; }
+.sk-root .md-np .is-lilac .lp-dots { margin-top: 12px; border-top: 3px dotted #17101c; }
+.sk-root .md-np .is-lilac .lp-shout { margin: 10px 0 8px; font-family: "Rye", "Anton", serif; font-size: 33px; line-height: 1; text-align: center; white-space: nowrap; color: #d9bfe9; -webkit-text-stroke: 1.5px #17101c; text-shadow: 2px 2px 0 #17101c, 3px 3px 0 #17101c, 4px 4px 0 #17101c; paint-order: stroke fill; letter-spacing: .02em; }
+.sk-root .md-np .is-lilac .patch-list { position: relative; flex: 1 1 auto; border-top: 1px solid #17101c; }
+.sk-root .md-np .is-lilac .patch-item { flex: 1 1 0; align-items: center; gap: 10px; padding: 11px 6px; border-bottom: 1px solid rgba(23, 16, 28, .45); }
+.sk-root .md-np .is-lilac .patch-item:hover, .sk-root .md-np .is-lilac .patch-item:focus-visible { background: #17101c; color: #d9bfe9; }
+.sk-root .md-np .is-lilac .lp-num { flex: none; width: 24px; font-family: "Rye", "Anton", serif; font-size: 24px; line-height: 1.1; text-align: center; }
+.sk-root .md-np .is-lilac .patch-title { font-size: 14px; font-weight: 600; }
+.sk-root .md-np .is-lilac .patch-title b { font-size: 18px; }
+.sk-root .md-np .is-lilac .lp-foot { margin-top: 0; padding-top: 12px; text-align: center; }
+.sk-root .md-np .is-lilac .lp-reward { display: block; margin-bottom: 4px; padding: 3px 0; border-top: 3px solid #17101c; border-bottom: 3px solid #17101c; font-family: "Anton", sans-serif; font-size: 22px; letter-spacing: .12em; }
+.sk-root .md-np .is-lilac .lp-foot b { display: block; font-family: "Noto Serif Thai", serif; font-size: 12px; font-weight: 900; }
+.sk-root .md-np .is-lilac .lp-foot small { display: block; margin-top: 2px; font-size: 7.5px; letter-spacing: .06em; opacity: .75; }
+.sk-root .md-np .patch-dialog.is-lilac { color: #17101c !important; background: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .35), transparent 52%), #d9bfe9 !important; background-image: var(--paper-noise), radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .35), transparent 52%) !important; }
+.sk-root .md-np .patch-dialog.is-lilac .pn-band { background: #17101c; color: #d9bfe9; }
+
+/* "From the inkwell" is printed on the parchment asset (public/assets/main-dashboard/parchment.png, 1122 x 1402, gold frame with corner flourishes): a 9-slice border-image so the corners keep
+   their proportions while the paper is tall and narrow; pushed out by the image's own transparent margin; the drop shadow comes from .md-np-shadow */
+.sk-root .md-np .latest-posts.paper { background: none; box-shadow: none; clip-path: none; isolation: isolate; padding: 36px 34px 30px; }
+.sk-root .md-np .latest-posts.paper::before { content: ""; position: absolute; z-index: -1; inset: -2% -2.4%; border: solid transparent; border-width: 56px 52px; border-image: url(/assets/main-dashboard/parchment.png) 200 190 fill / 56px 52px stretch; pointer-events: none; }
+
+/* "From the inkwell", laid out as one conversation thread: the latest replier's portrait on a gold thread that runs down the list, the board / title / teaser beside it, a reply badge that warms up with the activity */
+.sk-root .md-np .latest-posts .post-list { position: relative; display: grid; grid-auto-rows: 1fr; flex: 1; margin-top: 4px; }
+.sk-root .md-np .latest-posts { display: flex; flex-direction: column; }
+.sk-root .md-np .latest-posts .post-row { position: relative; display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 16px; align-items: center; margin: 0 -10px; padding: 10px 10px; border: 0; border-radius: 10px; background: repeating-linear-gradient(90deg, var(--line-on-paper) 0 5px, transparent 5px 9px) 86px 100% / calc(100% - 86px) 1px no-repeat; color: inherit; text-decoration: none; transition: background .18s ease; }
+.sk-root .md-np .latest-posts .post-row:last-child { background: none; }
+/* hover: no tint. The text slides right a little, the title turns bronze and the avatar glows */
+.sk-root .md-np .latest-posts .post-row:hover, .sk-root .md-np .latest-posts .post-row:focus-visible { outline: 0; }
+.sk-root .md-np .latest-posts .tr-body { transition: transform .2s ease; }
+.sk-root .md-np .latest-posts .post-row:hover .tr-body, .sk-root .md-np .latest-posts .post-row:focus-visible .tr-body { transform: translateX(5px); }
+.sk-root .md-np .latest-posts .post-row:hover h3, .sk-root .md-np .latest-posts .post-row:focus-visible h3 { color: var(--bronze, #8a5a1c); }
+.sk-root .md-np .latest-posts .post-row:hover .tr-node, .sk-root .md-np .latest-posts .post-row:focus-visible .tr-node { transform: scale(1.1); box-shadow: 0 0 0 3px rgba(201,162,74,.28), 0 0 12px rgba(201,162,74,.7); }
+.sk-root .md-np .latest-posts .post-row::before { content: ""; position: absolute; left: 39px; top: 0; bottom: 0; width: 2px; background: linear-gradient(#c9a24a, #e3c677 50%, #c9a24a); opacity: .8; }
+.sk-root .md-np .latest-posts .post-row:first-child::before { top: 50%; }
+.sk-root .md-np .latest-posts .post-row:last-child::before { bottom: 50%; }
+.sk-root .md-np .latest-posts .post-row:focus-visible { box-shadow: 0 0 0 2px #c9a24a; }
+.sk-root .md-np .latest-posts .tr-node { position: relative; z-index: 1; transition: transform .2s ease, box-shadow .2s ease; width: 60px; height: 60px; border: 2px solid #c9a24a; border-radius: 50%; overflow: hidden; background: var(--paper-deep); }
+.sk-root .md-np .latest-posts .tr-node img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sk-root .md-np .latest-posts .tr-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sk-root .md-np .latest-posts .post-row h3 { margin: 0; font-size: 17px; line-height: 1.4; }
+.sk-root .md-np .latest-posts .tr-last { color: var(--ink-soft); font-size: 13px; white-space: nowrap; }
+.sk-root .md-np .latest-posts .tr-last b { color: var(--ink); font-weight: 700; }
+.sk-root .md-np .latest-posts .tr-meta { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; white-space: nowrap; margin-top: 3px; }
+.sk-root .md-np .latest-posts .post-board { padding: 2px 10px; border: 1px solid color-mix(in oklch, var(--bronze) 55%, transparent); border-radius: 99px; color: var(--bronze); font-size: 12px; font-weight: 700; }
+.sk-root .md-np .latest-posts .tr-stat { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-soft); font-size: 13px; }
+.sk-root .md-np .latest-posts .tr-stat b { color: var(--ink); font-weight: 700; }
+.sk-root .md-np .latest-posts .post-board + .tr-stat { margin-left: auto; }
+.sk-root .md-np .latest-posts .section-heading h2 { font-size: 26px; white-space: nowrap; }
+/* fixed-width stat columns so the icons and numbers line up row to row (icons on the left of each column) */
+.sk-root .md-np .latest-posts .tr-stat { justify-content: flex-start; width: 4.2em; flex: none; }
+.sk-root .md-np .latest-posts .post-board + .tr-stat { margin-left: auto; width: 3.4em; }
+.sk-root .md-np .latest-posts .tr-stat + .tr-stat { width: 5em; }
+/* latest activity fonts: headings (section title + thread titles) in Jim Thompson (--head); everything else in IBM Plex Sans Thai */
+.sk-root .md-np .latest-posts { font-family: "IBM Plex Sans Thai", sans-serif; }
+.sk-root .md-np .latest-posts .section-heading h2, .sk-root .md-np .latest-posts .post-row h3 { font-family: var(--head); font-weight: 400; }
+.sk-root .md-np .latest-posts .tr-last, .sk-root .md-np .latest-posts .post-board, .sk-root .md-np .latest-posts .tr-stat { font-family: "IBM Plex Sans Thai", sans-serif; }
+/* stats: every icon sits in the same 22px box and every number starts at the same x; numbers use tabular figures */
+.sk-root .md-np .latest-posts .tr-stat { gap: 6px; width: 5.2em; font-variant-numeric: tabular-nums; }
+.sk-root .md-np .latest-posts .tr-stat svg { flex: none; width: 22px; height: 22px; }
+.sk-root .md-np .latest-posts .post-board + .tr-stat { width: 4.4em; }
+.sk-root .md-np .latest-posts .tr-stat + .tr-stat { width: 6.2em; }
+
+/* avatars: the sources are tall full-body photos (about 740 x 1100) shown at 56px, so the face was a few pixels. Zoom into the face area (upper part), keep the same circle, and add a touch of contrast */
+.sk-root .md-np .latest-posts .tr-node img { object-position: 50% 14%; transform: scale(1.7); transform-origin: 50% 14%; image-rendering: auto; filter: contrast(1.06) saturate(1.05); }
+
+/* ======== latest-activity preview designs (class act-* on .latest-posts; "act-dashed" is the base above) ======== */
+/* shared by the three new designs: no frames, no dividers, avatar rail untouched */
+.sk-root .md-np .latest-posts:not(.act-dashed) .post-row, .sk-root .md-np .latest-posts:not(.act-dashed) .post-row:last-child { background: none; }
+.sk-root .md-np .latest-posts:not(.act-dashed) .post-row { padding: 9px 10px; }
+.sk-root .md-np .latest-posts:not(.act-dashed) .post-board { width: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; color: #8a5a1c; font-size: 12.5px; font-weight: 600; }
+.sk-root .md-np .latest-posts:not(.act-dashed) .post-board::before { display: none; }
+
+/* 1) บัญชี / ledger: nothing but type. Serif title, board and replier on one quiet line, stats on the right */
+.sk-root .md-np .latest-posts.act-ledger .post-row h3 { font-size: 17px; color: #2f2318; }
+.sk-root .md-np .latest-posts.act-ledger .tr-last { color: #7a6a58; }
+.sk-root .md-np .latest-posts.act-ledger .post-board { letter-spacing: .04em; text-transform: none; }
+.sk-root .md-np .latest-posts.act-ledger .tr-stat { color: #5f4c36; }
+.sk-root .md-np .latest-posts.act-ledger .tr-stat svg { color: #a47a2e; }
+
+/* 2) กระดาษ / scroll: every thread is a slightly tilted parchment note with a soft shadow and a small oxblood seal */
+.sk-root .md-np .latest-posts.act-scroll .tr-body { position: relative; padding: 12px 22px 12px 18px; background: linear-gradient(170deg, #fbf1d6, #efdcae); border-radius: 2px 6px 3px 5px; box-shadow: 0 2px 0 rgba(120, 84, 28, .25), 0 6px 12px rgba(80, 52, 14, .22); transition: transform .2s ease, box-shadow .2s ease; rotate: -.35deg; }
+.sk-root .md-np .latest-posts.act-scroll .post-row:nth-child(even) .tr-body { rotate: .35deg; }
+.sk-root .md-np .latest-posts.act-scroll .tr-body::after { content: "✦"; position: absolute; top: -7px; right: 14px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #b94a52, #7a1f2a 60%, #4c1016); color: #f3d98f; font-size: 11px; box-shadow: 0 2px 4px rgba(40, 10, 10, .45); }
+.sk-root .md-np .latest-posts.act-scroll .post-row:hover .tr-body { box-shadow: 0 2px 0 rgba(120, 84, 28, .3), 0 10px 16px rgba(80, 52, 14, .3); }
+.sk-root .md-np .latest-posts.act-scroll .post-row h3 { font-size: 19px; color: #33261a; }
+
+/* 3) เมนูเกม / menu: the paper becomes a dark plum panel with gold; every thread is a menu bar with a gold accent on its left */
+.sk-root .md-np .latest-posts.act-menu { background-color: #2b1b3d; background-image: linear-gradient(180deg, #3a2552, #241633); color: #f4e9d2; }
+.sk-root .md-np .latest-posts.act-menu .section-heading h2 { color: #f3d98f; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.sk-root .md-np .latest-posts.act-menu .tr-body { position: relative; padding: 10px 18px; background: linear-gradient(90deg, rgba(243, 217, 143, .14), rgba(243, 217, 143, .03)); border: 1px solid rgba(243, 217, 143, .28); border-left: 4px solid #e3c677; border-radius: 3px; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+.sk-root .md-np .latest-posts.act-menu .post-row:hover .tr-body { background: linear-gradient(90deg, rgba(243, 217, 143, .26), rgba(243, 217, 143, .06)); border-color: #e3c677; }
+.sk-root .md-np .latest-posts.act-menu .post-row h3 { color: #fbf0d4; font-size: 19px; }
+.sk-root .md-np .latest-posts.act-menu .post-row:hover h3 { color: #ffe6a0; }
+.sk-root .md-np .latest-posts.act-menu .tr-last { color: #c9bad9; }
+.sk-root .md-np .latest-posts.act-menu .tr-last b { color: #f4e9d2; }
+.sk-root .md-np .latest-posts.act-menu .post-board { color: #e3c677; }
+.sk-root .md-np .latest-posts.act-menu .tr-stat { color: #e6d9f5; }
+.sk-root .md-np .latest-posts.act-menu .tr-stat b { color: #fff3cf; }
+.sk-root .md-np .latest-posts.act-menu .tr-stat svg { color: #e3c677; }
+.sk-root .md-np .latest-posts.act-menu .tr-stat + .tr-stat { border-left: 1px solid rgba(243, 217, 143, .3); padding-left: 16px; width: 7.4em; }
+/* menu: swap the parchment border-image behind the card for a dark plum panel with a double gold edge */
+.sk-root .md-np .latest-posts.act-menu.paper::before { inset: 0; border: 2px solid #c9a24a; border-image: none; border-radius: 10px; background: radial-gradient(120% 80% at 50% 0%, #4a2f66, #2a1a3b 60%, #1f1330); box-shadow: inset 0 0 0 4px #2a1a3b, inset 0 0 0 5px rgba(227, 198, 119, .55), 0 10px 30px rgba(10, 6, 30, .5); }
+
+/* ledger: separate the threads without lines or frames. Every other row gets a soft warm band (rounded, no border) and the rows get a little more air, so each thread reads as its own block */
+.sk-root .md-np .latest-posts.act-ledger .post-row { padding: 12px 14px; margin: 0 -14px; }
+.sk-root .md-np .latest-posts.act-ledger .post-row:nth-child(odd), .sk-root .md-np .latest-posts.act-ledger .post-row:nth-child(odd):last-child { background: linear-gradient(90deg, rgba(185, 141, 60, .16), rgba(185, 141, 60, .08)); }
+.sk-root .md-np .latest-posts.act-ledger .post-row::before { left: 43px; }
+/* ledger: same type sizes as the dashed design (heading 26, title 17, byline 13, board 12, stats 13) */
+.sk-root .md-np .latest-posts.act-ledger .post-board { font-size: 12px; }
+
+/* 4) บัญชี+เมนู / mix: the ledger design as it is (cream paper, plain type, same sizes and colours) with only the game-menu's ROW style: each thread is a bar with a thin gold outline and a thick gold edge on its left */
+.sk-root .md-np .latest-posts.act-mix .post-row { padding: 10px 14px; margin: 0 -14px; }
+.sk-root .md-np .latest-posts.act-mix .post-row::before { left: 43px; }
+.sk-root .md-np .latest-posts.act-mix .post-row h3 { font-size: 17px; color: #2f2318; }
+.sk-root .md-np .latest-posts.act-mix .tr-last { color: #7a6a58; }
+.sk-root .md-np .latest-posts.act-mix .post-board { font-size: 12px; }
+.sk-root .md-np .latest-posts.act-mix .tr-stat { color: #5f4c36; }
+.sk-root .md-np .latest-posts.act-mix .tr-stat svg { color: #a47a2e; }
+.sk-root .md-np .latest-posts.act-mix .tr-stat + .tr-stat { border-left: 1px solid rgba(166, 124, 46, .4); padding-left: 16px; width: 7.4em; }
+.sk-root .md-np .latest-posts.act-mix .tr-body { position: relative; padding: 10px 18px; background: linear-gradient(90deg, rgba(185, 141, 60, .2), rgba(185, 141, 60, .05)); border: 1px solid rgba(166, 124, 46, .45); border-left: 4px solid #c9a24a; border-radius: 3px; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+.sk-root .md-np .latest-posts.act-mix .post-row:hover .tr-body { background: linear-gradient(90deg, rgba(185, 141, 60, .32), rgba(185, 141, 60, .09)); border-color: #b98d3c; }
+/* mix: the same thin outline on top / bottom / right as the game menu (gold, from the base rule above), the gold edge on the left, plus a soft shadow */
+.sk-root .md-np .latest-posts.act-mix .tr-body { box-shadow: 0 2px 3px rgba(90, 60, 18, .16), 0 6px 14px rgba(90, 60, 18, .16); }
+.sk-root .md-np .latest-posts.act-mix .post-row:hover .tr-body { border-left-color: #b98d3c; box-shadow: 0 3px 4px rgba(90, 60, 18, .22), 0 9px 18px rgba(90, 60, 18, .22); }
+
+/* 5) บัญชี+เมนู (ไม่มีเงา) / mix2: a copy of the mix design, without the shadow (only the gold left edge and the soft gold tint remain) */
+.sk-root .md-np .latest-posts.act-mix2 .post-row { padding: 10px 14px; margin: 0 -14px; }
+.sk-root .md-np .latest-posts.act-mix2 .post-row::before { left: 43px; }
+.sk-root .md-np .latest-posts.act-mix2 .post-row h3 { font-size: 17px; color: #2f2318; }
+.sk-root .md-np .latest-posts.act-mix2 .tr-last { color: #7a6a58; }
+.sk-root .md-np .latest-posts.act-mix2 .post-board { font-size: 12px; }
+.sk-root .md-np .latest-posts.act-mix2 .tr-stat { color: #5f4c36; }
+.sk-root .md-np .latest-posts.act-mix2 .tr-stat svg { color: #a47a2e; }
+.sk-root .md-np .latest-posts.act-mix2 .tr-stat + .tr-stat { border-left: 1px solid rgba(166, 124, 46, .4); padding-left: 16px; width: 7.4em; }
+.sk-root .md-np .latest-posts.act-mix2 .tr-body { position: relative; padding: 10px 18px; background: linear-gradient(90deg, rgba(185, 141, 60, .2), rgba(185, 141, 60, .05)); border: 1px solid rgba(166, 124, 46, .45); border-left: 4px solid #c9a24a; border-radius: 3px; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+.sk-root .md-np .latest-posts.act-mix2 .post-row:hover .tr-body { background: linear-gradient(90deg, rgba(185, 141, 60, .32), rgba(185, 141, 60, .09)); border-color: #b98d3c; }
+.sk-root .md-np .latest-posts.act-mix2 .tr-body { border-top: 0; border-right: 0; border-bottom: 0; box-shadow: 0 2px 3px rgba(90, 60, 18, .16), 0 6px 14px rgba(90, 60, 18, .16); }
+.sk-root .md-np .latest-posts.act-mix2 .post-row:hover .tr-body { border-left-color: #b98d3c; box-shadow: 0 3px 4px rgba(90, 60, 18, .22), 0 9px 18px rgba(90, 60, 18, .22); }
+.sk-root .md-np .latest-posts.act-mix2 .tr-body, .sk-root .md-np .latest-posts.act-mix2 .post-row:hover .tr-body { box-shadow: none; }
+
+/* dashed design: the board is plain bronze type (as in the ledger, no pill); the divider is a thinner, lighter dashed line with longer dashes */
+.sk-root .md-np .latest-posts.act-dashed .post-board { width: auto; padding: 0; border: 0; border-radius: 0; background: none; color: #8a5a1c; font-size: 12px; font-weight: 600; }
+.sk-root .md-np .latest-posts.act-dashed .post-row { background: repeating-linear-gradient(90deg, rgba(150, 110, 40, .38) 0 12px, transparent 12px 18px) 10px 100% / calc(100% - 20px) 1px no-repeat; }
+.sk-root .md-np .latest-posts.act-dashed .post-row:last-child { background: none; }
+/* dashed design: the dashes look engraved into the paper: a dark groove with a pale highlight on the line right under it */
+.sk-root .md-np .latest-posts.act-dashed .post-row {
+  background:
+    repeating-linear-gradient(90deg, rgba(110, 76, 26, .5) 0 12px, transparent 12px 18px) 10px calc(100% - 1px) / calc(100% - 20px) 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 252, 238, .95) 0 12px, transparent 12px 18px) 10px 100% / calc(100% - 20px) 1px no-repeat;
+}
+.sk-root .md-np .latest-posts.act-dashed .post-row:last-child { background: none; }
+/* dashed design: more air between threads (the divider sits at the bottom edge of the row, so this widens the gap on both sides of it) */
+.sk-root .md-np .latest-posts.act-dashed .post-row { padding-top: 18px; padding-bottom: 18px; }
+/* dashed design: the rule under the heading is engraved the same way (dark groove + pale highlight under it) */
+.sk-root .md-np .latest-posts .section-heading { border-bottom: 1px solid rgba(110, 76, 26, .5); box-shadow: 0 1px 0 rgba(255, 252, 238, .95); }
+
+/* ---- avatar: the portrait circle with thin gold ring lines around it, like the arc's orbs (one concentric circle + one tilted ellipse) ---- */
+.sk-root .md-np .latest-posts .tr-node { overflow: visible; border: 0; background: none; box-shadow: none; }
+.sk-root .md-np .latest-posts .tr-photo { position: absolute; inset: 5px; border-radius: 50%; overflow: hidden; background: var(--paper-deep); box-shadow: 0 0 0 1.5px rgba(40, 26, 76, .85), 0 3px 8px rgba(40, 26, 76, .35); }
+.sk-root .md-np .latest-posts .tr-node::before, .sk-root .md-np .latest-posts .tr-node::after { content: ""; position: absolute; inset: 0; border: 1px solid #d1ad5a; border-radius: 50%; opacity: .9; pointer-events: none; transition: transform .22s ease-out; }
+.sk-root .md-np .latest-posts .tr-node::after { inset: -4px 9px; transform: rotate(35deg); }
+.sk-root .md-np .latest-posts .post-row:hover .tr-node::before, .sk-root .md-np .latest-posts .post-row:focus-visible .tr-node::before { transform: rotate(24deg); }
+.sk-root .md-np .latest-posts .post-row:hover .tr-node::after, .sk-root .md-np .latest-posts .post-row:focus-visible .tr-node::after { transform: rotate(65deg); }
+.sk-root .md-np .latest-posts .post-row:hover .tr-node, .sk-root .md-np .latest-posts .post-row:focus-visible .tr-node { transform: scale(1.06); box-shadow: none; }
+/* avatar: no violet edge around the portrait (the gold ring lines stay); keep only a soft neutral shadow */
+.sk-root .md-np .latest-posts .tr-photo { box-shadow: 0 2px 6px rgba(60, 40, 10, .3); }
+
+/* ---- rail between the avatars: same style as the arc line, but straight: a violet hairline and a white hairline 9px apart, with a soft violet glow ---- */
+.sk-root .md-np .latest-posts .post-row::before {
+  left: 35px; width: 10px; opacity: 1;
+  background: linear-gradient(#8f6fe0, #8f6fe0) 0 0 / 1.6px 100% no-repeat, linear-gradient(rgba(255, 255, 255, .92), rgba(255, 255, 255, .92)) 8.6px 0 / 1.3px 100% no-repeat;
+  filter: drop-shadow(0 0 2.5px rgba(110, 80, 210, .7));
+}
+.sk-root .md-np .latest-posts.act-ledger .post-row::before, .sk-root .md-np .latest-posts.act-mix .post-row::before, .sk-root .md-np .latest-posts.act-mix2 .post-row::before { left: 39px; }
+
+/* rail: a single gold line (hairline, same glow style as before but gold), centred on the avatars */
+.sk-root .md-np .latest-posts .post-row::before { left: 39.5px; width: 1.6px; background: linear-gradient(#e8cf85, #c9a24a 50%, #e8cf85); filter: drop-shadow(0 0 2.5px rgba(201, 162, 74, .6)); }
+.sk-root .md-np .latest-posts.act-ledger .post-row::before, .sk-root .md-np .latest-posts.act-mix .post-row::before, .sk-root .md-np .latest-posts.act-mix2 .post-row::before { left: 43.5px; }
+
+/* rail: a plain gold line engraved into the paper (a gold-brown groove with a pale highlight beside it), no glow */
+.sk-root .md-np .latest-posts .post-row::before { left: 39px; width: 2px; filter: none; background: linear-gradient(rgba(255, 252, 238, 0), rgba(255, 252, 238, 0)), linear-gradient(90deg, rgba(176, 130, 44, .85) 0 1px, rgba(255, 252, 238, .95) 1px 2px); }
+.sk-root .md-np .latest-posts.act-ledger .post-row::before, .sk-root .md-np .latest-posts.act-mix .post-row::before, .sk-root .md-np .latest-posts.act-mix2 .post-row::before { left: 43px; }
+/* rail: lighter (the engraved groove at about half strength) */
+.sk-root .md-np .latest-posts .post-row::before { background: linear-gradient(90deg, rgba(176, 130, 44, .5) 0 1px, rgba(255, 252, 238, .9) 1px 2px); }
+
+/* replier + time: the separator is its own element (a middle dot by default) so a thread can restyle it */
+.sk-root .md-np .latest-posts .tr-sep::before { content: "·"; margin: 0 .35em; font-style: normal; }
+.sk-root .md-np .latest-posts .tr-time { font-style: normal; }
+
+
+/* thread titles: a little heavier (Jim Thompson has one weight, so thicken the strokes slightly instead of using a faux bold) */
+.sk-root .md-np .latest-posts .post-row h3 { -webkit-text-stroke: .5px currentColor; paint-order: stroke fill; }
+/* trial on the SECOND thread: its title without the added stroke thickness (and no text shadow) to compare with the others */
+.sk-root .md-np .latest-posts .post-row:nth-child(2) h3 { -webkit-text-stroke: 0; text-shadow: none; }
+/* SECOND thread title: just slightly heavier than the plain face, engraved into the paper (a pale highlight on the line below each stroke, no dark shadow) */
+.sk-root .md-np .latest-posts .post-row:nth-child(2) h3 { -webkit-text-stroke: .25px currentColor; color: #3f2c17; text-shadow: 0 1px 0 rgba(255, 252, 238, .95); }
+/* ALL thread titles: the engraved style of the second thread (slightly heavier, deep brown, pale highlight under the strokes, no dark shadow) */
+.sk-root .md-np .latest-posts .post-row h3 { -webkit-text-stroke: .25px currentColor; color: #3f2c17; text-shadow: 0 1px 0 rgba(255, 252, 238, .95); }
+.sk-root .md-np .latest-posts .post-row:hover h3, .sk-root .md-np .latest-posts .post-row:focus-visible h3 { color: var(--bronze, #8a5a1c); }
+
+/* rail between avatars removed */
+.sk-root .md-np .latest-posts .post-row::before { content: none !important; display: none !important; }
+
+/* dashed design: divider between threads, chosen in the preview panel (div-long = the base rule above; the last thread has none) */
+.sk-root .md-np .latest-posts.act-dashed.div-solid .post-row:not(:last-child) {
+  background:
+    linear-gradient(rgba(110, 76, 26, .5), rgba(110, 76, 26, .5)) 10px calc(100% - 1px) / calc(100% - 20px) 1px no-repeat,
+    linear-gradient(rgba(255, 252, 238, .95), rgba(255, 252, 238, .95)) 10px 100% / calc(100% - 20px) 1px no-repeat;
+}
+.sk-root .md-np .latest-posts.act-dashed.div-short .post-row:not(:last-child) {
+  background:
+    repeating-linear-gradient(90deg, rgba(110, 76, 26, .5) 0 5px, transparent 5px 9px) 10px calc(100% - 1px) / calc(100% - 20px) 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 252, 238, .95) 0 5px, transparent 5px 9px) 10px 100% / calc(100% - 20px) 1px no-repeat;
+}
+.sk-root .md-np .latest-posts.act-dashed.div-tight .post-row:not(:last-child) {
+  background:
+    repeating-linear-gradient(90deg, rgba(110, 76, 26, .5) 0 12px, transparent 12px 15px) 10px calc(100% - 1px) / calc(100% - 20px) 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 252, 238, .95) 0 12px, transparent 12px 15px) 10px 100% / calc(100% - 20px) 1px no-repeat;
+}
+/* menu (dark panel): the engraved heading rule is gold-on-plum so it stays visible */
+.sk-root .md-np .latest-posts.act-menu .section-heading { border-bottom-color: rgba(227, 198, 119, .6); box-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
+
+/* heading divider removed (all designs) */
+.sk-root .md-np .latest-posts .section-heading { border-bottom: 0; box-shadow: none; }
+
+/* hover / keyboard focus of a thread: a soft pale-gold glow appears behind the row */
+.sk-root .md-np .latest-posts .post-row { isolation: isolate; }
+.sk-root .md-np .latest-posts .post-row::after { content: ""; position: absolute; inset: 3px 0; z-index: -1; border-radius: 14px; pointer-events: none; opacity: 0; transition: opacity .25s ease; background: radial-gradient(ellipse 90% 140% at 25% 50%, rgba(240, 200, 105, .55), rgba(240, 200, 105, .26) 55%, rgba(240, 205, 120, 0) 85%); box-shadow: 0 0 26px rgba(226, 186, 98, .5); }
+.sk-root .md-np .latest-posts .post-row:hover::after, .sk-root .md-np .latest-posts .post-row:focus-visible::after { opacity: 1; }
+
+/* dashed design: the row (and so the divider and hover glow) reaches 20px further right, so the divider ends as far from the card edge as it starts on the left; the content keeps its width */
+.sk-root .md-np .latest-posts.act-dashed .post-row { margin-right: -30px; padding-right: 30px; width: calc(100% + 20px); box-sizing: border-box; }
+
+/* hover glow: no box edge or outer shadow; the gold fades to nothing before it reaches any side of the row */
+.sk-root .md-np .latest-posts .post-row::after { inset: 0; border-radius: 0; box-shadow: none; background: radial-gradient(ellipse 75% 100% at 28% 50%, rgba(240, 200, 105, .5), rgba(240, 200, 105, .24) 45%, rgba(240, 200, 105, 0) 100%); }
+
+/* hover glow, fainter: an even pale-gold wash that fades to nothing towards all four sides (no visible edge, also not on the left) */
+.sk-root .md-np .latest-posts .post-row::after {
+  background: rgba(238, 198, 100, .34);
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 25%, rgba(0, 0, 0, 0) 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 25%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* hover glow, back to the full-strength wash (as before); only the strip along the left edge fades a little so the edge is not visible */
+.sk-root .md-np .latest-posts .post-row::after {
+  background: radial-gradient(ellipse 75% 100% at 28% 50%, rgba(240, 200, 105, .5), rgba(240, 200, 105, .24) 45%, rgba(240, 200, 105, 0) 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0), #000 14%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0), #000 14%);
+}
+
+
+/* hover glow: the left edge fades less (starts at 55% strength and reaches full sooner) */
+.sk-root .md-np .latest-posts .post-row::after {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55), #000 8%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55), #000 8%);
+}
+
+
+
+/* hover glow: the top edge fades like the left one (two masks multiplied: left strip x top strip) */
+.sk-root .md-np .latest-posts .post-row::after {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55), #000 8%), linear-gradient(180deg, rgba(0, 0, 0, .25), #000 22%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55), #000 8%), linear-gradient(180deg, rgba(0, 0, 0, .25), #000 22%);
+  mask-composite: intersect;
+}
+
+/* hover glow: paler gold (lighter, less saturated and weaker) */
+.sk-root .md-np .latest-posts .post-row::after {
+  background: radial-gradient(ellipse 75% 100% at 28% 50%, rgba(246, 222, 160, .45), rgba(246, 222, 160, .2) 45%, rgba(246, 222, 160, 0) 100%);
+}
+
+
+/* replier + time line. Default ("plain"): name in bold, a small dot, then the time in 12px quiet grey-brown. Other styles are kept as preview options (class rp-* on the card, chosen in the preview panel) for use elsewhere later. */
+.sk-root .md-np .latest-posts .tr-time { font-size: 12px; color: #8a7a68; }
+/* rp-ornate: name in Jim Thompson (warm brown), small gold diamond, time in a soft gold-tinted tag */
+.sk-root .md-np .latest-posts.rp-ornate .tr-last { display: flex; align-items: center; gap: 8px; }
+.sk-root .md-np .latest-posts.rp-ornate .tr-last b { font-family: var(--head); font-weight: 400; font-size: 15.5px; letter-spacing: .03em; color: #6b4a14; }
+.sk-root .md-np .latest-posts.rp-ornate .tr-sep::before { content: ""; display: block; width: 5px; height: 5px; margin: 0; rotate: 45deg; background: #c9a24a; }
+.sk-root .md-np .latest-posts.rp-ornate .tr-time { padding: 1px 10px; border-radius: 99px; background: rgba(185, 141, 60, .15); color: #7a5a24; font-size: 12px; }
+/* rp-caps: name in small spaced capitals, a short gold rule, time in Jim Thompson */
+.sk-root .md-np .latest-posts.rp-caps .tr-last { display: flex; align-items: center; gap: 9px; }
+.sk-root .md-np .latest-posts.rp-caps .tr-last b { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8a5a1c; }
+.sk-root .md-np .latest-posts.rp-caps .tr-sep::before { content: ""; display: block; width: 22px; height: 1px; margin: 0; background: #b98d3c; }
+.sk-root .md-np .latest-posts.rp-caps .tr-time { font-family: var(--head); font-size: 14.5px; letter-spacing: .02em; color: #6f5f4d; }
+/* rp-initial: gold illuminated first letter of the name, a small flat gold diamond on the baseline, quiet time */
+.sk-root .md-np .latest-posts.rp-initial .tr-last { display: flex; align-items: baseline; gap: 6px; }
+.sk-root .md-np .latest-posts.rp-initial .tr-last b { font-weight: 600; color: #3a2a18; }
+.sk-root .md-np .latest-posts.rp-initial .tr-last b::first-letter { font-family: var(--head); font-weight: 400; font-size: 20px; line-height: 1; color: #b98d3c; }
+.sk-root .md-np .latest-posts.rp-initial .tr-sep::before { content: ""; display: block; align-self: baseline; translate: 0 -1.5px; width: 5px; height: 5px; margin: 0 2px; border-radius: 0; rotate: 45deg; background: #d1a653; box-shadow: none; font-size: 0; }
+
+
+/* reply / view counts: alternative designs chosen in the preview panel (class st-* on the card; st-classic = the design above) */
+/* st-engraved: icons and digits engraved into the paper (dark groove + pale highlight under it), digits in IBM Plex (Jim Thompson has no digits) */
+.sk-root .md-np .latest-posts.st-engraved .tr-stat { color: rgba(110, 76, 26, .62); }
+.sk-root .md-np .latest-posts.st-engraved .tr-stat svg { color: rgba(110, 76, 26, .55); filter: drop-shadow(0 1px 0 rgba(255, 252, 238, .95)); }
+.sk-root .md-np .latest-posts.st-engraved .tr-stat b { color: rgba(110, 76, 26, .62); text-shadow: 0 1px 0 rgba(255, 252, 238, .95); }
+/* st-capsule: each stat sits in a thin gold capsule with a pale gold tint */
+.sk-root .md-np .latest-posts.st-capsule .tr-meta { gap: 10px; }
+.sk-root .md-np .latest-posts.st-capsule .tr-stat { box-sizing: border-box; padding: 3px 12px 3px 9px; border: 1px solid rgba(166, 124, 46, .5); border-radius: 99px; background: rgba(185, 141, 60, .1); width: 5.6em; }
+.sk-root .md-np .latest-posts.st-capsule .post-board + .tr-stat { width: 5.2em; }
+.sk-root .md-np .latest-posts.st-capsule .tr-stat + .tr-stat { width: 7.2em; }
+.sk-root .md-np .latest-posts.st-capsule .tr-stat svg { width: 18px; height: 18px; color: #a47a2e; }
+/* st-stacked: a bigger number with a small caption under it, the icon on the left */
+.sk-root .md-np .latest-posts.st-stacked .tr-stat { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; row-gap: 0; align-items: center; justify-content: start; width: auto; }
+.sk-root .md-np .latest-posts.st-stacked .tr-stat + .tr-stat { margin-left: 8px; }
+.sk-root .md-np .latest-posts.st-stacked .tr-stat svg { grid-row: 1 / span 2; color: #a47a2e; }
+.sk-root .md-np .latest-posts.st-stacked .tr-stat::after { content: attr(data-label); grid-column: 2; font-size: 10.5px; letter-spacing: .04em; color: #8a7a68; line-height: 1.1; }
+
+/* reply / view numbers use the same type as the time (IBM Plex Sans Thai 12px, weight 500, quiet grey-brown) */
+.sk-root .md-np .latest-posts .tr-stat b { font-family: "IBM Plex Sans Thai", sans-serif; font-size: 14px; font-weight: 500; color: #8a7a68; }
+.sk-root .md-np .latest-posts.st-engraved .tr-stat b { color: rgba(110, 76, 26, .62); }
+
+
+
+/* reply / view numbers: 13px in Jost 500 (a plain "1" with no foot) */
+.sk-root .md-np .latest-posts .tr-stat b { font-size: 13px; }
+.sk-root .md-np .latest-posts .tr-stat svg { width: 18px; height: 18px; }
+.sk-root .md-np .latest-posts .tr-stat b { font-family: "Jost", sans-serif; font-weight: 500; }
+/* board name 13px */
+.sk-root .md-np .latest-posts .post-board { font-size: 13px; }
+.sk-root .md-np .latest-posts.act-dashed .post-board, .sk-root .md-np .latest-posts.act-ledger .post-board, .sk-root .md-np .latest-posts.act-mix .post-board, .sk-root .md-np .latest-posts.act-mix2 .post-board { font-size: 13px; }
+.sk-root .md-np .latest-posts.st-capsule .tr-stat svg { width: 18px; height: 18px; }
+
+
+/* stats hug the right end: the views box was wider than its content (extra empty space after the number), so trim it to fit a 4-digit number */
+.sk-root .md-np .latest-posts:not(.st-capsule):not(.st-stacked) .tr-stat + .tr-stat { width: 4.6em; }
+
+
+/* trial: the view count sits under the reply count, but the pair is lifted so it lines up with the replier line and the board line (no extra row height: nothing else drops a line) */
+.sk-root .md-np .latest-posts .tr-meta { position: relative; display: flex; align-items: center; }
+.sk-root .md-np .latest-posts .tr-meta .tr-stat { position: absolute; right: 0; margin: 0; width: 4.6em; }
+.sk-root .md-np .latest-posts .tr-meta .post-board + .tr-stat { bottom: calc(100% + 3px); }
+.sk-root .md-np .latest-posts .tr-meta .post-board + .tr-stat + .tr-stat { top: 50%; translate: 0 -50%; }
+
+/* the stats sit a little inside the right end of the divider (about 25px gap; the avatar touches the left end) */
+.sk-root .md-np .latest-posts .tr-meta .tr-stat { right: 0; }
+
+/* lilac design: the paper is now the announcement parchment (the same image the other notice designs use) instead of flat lilac with a torn clip-path; the "THE LOOM" foil line is gone */
+.sk-root .md-np .decree.paper.is-lilac { padding: 30px 28px 30px; background: none; box-shadow: none; clip-path: none; }
+.sk-root .md-np .decree.paper.is-lilac::before { display: block; }
+.sk-root .md-np .is-lilac .lp-shout { color: #e9dcbd; }
+.sk-root .md-np .is-lilac .patch-item:hover, .sk-root .md-np .is-lilac .patch-item:focus-visible { background: #17101c; color: #e9dcbd; }
+.sk-root .md-np .is-lilac .lp-head { margin-top: 0; }
+
+/* lilac design: the dotted rule above "WHAT'S NEW!!" is replaced by the thin double rule that closes the list (the same rule as the one above READ MORE) */
+.sk-root .md-np .is-lilac .lp-dots { border-top: 3px double #17101c; }
+
+/* lilac design: "WHAT'S NEW!!" is removed; READ MORE is set in the same typeface it used (Rye) */
+.sk-root .md-np .is-lilac .lp-reward { font-family: "Rye", "Anton", serif; font-size: 21px; letter-spacing: .06em; font-weight: 400; }
+
+/* READ MORE is now a button (opens the patch log): reset the button look, keep the rules, add a hover / focus state */
+.sk-root .md-np .is-lilac button.lp-reward { width: 100%; background: none; color: inherit; cursor: pointer; transition: color .18s ease, background .18s ease; }
+.sk-root .md-np .is-lilac button.lp-reward:hover, .sk-root .md-np .is-lilac button.lp-reward:focus-visible { background: #17101c; color: #e9dcbd; outline: 0; }
+
+/* lilac design: "ประกาศปรับปรุงระบบ" sits in a black band like the black design, and the numerals 1 2 3 sit at the top of each item (large, as in the black design) */
+.sk-root .md-np .is-lilac .lp-lead:not(.lp-lead--small) { align-self: stretch; margin: 12px 0 0; padding: 7px 8px 5px; background: var(--pn-ink); color: var(--pn-paper); font-size: 18px; font-weight: 700; line-height: 1.35; }
+.sk-root .md-np .is-lilac .lp-lead--small { margin-top: 10px; }
+.sk-root .md-np .is-lilac .patch-item { align-items: flex-start; gap: 12px; }
+.sk-root .md-np .is-lilac .lp-num { width: 34px; font-size: 36px; line-height: 1; }
+
+/* lilac design, variant "is-nudge": READ MORE does not fill black on hover; only the lettering bounces down a little */
+.sk-root .md-np .is-lilac .lp-more-text { display: inline-block; transition: transform .28s cubic-bezier(.34, 1.56, .64, 1); }
+.sk-root .md-np .is-lilac.is-nudge button.lp-reward:hover, .sk-root .md-np .is-lilac.is-nudge button.lp-reward:focus-visible { background: none; color: inherit; }
+.sk-root .md-np .is-lilac.is-nudge button.lp-reward:hover .lp-more-text, .sk-root .md-np .is-lilac.is-nudge button.lp-reward:focus-visible .lp-more-text { transform: translateY(4px); }
+
+/* lilac design: the two lines under READ MORE sit in the middle between the black rule above and the paper's bottom edge (equal gap, 17px each) */
+.sk-root .md-np .decree.paper.is-lilac { padding-bottom: 17px; }
+.sk-root .md-np .is-lilac .lp-foot b { margin-top: 13px; }
+
+/* patch items (black and lilac designs): more air between "PATCH x.x" and the title, less between the title and the date line, and tighter lines when the title wraps */
+.sk-root .md-np .decree:not(.is-cert) .patch-main { gap: 0; }
+.sk-root .md-np .decree:not(.is-cert) .patch-title { line-height: 1.2; }
+.sk-root .md-np .decree:not(.is-cert) .patch-title b { margin-bottom: 6px; }
+.sk-root .md-np .decree:not(.is-cert) .patch-count { margin-top: 2px; }

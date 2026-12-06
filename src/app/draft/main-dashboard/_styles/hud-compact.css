@@ -74,6 +74,9 @@
     background: none; border: 0; border-radius: 50%; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   .sk-root .bh-bar.is-mini > :not(.bh-toggle) { display: none !important; }
+  /* centre the lone toggle on the frame (and its bottom ornament): the HUD region is wider on the right than on the left (starts at 285u, ends 377u from the right edge),
+     so its centre is 46u left of the frame centre. Frame-less mode has a symmetric region and needs no shift. */
+  .sk-root:not(.no-frame) .bh-bar.is-mini { translate: calc(var(--u) * 46) 0; }
   /* the toggle itself (icon-only double chevron) is styled in hud-toggle.css */
 
   /* progressively drop secondary details as the available width shrinks (everything stays reachable: tooltips / panels / menus) */

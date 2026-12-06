@@ -23,24 +23,12 @@
 
 /* ---------- surface: CSS sky (below the artwork) ---------- */
 .sk-root #view-home {
+  /* ROOT CAUSE of the purple strip beside the gold rails: the scroll box is wider than the opening by --mf-ext on each side (frame.css) so the thin transparent gaps of the frame show the website,
+     but the sky belongs to this element, which used to stop at the old width, so the extra strip showed the page purple. Negative margin + equal padding: the sky now fills the wider box
+     while the hero and the content stay exactly where they were. */
+  margin-inline: calc(var(--mf-ext, 0px) * -1); padding-inline: var(--mf-ext, 0px);
   position: relative; isolation: isolate;
-  background-color: #ddd5f9; /* = the artwork's bottom colour, so the artwork fades into it without a seam */
-  background-image:
-    /* hand-off to the dark footer (only when the footer exists): the sky fades into the page purple over its last 70px */
-    linear-gradient(0deg, #161326, rgba(22, 19, 38, 0)),
-    /* edge shading: soft dusk blue toward the left and right sides */
-    linear-gradient(90deg, rgba(158, 169, 214, 0.34), rgba(158, 169, 214, 0) 12%, rgba(158, 169, 214, 0) 88%, rgba(158, 169, 214, 0.34)),
-    /* faint mist banks (one tile = --sm-tile tall, repeated down the page; every ellipse ends inside its tile so tiles join without a seam) */
-    radial-gradient(ellipse 78% 7% at 24% 16%, rgba(244, 241, 248, 0.5), rgba(244, 241, 248, 0)),
-    radial-gradient(ellipse 70% 8% at 80% 34%, rgba(246, 242, 238, 0.4), rgba(246, 242, 238, 0)),
-    radial-gradient(ellipse 60% 9% at 12% 56%, rgba(207, 198, 232, 0.5), rgba(207, 198, 232, 0)),
-    radial-gradient(ellipse 80% 7% at 66% 72%, rgba(244, 241, 248, 0.45), rgba(244, 241, 248, 0)),
-    radial-gradient(ellipse 66% 8% at 30% 90%, rgba(246, 242, 238, 0.35), rgba(246, 242, 238, 0)),
-    /* the sky colour, drifting from the artwork's lavender toward periwinkle and back to a pale cloud tone */
-    linear-gradient(180deg, #ddd5f9 0, #d5d6f6 14%, #cdd3f1 34%, #d2cdee 58%, #d9def2 80%, #e6e6f4 100%);
-  background-size: 100% var(--sm-fade, 70px), 100% 100%, 100% var(--sm-tile), 100% var(--sm-tile), 100% var(--sm-tile), 100% var(--sm-tile), 100% var(--sm-tile), 100% 100%;
-  background-repeat: no-repeat, no-repeat, repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, no-repeat;
-  background-position: 0 100%, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-color: #ddd5f9; /* = the artwork's bottom colour: the ONLY thing under the painted sky bands (no gradients, no edge shading, no fade to a footer) */
   padding-bottom: 44px; /* room under the last card so the sky can fade into the footer */
 }
 
@@ -57,11 +45,22 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 62%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 62%, transparent 100%);
 }
-.sk-root .sk-band-0 { /* behind the hero: opaque until the banner has faded, then fades into the next band */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 52%, rgba(0, 0, 0, 0.55) 76%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0, #000 52%, rgba(0, 0, 0, 0.55) 76%, transparent 100%);
+.sk-root .sk-band-0 { /* behind the hero: fades IN at its top (so the strips beside the inset landscape show no hard edge), opaque until the banner has faded, then fades into the next band */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 52%, rgba(0, 0, 0, 0.55) 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 52%, rgba(0, 0, 0, 0.55) 76%, transparent 100%);
 }
 
+/* ---------- the mist: only on the TOP part of each painted band ----------
+   Faint wide cloud banks inside every band (a ::after of the band), limited to its upper ~40%. The bottom of each band (the pale haze of the painting) is left alone and is
+   covered by the next band instead (bands overlap a lot, see SkyBackdrop.tsx). The band may be flipped, so the mist is flipped back (same scale() again): "top" always
+   means the top of the painting as the viewer sees it. */
+.sk-root .sk-band::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: scale(var(--sx, 1), var(--sy, 1));
+  background-image:
+    radial-gradient(ellipse 80% 7% at 24% 9%, rgba(244, 241, 248, 0.5), rgba(244, 241, 248, 0)),
+    radial-gradient(ellipse 70% 8% at 78% 20%, rgba(246, 242, 238, 0.4), rgba(246, 242, 238, 0)),
+    radial-gradient(ellipse 62% 9% at 14% 31%, rgba(207, 198, 232, 0.5), rgba(207, 198, 232, 0));
+}
 /* ---------- temporary preview (cards hidden): the sky is the whole page, with no dark band at the bottom ----------
    The footer is not rendered, so the "fade to the dark footer" is switched off, and the room that is normally reserved under the content for the HUD is made of sky
    (inside <main>) instead of page purple (root / scroll-container padding). */
@@ -148,3 +147,29 @@
 .sk-root #view-home .crys b { color: var(--sm-ink); }
 .sk-root #view-home .crys span { color: var(--sm-ink-soft); }
 .sk-root #view-home .status-cell .c-label { color: var(--sm-ink); border-bottom-color: rgba(110, 96, 150, 0.45); }
+
+/* the banner runs out to the outer gold rails on both sides: #view-home is padded by --mf-ext (the scroll box is wider than the opening), so the hero takes that padding back. 0 in frameless mode / narrow screens. */
+.sk-root #view-home .hero { margin-inline: calc(var(--mf-ext, 0px) * -1); width: auto; }
+
+/* ---------- hero inside the inner frame (frame ON only) ----------
+   The landscape is drawn at 98.9% of the banner width (same aspect ratio, never stretched, anchored to the LEFT = flush with the outer gold rail, top-aligned; its right edge ends at the inner gold rail), so the stone archway on the right is no longer under the gold rail.
+   The strips this leaves on both sides (2.5% each) are the painted sky behind the hero; a horizontal fade (intersected with the existing bottom fade) dissolves the landscape's
+   side edges into it: soft lavender-blue mist, narrow, no overlay layer. The bottom of the picture may end slightly higher; it already fades out there. */
+.sk-root:not(.no-frame) #view-home .hero:not(.is-map) .banner-img {
+  background-size: 98.9% auto; background-position: left top;
+  -webkit-mask-image:
+    linear-gradient(to right, #000, #000),
+    linear-gradient(to bottom, #000 0, #000 54%, rgba(0, 0, 0, 0.78) 64%, rgba(0, 0, 0, 0.5) 74%, rgba(0, 0, 0, 0.22) 84%, rgba(0, 0, 0, 0.05) 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, #000, #000),
+    linear-gradient(to bottom, #000 0, #000 54%, rgba(0, 0, 0, 0.78) 64%, rgba(0, 0, 0, 0.5) 74%, rgba(0, 0, 0, 0.22) 84%, rgba(0, 0, 0, 0.05) 93%, transparent 100%);
+  mask-composite: intersect;
+}
+/* the picture is 98.9% wide, so a strip of the banner is left at its right: the picture's last 5% is stretched sideways to fill it (6.05% of the width = 5% of the picture + the 1.1% gap).
+   No cross-fade (that made the pillars look doubled): the strip starts exactly where that 5% slice starts, so the join is continuous in position, and the stretch is only 1.22x.
+   The arch (left of the slice) keeps its exact position. 2000% = 100 / 0.05. */
+.sk-root:not(.no-frame) #view-home .hero:not(.is-map) .banner-img::after {
+  content: ""; position: absolute; top: 0; right: 0; width: 6.05%; height: 100%; pointer-events: none;
+  background: url(/assets/main-dashboard/hero-banner.png) right top / 2000% 98.9% no-repeat;
+}
