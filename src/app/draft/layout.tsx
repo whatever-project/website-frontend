@@ -6,6 +6,7 @@ import HtmlLang from "@/components/HtmlLang"
 import { DraftLangProvider, useDraftLang } from "@/components/DraftLang"
 import type { ReactNode } from "react"
 import GenericDevicePreview from "./landing/_components/draft-tools/GenericDevicePreview"
+import DraftLiveStatus from "./dev-tools/DraftLiveStatus"
 
 interface DraftLayoutProps {
   children: ReactNode
@@ -17,6 +18,7 @@ function DraftIntl({ children }: { children: ReactNode }) {
     <NextIntlClientProvider locale={lang} messages={messages[lang]}>
       <HtmlLang lang={lang} />
       <GenericDevicePreview>{children}</GenericDevicePreview>
+      <DraftLiveStatus />
     </NextIntlClientProvider>
   )
 }

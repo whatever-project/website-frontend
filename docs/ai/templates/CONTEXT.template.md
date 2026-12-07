@@ -1,5 +1,5 @@
 <!--
-Written by Kimi at the end of every design round (overwrite in place; append to the Iteration log).
+Written by `/design-handoff` at the end of every design round, by Kimi or Claude Code (overwrite in place; append to the Iteration log; same round and date as DESIGN-REQUEST.md and SUMMARY.th.md).
 Audience: the frontend dev who will promote this page. Be factual, list paths, don't sell.
 Later stages (draft-to-live, api-handoff) update `status` and put a copy of this file in docs/handoffs/<page>/. The draft folder and this file stay in place as the designers' reference.
 -->
@@ -11,12 +11,16 @@ target_route: /<path>
 draft_url: /draft/<path>
 round: 1
 updated: YYYY-MM-DD
+# Sync point (DESIGN-RULES §9). Leave empty: written only by scripts/check-live-drift.mjs (--fingerprint, --accept) once the page is live.
+live_paths:
+live_fingerprint:
+live_synced:
 ---
 
 # <Page name>: dev context
 
 ## 1. What this page is
-(2–3 sentences. Link to `DESIGN-REQUEST.md` for the full request.)
+(2–3 sentences. What was asked, round by round, is in the `DESIGN-REQUEST.md` Request log.)
 
 ## 2. Files in the draft
 | File | Purpose |
@@ -26,8 +30,8 @@ updated: YYYY-MM-DD
 | `_mock/<name>.ts` | Mock data |
 | `_assets/<file>` | Attached image |
 
-## 2b. Changes since promotion (revision rounds only; otherwise "n/a")
-Written when a draft that dev already picked up (`in-dev` or later) is revised. The dev applies exactly these changes to the live page. Everything not listed is unchanged since the last promotion. Keep earlier rounds' rows. The live page may have been edited by a dev after promotion, so the dev compares before applying.
+## 2b. Changes since promotion (what the dev applies to the live page; "n/a" for a brand-new page)
+For a page that is live (a revision of an existing live page, or promoted before), this is the **complete, current list of differences between this draft and the live page**. Rewrite it every round, not only for the latest round. Mark items added in a round with "(round N)". After `/draft-to-live` promotes the page, the list starts again from that promotion. Everything not listed is the same as live. A dev may have edited the live page since, so the dev compares before applying. Rules: `docs/ai/DESIGN-RULES.md` §8.
 | Round | File (draft) | What changed | Why / who asked |
 |---|---|---|---|
 | | | | |

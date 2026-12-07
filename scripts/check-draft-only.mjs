@@ -23,7 +23,7 @@ const BASELINE = join(ROOT, ".draft-baseline.json")
 
 // Never part of the comparison: build output, deps, VCS, the baseline itself, files tools rewrite on their own.
 const SKIP_DIRS = new Set(["node_modules", ".next", ".git", ".turbo", "coverage"])
-const SKIP_FILES = new Set([".draft-baseline.json", "next-env.d.ts", "tsconfig.tsbuildinfo"])
+const SKIP_FILES = new Set([".draft-baseline.json", ".draft-docs-baseline.json", ".draft-docs-snapshot.json", ".live-drift-snapshot.json", "next-env.d.ts", "tsconfig.tsbuildinfo"])
 
 const toPosix = (p) => p.split(sep).join("/")
 
@@ -65,11 +65,23 @@ function walkAll(dir, out = []) {
 
 const args = new Set(process.argv.slice(2))
 
+// The docs-sync check (scripts/check-draft-docs.mjs) shares the round: its snapshot is taken and checked together with this one.
+const DOCS_CHECK = join(ROOT, "scripts", "check-draft-docs.mjs")
+function runDocsCheck(extraArgs) {
+  try {
+    execFileSync(process.execPath, [DOCS_CHECK, ...extraArgs], { cwd: ROOT, stdio: "inherit" })
+    return true
+  } catch {
+    return false
+  }
+}
+
 // ── --snapshot ───────────────────────────────────────────────────────────────
 if (args.has("--snapshot")) {
   const files = snapshot()
   writeFileSync(BASELINE, JSON.stringify({ takenAt: new Date().toISOString(), files }, null, 2))
   console.log(`Baseline saved (${Object.keys(files).length} files outside ${toPosix(DRAFT_DIR)}/).`)
+  runDocsCheck(["--snapshot"])
   process.exit(0)
 }
 
@@ -77,6 +89,7 @@ if (args.has("--snapshot")) {
 if (args.has("--clear")) {
   if (existsSync(BASELINE)) unlinkSync(BASELINE)
   console.log("Baseline removed.")
+  runDocsCheck(["--clear"])
   process.exit(0)
 }
 
@@ -152,10 +165,20 @@ function checkDraftDir(dir) {
 if (existsSync(draftRoot)) checkDraftDir(draftRoot)
 
 for (const w of warnings) console.warn(`warning: ${w}`)
+
+// 5. Docs sync: a page whose code changed this round must have its three docs updated (DESIGN-RULES.md §8).
+// Run before reporting the other errors, so one run shows every problem.
+const docsOk = runDocsCheck([])
+
 if (errors.length) {
   console.error("\ncheck:draft FAILED. Rules: docs/ai/DESIGN-RULES.md\n")
   for (const e of errors) console.error(`  x ${e}`)
   console.error("\nUndo the changes outside src/app/draft/ (or tell the dev they are needed), then run again.")
+  if (!docsOk) console.error("Also update the docs of the pages listed above (/design-handoff <page>).")
+  process.exit(1)
+}
+if (!docsOk) {
+  console.error("\ncheck:draft FAILED: update the docs of the pages above (/design-handoff <page>), then run again.")
   process.exit(1)
 }
 console.log("check:draft passed.")

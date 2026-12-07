@@ -34,7 +34,7 @@ Use the template. Rules:
 Use the template. Explain the page to someone who has never seen it (purpose, user flow, roles), business rules with their source, frontend conventions the backend must match, and open questions. Link to files instead of repeating them. Keep it to roughly one screen.
 
 ## 4. Status and delivery
-1. Set `status: backend-todo` in `CONTEXT.md`, `API-TODO.md` and `BACKEND-CONTEXT.md` front-matter **under `docs/handoffs/<page>/`**, and add an Iteration-log row "API handoff written". Leave `src/app/draft/<page>/` untouched: it stays as the design team's reference (its status remains `promoted`).
+1. Set `status: backend-todo` in `CONTEXT.md`, `API-TODO.md` and `BACKEND-CONTEXT.md` front-matter **under `docs/handoffs/<page>/`**, and add an Iteration-log row "API handoff written" ("—" in the round column). Leave `src/app/draft/<page>/` untouched: it stays as the design team's reference (its status remains `promoted`).
 2. **Don't write into the backend repo from here.** Tell the dev how backend picks it up: open Claude Code in `website-backend` (a sibling folder of `website-frontend`) and run `/implement-from-handoff <page>`, which reads `../website-frontend/docs/handoffs/<page>/`. If the backend team works from a different checkout, they copy the folder `docs/handoffs/<page>/`.
 3. Add a one-line row to `docs/handoffs/README.md` (create it with a table `page | status | route | updated` if it doesn't exist) so the backend team has one index of pending work.
 4. Leave the draft folder alone. It is deleted only if the dev team explicitly asks.

@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/check-draft-docs.mjs\" --hook prompt",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/check-live-drift.mjs\" --hook prompt",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/check-draft-docs.mjs\" --hook stop",
+            "timeout": 30,
+            "statusMessage": "Checking draft docs are in sync"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/check-live-drift.mjs\" --hook stop",
+            "timeout": 30,
+            "statusMessage": "Checking live pages against their drafts"
+          }
+        ]
+      }
+    ]
+  }
+}

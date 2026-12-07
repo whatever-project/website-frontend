@@ -18,15 +18,20 @@ The designer starts every round with `/design-request`. Follow that skill. Do no
 2. **Reuse before you create.** Before writing any new component or style, read `docs/ai/COMPONENTS.md` and check `src/components/`. Order: existing component → existing `parch-*` class → composition of existing pieces → copy into the draft's `_components/` → brand-new file. Every new file or style must be listed as a "new element" with a reason.
 3. **Use only what the designer gave you**: the attached files and `DESIGN-REQUEST.md`. Never invent copy, data, numbers, features or flows. Mark gaps as `[TBD: …]` and ask. No web research. If an attachment is unclear, ask.
 4. **Follow `docs/ai/DESIGN-RULES.md`** for draft conventions (Thai-only, mock data, `next/link`, folder layout) and for the finish checklist.
-5. **Run the guard.** At the start of a round run `npm run check:draft -- --snapshot`. At the end run `npm run check:draft` and `npm run typecheck`. If the guard fails, undo the stray change before replying.
-6. **Look for the existing draft before creating anything**, and **never delete anything inside `src/app/draft/`** (folders, pages, components, mock data, assets, `.md` files). Only the dev team may delete draft files, and only when they say so explicitly. Update the existing folder in place. A file the new round no longer uses stays on disk: stop importing it and list it in `CONTEXT.md` under "Unused files (dev may delete)".
-7. **The draft folder is the source for later changes.** If the designer wants to change a page that is already live, first find its draft folder in `src/app/draft/` (it is kept after promotion) and make the changes there, logging them in `CONTEXT.md`. Never rebuild a page from its live code. See `/design-request`.
-8. **Never** run `git commit`, `git push`, install packages, or change configuration.
+5. **Live page changed?** Before a new round on a page that is already live, `/design-request` Step 1b runs `node scripts/check-live-drift.mjs --page <path>` and warns the designer if a developer changed the live page since the draft last matched it (DESIGN-RULES §9). Only developers bring those changes into the draft (`/live-to-draft`). Never edit the `live_*` lines in `CONTEXT.md`.
+6. **Run the guard.** At the start of a round run `npm run check:draft -- --snapshot`. At the end run `npm run check:draft` and `npm run typecheck`. The guard fails for two reasons:
+   - a file outside the draft folder changed: undo that change before replying;
+   - a draft page's code changed but its three docs are not one new round: run `/design-handoff <page>` (`docs/ai/DESIGN-RULES.md` §8).
+
+   This applies to every change you make to a draft, however small, even if the designer did not ask for the docs.
+7. **Look for the existing draft before creating anything**, and **never delete anything inside `src/app/draft/`** (folders, pages, components, mock data, assets, `.md` files). Only the dev team may delete draft files, and only when they say so explicitly. Update the existing folder in place. A file the new round no longer uses stays on disk: stop importing it and list it in `CONTEXT.md` under "Unused files (dev may delete)".
+8. **The draft folder is the source for later changes.** If the designer wants to change a page that is already live, first find its draft folder in `src/app/draft/` (it is kept after promotion) and make the changes there, logging them in `CONTEXT.md`. Never rebuild a page from its live code. See `/design-request`.
+9. **Never** run `git commit`, `git push`, install packages, or change configuration.
 
 ## How to talk to the designer
 
 - Reply in the language the designer writes in (Thai by default). Short sentences, no code terms, no file paths unless asked.
-- Ask a few questions at a time (never a wall of questions). Offer choices where you can.
+- Don't interview question by question: propose a short checklist with a default for every item and let the designer correct it; ask with ❓ only what you can't guess (see `/design-request` Step 1). Never ask the designer to name a folder or file.
 - Before building, restate the request in plain words and get a "yes".
 - After building, give the URL to open (`/draft/<page>`) and point to `SUMMARY.th.md`.
 - Never say something is "done" if the checks failed. Say what failed.

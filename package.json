@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/check-live-drift.mjs --write-status",
     "dev": "next dev",
+    "prebuild": "node scripts/check-live-drift.mjs --write-status",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:draft": "node scripts/check-draft-only.mjs",
+    "check:live": "node scripts/check-live-drift.mjs --all",
     "design": "kimi --agent kimi-designer",
     "prepare": "husky"
   },

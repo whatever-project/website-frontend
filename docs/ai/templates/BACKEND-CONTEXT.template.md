@@ -44,7 +44,7 @@ Auth model assumed: cookie session (`credentials: "include"`), same as existing 
 | What | Path |
 |---|---|
 | Endpoint contract | `API-TODO.md` (this folder) |
-| Original design request | `DESIGN-REQUEST.md` (this folder) |
+| Original design request | `DESIGN-REQUEST.md` (this folder): request log, round 1 = the original request, newest round on top |
 | Frontend view | `website-frontend/src/views/<group>/<page>/` |
 | Frontend services / types | `website-frontend/src/api/services/`, `src/api/types/` |
 | Existing similar backend module | `website-backend/src/modules/<…>` |
