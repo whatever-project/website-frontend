@@ -63,7 +63,7 @@ Draft files may **import** from `@/components/*` and `@/utils/*`. They must neve
 ## 6. Status values (in CONTEXT.md front-matter)
 `designing` → `ready-for-dev` → `in-dev` → `promoted` → `backend-todo` → `backend-in-progress` → `backend-done`
 
-- Every design round (Kimi or Claude Code) sets `designing`, and `ready-for-dev` **only when the designer explicitly approves** ("approved", "อนุมัติ", "ใช้ได้เลย"). The status is the same in `CONTEXT.md`, `DESIGN-REQUEST.md` and the status line of `SUMMARY.th.md`.
+- Every design round (Kimi or Claude Code) sets `designing`, and `ready-for-dev` **only when the designer explicitly approves** ("approved", "อนุมัติ", "ใช้ได้เลย"). Exception: a dev may set `ready-for-dev` through the dev override in `/draft-to-live` (step 0.1), logged as "Marked ready-for-dev by dev (designer approval not recorded)"; designer approval stays the normal path. The status is the same in `CONTEXT.md`, `DESIGN-REQUEST.md` and the status line of `SUMMARY.th.md`.
 - Dev and backend skills set the later values. The draft's `CONTEXT.md` follows up to `promoted`; after that the copy in `docs/handoffs/<page>/` carries the status.
 - If the designer revises a draft whose status is `in-dev` or later, Kimi sets `designing` again and logs "Revised after dev pickup (live page not updated)"; dev then applies the delta with `draft-to-live`.
 

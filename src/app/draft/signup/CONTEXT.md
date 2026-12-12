@@ -1,6 +1,6 @@
 ---
 page: signup
-status: designing
+status: in-dev
 route_group: public
 target_route: /signup
 draft_url: /draft/signup
@@ -289,3 +289,4 @@ Already in `messages/{th,en}/signup.json` (namespace `signup`): all of `pageTitl
 | 45 | 2026-11-23 | Gap between the wizard stepper and the panel is the same at every viewport, 48px as on desktop (`py-12` top padding of `.signup-wrap`): it was 32px on tablet (640 to 1023px, `padding: 2rem`) and 28px on phones (under 640px, `padding: 1.75rem 1rem 1.5rem`); both media queries in the `<style>` block of `page.tsx` now use a 3rem top padding (side and bottom padding unchanged); applies to step 1 and step 2 | Designer request |
 | 46 | 2026-12-08 | Catch-up of changes made without a docs round (reconstructed from the code and commits 71da28f 2026-11-24, 866fa88 2026-11-25; also the earlier step-1 scroll-to-accept gate and the th/en language toggle, never logged). Step 2 heading "ลงทะเบียนนักเดินทาง" / "Wayfarer Registration", step label "ลงทะเบียน" / "Register"; username error split into `language` / `special` (`DraftUsernameError`), hint says "(0–9)"; English buttons in Magical Horison, Thai buttons and labels normal letter spacing; wizard digits centred (`.signup-wizard-num`, `text-box`), English wizard labels 12px; "←" removed from Back and `backToCode`. Verification modal: verified screen uses `/assets/email-verified.png`; `changeBefore` + `changeLink`; `confirmBodyTail` on its own line under 420px; everything a step smaller under 480px (PaperLetter padding 110/175); centred current-email lines; new-email input IBM Plex Sans Thai 15px. Preview panel draggable/resizable (`_components/DraggablePanel.tsx`), Language row in the panel and the device host (`lang` URL param). Docs: §2b rewritten as the full list of differences from the live page; §2, §3, §4, §6–§9 brought up to date; log sorted by round | Changes committed without a docs round (request not recorded); docs catch-up requested via Claude Code |
 | — | 2026-12-08 | Baseline against the real page (not a promotion): `live_paths` / `live_fingerprint` / `live_synced` recorded. The real page has had no changes since this draft was copied on 2026-10-24 except e3f1939 (2026-11-07, site name "Arcane Vale" → "Whatever"), which the draft already has | Dev via Claude Code |
+| — | 2026-12-13 | Marked ready-for-dev by dev (designer approval not recorded) | Dev via Claude Code |

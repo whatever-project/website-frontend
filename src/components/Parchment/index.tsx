@@ -148,12 +148,15 @@ export function ParchShell({
   sub,
   backHref,
   onBack,
+  fill = false,
   children,
 }: {
   title: string
   sub?: string
   backHref?: string
   onBack?: () => void
+  /** Make the content area a flex column that takes the free height, so a child can centre itself between the header and the footer (the footer is always at the bottom). */
+  fill?: boolean
   children: ReactNode
 }) {
   const t = useTranslations('site')
@@ -176,7 +179,7 @@ export function ParchShell({
   )
 
   return (
-    <div className="parch-bg relative min-h-screen w-full overflow-x-hidden">
+    <div className="parch-bg relative flex min-h-screen w-full flex-col overflow-x-hidden">
       <div className="parch-vignette pointer-events-none absolute inset-0 z-10" />
       <Sparkles />
 
@@ -208,7 +211,7 @@ export function ParchShell({
       </div>
       )}
 
-      <div className="relative z-20">{children}</div>
+      <div className={`relative z-20 flex-1 ${fill ? "flex flex-col" : ""}`}>{children}</div>
 
      <footer className="relative z-20 px-6 pt-14 pb-10 text-center sm:px-12">
         <p className="parch-label">{t('footerText')}</p>

@@ -1,27 +1,34 @@
 ---
 page: reset-password
-status: designing
+status: promoted
 route_group: public
 target_route: /reset-password
 draft_url: /draft/reset-password
 round: 1
-updated: 2026-10-24
+updated: 2026-12-13
+# Sync point (DESIGN-RULES §9). Leave empty: written only by scripts/check-live-drift.mjs (--fingerprint, --accept) once the page is live.
+live_paths: src/views/public/reset-password, src/app/[locale]/(public)/reset-password/page.tsx, src/messages/th/reset-password.json, src/messages/en/reset-password.json, src/utils/maskEmail.ts
+live_fingerprint: 6896b85fb2ae
+live_synced: 2026-12-13
 ---
 
 # Reset password: dev context
 
 ## 1. What this page is
-Baseline draft of the **already-live** `/reset-password?token=…` page, created so the design team can modify it. Round 1 replicates `src/views/public/reset-password/index.tsx` + `components/ResetPasswordForm.tsx` with Thai copy hard-coded, no token read and no API call. No design changes yet. See `DESIGN-REQUEST.md`.
+The page a reset link in the email opens. It has three views: "set a new password" (account email as text, new password with the signup requirement box, confirmation, button), "password changed" and "link expired". The cards were designed in the `forgot-password` draft (its rounds 26-30); this draft gives them their own page and Preview panel (Language + State). Nothing is sent. What was asked is in `DESIGN-REQUEST.md`.
 
 ## 2. Files in the draft
 | File | Purpose |
 |---|---|
-| `page.tsx` | Page + "Preview state (draft only)" switch (form / loading / error / success / noToken) |
-| `_mock/copy.ts` | Thai copy (from `src/messages/th/reset-password.json`), sample error, preview state options |
+| `page.tsx` | Page: the three views, the page CSS (`RESET_CSS`), a Preview state panel (draft only) |
+| `_components/ResetNewPasswordCard.tsx` | "Set a new password" card |
+| `_components/ResetDoneCard.tsx` | "Password changed!" card |
+| `_components/ResetExpiredCard.tsx` | "Link expired" card |
+| `_mock/copy.ts` | Thai + English copy and the state list |
+| `_utils/maskEmail.ts` | Display masking of the address ("wa******@example.com") |
 
-## 2b. Changes since promotion
-n/a. The live page already exists; nothing in this draft differs from it yet.
-Dev tool, not part of the page (nothing to promote): in development builds a **Device** pill (top centre) opens this route in a phone / tablet / laptop / desktop-sized iframe (`?device=` and `?embed=1`). It comes from `landing/_components/draft-tools/GenericDevicePreview.tsx`, mounted in `draft/layout.tsx`.
+## 2b. Changes since promotion (what the dev applies to the live page)
+Promoted to live on 2026-12-13 (draft round 1); the live page matches this draft, nothing is pending. Draft-only, not in the live page: the Preview state panel. The verify / resend / change-email / username-check calls run on a temporary mock (`src/api/services/auth.mock.ts`) until the backend endpoints ship. Later design rounds list their differences here.
 
 ## 2d. Unused files (dev may delete)
 - none
@@ -29,51 +36,57 @@ Dev tool, not part of the page (nothing to promote): in development builds a **D
 ## 3. Reused (already in the repo)
 | What | Path | Used for |
 |---|---|---|
-| `ParchShell`, `InkDivider`, `Flourish`, `WaxSeal`, `SheetCorners`, `PasswordInput` | `@/components/Parchment` | Page frame, card, password field |
-| `routes` | `@/config/routes` | Link targets (`login`, `forgotPassword`) |
-| `parch-sheet`, `parch-label`, `parch-input`, `parch-btn`, `parch-btn-outline` | `src/styles/globals.css` | Card, field, buttons |
+| `ParchShell`, `InkDivider`, `Flourish`, `PasswordInput` | `@/components/Parchment` | Frame, divider, password field |
+| `getPasswordChecks` | `@/utils/validation` | The 3 password rules (same as signup) |
+| `useDraftLang` | `@/components/DraftLang` | Language of the draft |
+| `PreviewCollapsible`, `buttonClass` | `../landing/_components/draft-tools/*` | Preview panel (draft only) |
 
 ## 4. New elements (not in the repo before this draft)
 | Element | Path | Why existing ones didn't fit | Promote to shared? |
 |---|---|---|---|
-| Preview state switch | `page.tsx` (bottom of file) | Draft-only tool to view each state | no, delete on promotion |
+| `ResetNewPasswordCard`, `ResetDoneCard`, `ResetExpiredCard` | `_components/*` | No such cards exist; copied from the forgot-password draft | no (only this page uses them) |
+| `maskEmail` | `_utils/maskEmail.ts` | Also used by the forgot-password success card | yes (a shared util) |
 
-New colours / fonts / spacing / animations / CSS (anything beyond `docs/ai/COMPONENTS.md`):
-- none
+New colours / fonts / spacing / animations / CSS:
+- `RESET_CSS` in `page.tsx`: type and layout of the cards (IBM Plex Sans Thai, Magical Horison English button, Jim Thompson card titles). The same rules as the forgot-password draft's `FORGOT_CSS`; promote them once as a shared `.auth-*` block in `globals.css` (done for forgot-password and reset-password together).
 
 ## 5. Needs dev (couldn't be done inside the draft)
-- Live behaviour that the draft intentionally leaves out: read `?token=` via `useSearchParams` (wrap in `Suspense` with `common.loading` fallback), call `authService.resetPassword({ token, newPassword })`, and `router.push(routes.login)` 2.5 s after success.
-- Swap `next/link` for `Link` from `@/i18n/navigation`, copy for `useTranslations("resetPassword")`.
-- Remove the Preview state switch.
+- Wire the new password to `authService.resetPassword({ token, newPassword })`; read `token` from the link. A missing token, or a 400 / 404 / 410 answer, shows the "link expired" card.
+- The account's email on the card needs the API to return it for a valid token; until then leave the line out.
+- Footer at the bottom and content centred: `ParchShell` gets a `fill` prop (flex column) instead of the draft's `.parch-bg:has(...)` rules.
+- Remove the Preview state panel when promoting.
 
 ## 6. Page states
 | State | Trigger | What the draft shows |
 |---|---|---|
-| Empty | token present, no input | Form with empty password field |
-| Loading | request in flight | Button "กำลังรีเซ็ต…", disabled |
-| Error | API error | Red banner with server message |
-| Success | password reset | Seal "✓" card; live page redirects to login after 2.5 s |
-| No token | URL has no `?token=` | "โทเค็นรีเซ็ตไม่ถูกต้องหรือไม่มีอยู่" + "ขอลิงก์ใหม่ →" |
+| Set a new password | default / Preview "ตั้งรหัสผ่านใหม่" | The form card; a valid submit shows "password changed" |
+| Password changed | after a valid submit / Preview | The done card with a link to sign in |
+| Link expired | Preview "ลิงก์หมดอายุ" | The expired card with a link back to forgot-password |
 
 ## 7. Mock data → API entities
 | Mock field | Type | Likely API source | Notes |
 |---|---|---|---|
-| `newPassword` | string (min 8) | `authService.resetPassword({ token, newPassword })` | Only min length is enforced client-side; signup uses stronger rules (`getPasswordChecks`), see Open |
-| `sampleError` | string | `ApiError.message` | Placeholder |
+| `email` | string | the reset token's account (guess) | shown masked; the API must return it for a valid token, or the page shows no address |
+| `password` | string | request body `newPassword` | |
 
 User actions that will need an endpoint:
 | Action (UI) | Likely call | Notes |
 |---|---|---|
-| Reset password | `authService.resetPassword` | Already exists; success copy says all sessions are signed out |
+| Change password | `authService.resetPassword` (exists) | 400 = bad / expired token |
 
 ## 8. Thai strings to move to i18n
-Already in `messages/{th,en}/reset-password.json` (namespace `resetPassword`): `pageTitle, pageSub, heading, hint, passwordLabel, passwordPlaceholder, submit, submitting, successHeading, successBody, invalidToken, requestNewLink`. The live page's hard-coded English fallback "Reset failed" is not in the messages files.
+- Expired: `expiredHeading`, `expiredBody`, `expiredBack`.
+- New password: `newPwHeading`, `newPwBody`, `newPwEmail`, `newPassword`, `confirmPassword`, `passwordPlaceholder`, `passwordRequirements`, `passRules` (3), `passwordMismatch`, `newPwSubmit`, `newPwSubmitting`.
+- Done: `doneHeading`, `doneBody`, `backToSignIn`.
 
 ## 9. Assumptions and open questions
-- **Assumed (designer to confirm):** none; copy and layout are from the live page.
-- **Open:** What does the design team want to change? Should password rules match signup (8+ chars, digit, upper+lower)? Live reset page checks only length 8.
+- **Assumed (designer to confirm):** the three views keep the forgot-password draft's wording; no auto-redirect after the change (a link instead).
+- **Open:** whether the account's email is shown (needs the API).
 
 ## 10. Iteration log
 | Round | Date | What changed | Why / who asked |
 |---|---|---|---|
-| 1 | 2026-10-24 | First version: replica of the live page with state switch | Make an editable draft for the design team |
+| 1 | 2026-12-13 | First version: the draft recreated with the three cards copied from `draft/forgot-password` (which keeps its own previews) | Dev request via Claude Code ("update draft folder to create reset-password folder") |
+| — | 2026-12-13 | Marked ready-for-dev by dev (designer approval not recorded) | Dev via Claude Code |
+| — | 2026-12-13 | Promoted to live | Dev via Claude Code |
+| — | 2026-12-13 | Live change, no design impact: Back-to-login links now open the landing page with the login dialog (?login=1), as the draft already does; no design impact | Dev |

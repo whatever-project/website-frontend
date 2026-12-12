@@ -23,7 +23,6 @@ const DRAFTS = [
     live: "/skeleton-mockup",
   },
   { label: "หน้าแรก (Landing)", draft: "/draft/landing", live: routes.home },
-  { label: "เข้าสู่ระบบ (Login)", draft: "/draft/login", live: routes.login },
   {
     label: "สมัครสมาชิก (Signup)",
     draft: "/draft/signup",
@@ -38,11 +37,6 @@ const DRAFTS = [
     label: "รีเซ็ตรหัสผ่าน (Reset Password)",
     draft: "/draft/reset-password",
     live: routes.resetPassword,
-  },
-  {
-    label: "ยืนยันอีเมล / เปลี่ยนอีเมล (Verify Email + Verify Email Change)",
-    draft: "/draft/verify-email",
-    live: routes.verifyEmail,
   },
 ];
 

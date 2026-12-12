@@ -21,7 +21,7 @@ Everything you write must be true of the files that exist right now. Check the f
 ## 0. The round
 - **Round number** = the highest round in the `CONTEXT.md` Iteration log + 1 (if the `DESIGN-REQUEST.md` Request log has a higher `### Round N`, use that + 1). Exception, a **brand-new draft** whose docs were created from the templates in this request: that is round 1, and the templates' round-1 entry and row are this round's (fill them in). Use it in all three headers, in the new Request-log entry and in the new CONTEXT log row. Never reuse a number. Keep log rows in ascending order (a log that has duplicates or is out of order: sort it by date and leave old numbers as they are).
 - **Date** = today, `YYYY-MM-DD`, the same in all three files.
-- **Status**: `designing` (or `ready-for-dev` only when the designer has just approved, see `/design-request`), the same in all three files. If the existing status is `in-dev`, `promoted` or `backend-*` and the page was revised anyway, set `designing` and add "Revised after dev pickup (live page not updated)" to both logs.
+- **Status**: `designing` (or `ready-for-dev` only when the designer has just approved, see `/design-request`, or a dev used the dev override in `/draft-to-live`), the same in all three files. If the existing status is `in-dev`, `promoted` or `backend-*` and the page was revised anyway, set `designing` and add "Revised after dev pickup (live page not updated)" to both logs.
 - One request = one round, even if several things changed. If this round's entry and row already exist (you are re-running after a fix in the same request), update them instead of adding new ones.
 
 ## 1. Gather the facts

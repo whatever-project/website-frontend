@@ -8,7 +8,7 @@ Rules: newest entry on top; never edit or delete an older entry; don't add anyth
 page: signup
 route_group: public
 route_path: /signup
-status: designing
+status: ready-for-dev
 created: 2026-10-24
 updated: 2026-12-08
 round: 46
@@ -23,6 +23,8 @@ round: 46
 - **Related existing page:** the landing page's login dialog (`/draft/landing`), /verify-email
 
 ## Request log (newest first)
+
+### Marked ready-for-dev by dev · 2026-12-13
 
 ### Round 46 · 2026-12-08 · reconstructed from the code
 (these changes were made on 2026-11-24 and 2026-11-25 without a docs round; the request text is not available)

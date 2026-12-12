@@ -16,16 +16,16 @@ import {
 } from "./previewRoute"
 
 /**
- * Developer device preview for the draft pages that have no host of their own (forgot-password, reset-password, verify-email, account,
+ * Developer device preview for the draft pages that have no host of their own (account,
  * character-create, skeleton-mockup). Mounted once in app/draft/layout.tsx. Same URL scheme as the landing / signup drafts:
  *
  *   ?device=<preset>|custom[&w=&h=]   this route shows the host: toolbar + an iframe of the SAME route at exactly the device's CSS size
  *   ?embed=1                          this route IS the page inside that iframe (dev badge and page scrollbar hidden)
  *
- * Landing and signup have their own hosts (page-specific preview state), login is deliberately left out, dev-tools is the hub.
+ * Landing, signup and forgot-password have their own hosts (page-specific preview state), dev-tools is the hub.
  * Development builds only (DEV_PREVIEW_ENABLED): in production this component renders its children and nothing else.
  */
-const OWN_PREVIEW_PATHS = ["/draft/landing", "/draft/signup", "/draft/login", "/draft/dev-tools"]
+const OWN_PREVIEW_PATHS = ["/draft/landing", "/draft/signup", "/draft/forgot-password", "/draft/dev-tools"]
 
 const rowClass = "flex flex-wrap items-center gap-1.5"
 const numberInput = "w-16 border border-[#b89a63] bg-white/60 px-1.5 py-0.5 text-[#3a2c1a]"

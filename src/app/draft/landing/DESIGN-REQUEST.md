@@ -8,10 +8,10 @@ Rules: newest entry on top; never edit or delete an older entry; don't add anyth
 page: landing
 route_group: public
 route_path: /
-status: designing
+status: ready-for-dev
 created: 2026-10-24
-updated: 2026-12-08
-round: 36
+updated: 2026-12-10
+round: 44
 ---
 
 # Design request: หน้าแรก (Landing)
@@ -23,6 +23,34 @@ round: 36
 - **Related existing page:** /login, /signup
 
 ## Request log (newest first)
+
+### Marked ready-for-dev by dev · 2026-12-13
+
+### Round 44 · 2026-12-10 · Designer via Claude Code
+- "modify the preview state panel to be the same as signup page where it's draggable and include device, language and stuff" (asked on the forgot-password draft; the landing page itself is unchanged)
+
+### Round 43 · 2026-12-10 · Designer via Claude Code
+- "also donot make it as a modal anymore, revert back to its own page and clicking on forgot password in login modal will link to forgot password page" (said together with a redesign brief for the forgot-password success view; that part is in the forgot-password draft's round 8).
+- Effect here: the forgot-password dialog inside the login popup (rounds 40-42) is undone; the login popup's "ลืมรหัสผ่าน?" link goes to the page `/draft/forgot-password`.
+
+### Round 42 · 2026-12-10 · Designer via Claude Code
+- "add อีเมลผิด? เปลี่ยนอีเมล after กรุณาตรวจสอบโฟลเดอร์ Spam หากไม่ได้รับอีเมล then show back the text field" (asked for the forgot-password dialog's success view; the login popup on landing opens that dialog, so it got the same behaviour).
+
+### Round 41 · 2026-12-10 · Designer via Claude Code
+- "change 'ส่งสำเร็จ' preview state ui to be similar to 'ยืนยันอีเมลสำเร็จ' preview state from signup page; with the wax stamp ontop and follow the attached image ui" (asked for the forgot-password dialog; no landing file was changed, but the landing Preview panel and device host list that dialog's states, so they now show one more state, and the success view inside the login popup looks different).
+
+### Round 40 · 2026-12-10 · Designer via Claude Code
+- "by clicking forgot-pw in login-ui modal from landing page, ForgotPasswordDialog should popup and 'กลับไปหน้าเข้าสู่ระบบ' should close the dialog and back to login-ui modal"
+- Confirmed: also add the forgot-password dialog states (ปกติ / กำลังส่ง / เกิดข้อผิดพลาด / ส่งสำเร็จ) to the landing Preview panel and the device-preview host.
+
+### Round 39 · 2026-12-10 · Dev via Claude Code
+- "remove for reset-passwprd and its files" (the `/draft/reset-password` draft was deleted; the landing draft's device-preview tool only mentioned it in a comment).
+
+### Round 38 · 2026-12-10 · Dev via Claude Code
+- "remove draft/verify-email and its related files" (the `/draft/verify-email` draft was deleted; the landing draft's device-preview tool only mentioned it in a comment).
+
+### Round 37 · 2026-12-10 · Dev via Claude Code
+- "remove /draft/login folder and its related files" (the standalone login draft was deleted; the landing draft's device-preview tool still listed `/draft/login`, so that entry was removed).
 
 ### Round 36 · 2026-12-08 · reconstructed from the code
 (these changes were made on 2026-11-25 and 2026-11-27 without a docs round; the request text is not available)

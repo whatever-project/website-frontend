@@ -77,7 +77,7 @@ export default function ClassicLoginLayout({
         </label>
         <Link
           data-typo="forgot"
-          href={routes.forgotPassword}
+          href={`${DRAFT_PREFIX}${routes.forgotPassword}`}
           className="text-[#a68d5f] underline decoration-dotted underline-offset-4 transition hover:text-[#8a6a35]"
         >
           {copy.forgotPassword}

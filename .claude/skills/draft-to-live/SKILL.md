@@ -11,7 +11,13 @@ Argument: the draft folder name, e.g. `/draft-to-live profile-settings` → `src
 Conventions come from `docs/STRUCTURE.md` (§4 "Adding a new page", §5 "Page code: views/"). Read it if you haven't this session. Next.js here is v16: before writing route/layout/proxy code, check `node_modules/next/dist/docs/` as `AGENTS.md` says (`params` is async, no `middleware.ts`, etc.).
 
 ## 0. Preconditions: stop and tell the dev if any fails
-1. `src/app/draft/<page>/CONTEXT.md` exists and `status: ready-for-dev`. If `designing`: say the designer hasn't approved, and stop (offer to continue only if the dev explicitly says so). If `in-dev`: someone already started; ask whether to resume.
+1. `src/app/draft/<page>/CONTEXT.md` exists and `status: ready-for-dev`. If `designing`: say the designer hasn't approved, and ask "Mark it ready-for-dev as dev and promote?". No → stop. Yes → **dev override**, then go on to 0.2:
+   - `status: ready-for-dev` in `CONTEXT.md` and `DESIGN-REQUEST.md`; the `SUMMARY.th.md` header's status becomes `**สถานะ:** อนุมัติแล้ว รอ dev`.
+   - `CONTEXT.md` Iteration log, new row: `| — | YYYY-MM-DD | Marked ready-for-dev by dev (designer approval not recorded) | Dev via Claude Code |`.
+   - `DESIGN-REQUEST.md`: one line on top of the Request log, `### Marked ready-for-dev by dev · YYYY-MM-DD`.
+   - Not a round: round and date in the three docs stay as they are (like a designer's approval). Rule: `docs/ai/DESIGN-RULES.md` §6.
+
+   If `in-dev`: someone already started; ask whether to resume.
 2. `DESIGN-REQUEST.md` and `SUMMARY.th.md` exist in the same folder, and `node scripts/check-draft-docs.mjs --page <path>` passes: the three docs share one round, date and status, the round matches the newest log rows, and every draft file is listed. If it fails, the docs don't describe the code. Run `/design-handoff <page>` first (or ask the designer to) and promote only after that. Never promote from stale docs.
 3. Read all three, plus every file in the draft. CONTEXT.md sections 3–9 tell you what is reused, what is new, what needs dev, what the mock data maps to, and which strings to translate.
 4. Show the dev a short plan (target route, files you'll create, new shared components, services/endpoints needed, the **Needs dev** items) and get a go-ahead before changing anything.
@@ -68,5 +74,6 @@ Replace `_mock/` data with service calls. Follow the existing pattern exactly:
 - Files created/changed (grouped), shared components added, messages keys count (th = en).
 - English translations needing review; `TODO`s left; anything from **Needs dev** not done.
 - Check results (lint/typecheck/build), honestly.
+- If the dev override in 0.1 was used: "Status was set by dev override (no designer approval on record)".
 - Next step: `api-handoff` output and where the backend team finds it.
 - The draft folder was kept for the design team and nothing in it was deleted.
