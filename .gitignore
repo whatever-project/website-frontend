@@ -43,3 +43,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# docs-sync snapshots (scripts/check-draft-docs.mjs)
+/.draft-docs-baseline.json
+/.claude/.draft-docs-snapshot.json
+# live-drift hook snapshot (scripts/check-live-drift.mjs)
+/.claude/.live-drift-snapshot.json

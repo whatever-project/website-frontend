@@ -16,7 +16,7 @@ Before creating any file, check whether `src/app/draft/<page>/` already exists (
 
 ## 1. Read before you write
 1. `docs/ai/DESIGN-RULES.md` and `docs/ai/COMPONENTS.md`.
-2. `DESIGN-REQUEST.md` and every attachment. Write down for yourself, per section, where its text and layout come from. If the request lists an HTML source, read it from `_assets/source/`: it is a reference for layout, copy and behaviour, not code to paste (see `/design-request`, "HTML source").
+2. `DESIGN-REQUEST.md` (a request log, newest entry on top: for a new page build from the Round 1 entry; for a revision the newest entry is the change to build, and `CONTEXT.md` / `SUMMARY.th.md` describe the page as it is now) and every attachment. Write down for yourself, per section, where its text and layout come from. If the request lists an HTML source, read it from `_assets/source/`: it is a reference for layout, copy and behaviour, not code to paste (see `/design-request`, "HTML source").
 3. The **closest existing page** named in the request: read its view (`src/views/<group>/<page>/index.tsx`) and its `components/`, read-only, to copy patterns (structure, class names, spacing). Also read `src/app/draft/account/page.tsx` as an example of a draft.
 4. `src/app/draft/layout.tsx` (Thai provider) so you know what's available.
 
@@ -69,4 +69,4 @@ If the live route doesn't exist yet there is no `routes.<key>`; use `live: "/<pa
 - Open (mentally or with the dev server if it is running) each section: does it match the request and attachments? Is there any made-up text left?
 - Run `npm run check:draft`. Fix violations.
 
-Then continue with `design-handoff`.
+Then you **must** continue with `design-handoff` (`.agents/skills/design-handoff/SKILL.md`), also when this skill was run on its own: a change to the draft is not finished until its three docs are one new round (`docs/ai/DESIGN-RULES.md` §8). `npm run check:draft` and the Claude Code hook fail until then.

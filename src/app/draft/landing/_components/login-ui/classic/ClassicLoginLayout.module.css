@@ -1,0 +1,227 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+   เลย์เอาต์ของ "UI เดิม" (Classic Login UI)  ←  ไฟล์นี้คือที่เดียวที่ต้องแก้ขนาด/ระยะห่าง/ตำแหน่งของ Classic
+   ตัวอักษร (font/size/weight/letter-spacing/line-height) อยู่ใน ClassicLoginTypography.module.css ไม่ใช่ไฟล์นี้
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+   ชิ้นส่วนที่ควบคุมได้ (ตรงกับ data-layout ใน ClassicLoginLayout.tsx / LoginNotice.tsx):
+
+     form-box   กล่องฟอร์มบนม้วนกระดาษ 3D          width · max-height · padding ซ้าย-ขวา · ยกขึ้น (margin-bottom) (--form-*)
+     heading    หัวข้อ                              margin บน/ล่าง                             (--heading-*)
+     divider    เส้นแบ่งลายประดับใต้หัวข้อ            margin บน/ล่าง                             (--divider-*)
+     label      ป้ายชื่อช่อง                         margin บน/ล่าง                             (--label-*)
+     input      ช่องกรอก (ชื่อผู้ใช้ + รหัสผ่าน)       width · height · padding                    (--input-*)
+     options    แถว "จดจำฉัน" + "ลืมรหัสผ่าน?"        margin บน/ล่าง · ช่องว่างระหว่างสองฝั่ง      (--options-*)
+     remember   ป้าย "จดจำฉัน"                       ช่องว่างระหว่าง checkbox กับข้อความ          (--remember-gap)
+     checkbox   ช่อง checkbox                        ขนาด                                       (--checkbox-size)
+     button     ปุ่มเข้าสู่ระบบ                       width · height · padding                    (--button-*)
+     prompt     ประโยค "ยังไม่มีบัญชี?" + ลิงก์        margin บน/ล่าง                             (--prompt-*)
+     notice     แบนเนอร์แจ้งเตือน                    padding · ระยะเหนือแบนเนอร์ (อยู่ในฟอร์มเหนือป้ายชื่อช่องแรก) (--notice-*)
+
+   วิธีแก้: เปลี่ยนค่าตัวแปรในหัวข้อ 1 (ม้วนกระดาษ 3D) หรือหัวข้อ 2 (การ์ดสำรอง) ไม่ต้องแตะหัวข้อ 4 (การนำไปใช้)
+   ภาษา:   หัวข้อ 3 ไว้ปรับเฉพาะภาษาไทย (:lang(th)) หรืออังกฤษ (:lang(en)) ถ้าต้องการ (ตอนนี้ไม่มีค่าที่ต่างกัน)
+   มือถือ: ตอนนี้ยังไม่มีกฎมือถือสำหรับฟอร์มบนม้วนกระดาษ (กล่องฟอร์มวัดเป็น % ของขนาดม้วนกระดาษที่ engine คำนวณจากหน้าจอ);
+          มีเฉพาะ breakpoint เดียวของการ์ดสำรอง (หัวข้อ 2, ที่ 40rem = 640px) ซึ่งเป็นกฎเดิม — Phase 6 จะเพิ่มค่าสำหรับมือถือที่นี่
+
+   ไม่ได้อยู่ในไฟล์นี้: ตัวอักษร (ClassicLoginTypography), สี/เงา/เส้นขอบ (ClassicLogin.module.css, .parch-* ใน globals.css),
+   อนิเมชันเปิด/ปิดฟอร์ม และขนาดกล่องของ dialog ที่ engine 3D กำหนด (LoginModal.module.css)
+
+   ตัวเลือกด้านล่างใช้ ".layout [data-layout=…]" (specificity 0,2,0) จึงชนะ .parch-* ใน globals.css และ Tailwind utility
+   (Tailwind อยู่ใน @layer จึงแพ้กฎที่อยู่นอก layer เสมอ) ไม่มีกฎใดอ้างถึงชื่อ class ของ Tailwind
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. แผงควบคุม: ค่าบนม้วนกระดาษ 3D (กรณีปกติ) ─────────────────────────────────────────────────────────── */
+.layout {
+  /* form-box — กล่องฟอร์มบนม้วนกระดาษ (ใช้กับกล่องบนม้วนกระดาษเท่านั้น ไม่ใช้กับการ์ดสำรอง) */
+  /* ระยะห่างคงที่ระหว่างเนื้อหากับขอบกระดาษที่มองเห็น (--sheet-padding) นับจากขอบกระดาษแบน ไม่ใช่ขอบกล่อง dialog:
+     --sheet-inset-x   ขอบซ้าย/ขวาของกระดาษแบนอยู่ลึกจากกล่อง ~3% ด้านละข้าง (วัดจากเส้นขอบใน quill/Quill.module.css)
+     --sheet-inset-top ขอบบนของกระดาษอยู่ที่ขอบกล่อง (0)
+     --sheet-inset-bottom  ม้วนล่างหนา ~9.09% ของความสูงกล่อง ฟอร์มจึงถูกจัดกึ่งกลางในพื้นที่เหนือม้วน
+     ค่า --sheet-w / --sheet-h (px) มาจาก engine 3D (ขนาดกระดาษบนจอ) ความกว้างฟอร์ม = กระดาษแบน - ระยะห่างซ้าย-ขวา แต่ไม่เกิน --form-max-width
+     ความสูงฟอร์มสูงสุด = พื้นที่เหนือม้วน (ไม่หักระยะห่างบน-ล่าง เพื่อไม่ให้เกิดแถบเลื่อนในจอเตี้ย: ระยะบน-ล่างได้จากการจัดกึ่งกลาง
+     จึงเป็น ~33px ที่กระดาษเล็กสุด (~490px) และมากขึ้นเมื่อกระดาษสูงขึ้น) */
+  --sheet-padding: 2rem;
+  --sheet-inset-x: calc(var(--sheet-w, 22rem) * 0.03);
+  --sheet-inset-top: 0px;
+  --sheet-inset-bottom: calc(var(--sheet-h, 28rem) * 0.0909);
+  --form-max-width: 23rem;
+  --form-width: min(
+    calc(100% - 2 * (var(--sheet-inset-x) + var(--sheet-padding))),
+    var(--form-max-width)
+  );
+  --form-max-height: calc(
+    100% - var(--sheet-inset-top) - var(--sheet-inset-bottom)
+  );
+  --form-padding-x: 0;
+  /* ยกฟอร์มขึ้นจากกึ่งกลางกล่อง: margin-bottom ของกล่องฟอร์ม ฟอร์มถูกจัดกึ่งกลางด้วย flex ดังนั้นฟอร์มเลื่อนขึ้นครึ่งหนึ่งของค่านี้
+     (ดูคอมเมนต์ "ระยะบน-ล่างของฟอร์มบนกระดาษ 3D" ใต้ส่วนที่ 2) ค่าตั้งต้น 0 = ไม่เลื่อนเพิ่ม (ฟอร์มถูกจัดกึ่งกลางเหนือม้วนล่างอยู่แล้ว)
+     ต้องมีหน่วย (px): ค่านี้ใช้ใน calc() ของ .sheetBox ถ้าเป็น 0 เฉย ๆ calc() จะใช้ไม่ได้ */
+  --form-margin-bottom: 0px;
+
+  /* heading — ระยะเหนือ/ใต้หัวข้อ: 2.5rem เหนือหัวข้อ และ 1rem ใต้หัวข้อบนกระดาษ 3D (การ์ดสำรองใช้ค่าของตัวเองในหัวข้อ 2)
+     ถ้าแก้ --heading-margin-top หรือ --prompt-margin-bottom ต้องแก้ SHEET_EXTRA_PX ใน scroll/scrollLoginAnimation.ts ตาม (ส่วนที่เพิ่ม px / 0.9091) ไม่งั้นระยะบน-ล่างของฟอร์มจะเปลี่ยน
+     margin-bottom ของหัวข้อ "ซ้อนทับ" กับ --divider-margin-top (margin ของพี่น้องแนวตั้งรวมกันเป็นค่าที่มากกว่า ไม่ใช่ผลบวก)
+     ระยะหัวข้อ→เส้นแบ่งจึงเป็น max(--heading-margin-bottom, --divider-margin-top) */
+  --heading-margin-top: 2rem;
+  --heading-margin-bottom: 1rem;
+
+  /* divider — เส้นแบ่งลายประดับ (ระยะบน/ล่างของเส้น) */
+  --divider-margin-top: 0.55rem;
+  --divider-margin-bottom: 0.3rem;
+
+  /* label — ป้ายชื่อช่อง (ระยะเหนือป้าย = ระยะจากช่องก่อนหน้า, ระยะใต้ป้าย = ระยะป้ายถึงช่องกรอก) */
+  --label-margin-top: 1.125rem; /* เดิม 1rem บนเดสก์ท็อป + เพิ่มเล็กน้อย 2px (ใช้เหนือป้ายทั้งสองป้าย) */
+  --label-margin-bottom: 0.3rem;
+
+  /* input — ช่องกรอกทั้งสองช่อง */
+  --input-width: 100%;
+  --input-height: auto;
+  --input-padding: 9px 12px;
+
+  /* options — แถว "จดจำฉัน" / "ลืมรหัสผ่าน?" */
+  --options-margin-top: 0.925rem; /* เดิม 0.8rem + 2px */
+  --options-margin-bottom: 1.2rem;
+  --options-gap: 0.5rem;
+  --remember-gap: 0.625rem;
+  --checkbox-size: 15px;
+
+  /* button — ปุ่มเข้าสู่ระบบ */
+  --button-width: 100%;
+  --button-height: auto;
+  --button-padding: 10px 0 12px;
+
+  /* prompt — "ยังไม่มีบัญชี?" */
+  --prompt-margin-top: 1.075rem; /* เดิม 0.95rem + 2px */
+  --prompt-margin-bottom: 0.5rem; /* ระยะใต้ประโยคสมัคร ก่อนถึงม้วนล่าง: ถ้าแก้ ต้องแก้ SHEET_EXTRA_PX ใน engine ตามด้วย (px / 0.9091) */
+
+  /* notice — แบนเนอร์แจ้งเตือน: อยู่ในฟอร์มเหนือป้ายชื่อช่องแรก (ทั้งบนม้วนกระดาษและบนการ์ดสำรอง) ฟอร์มสูงขึ้นตามความสูงของแบนเนอร์
+     margin-top: ระยะเหนือแบนเนอร์ · padding: ระยะในแบนเนอร์ (สี/เส้นขอบอยู่ใน ClassicLogin.module.css) */
+  --notice-margin-top: 1rem;
+  --notice-padding: 0.5rem 0.75rem;
+}
+
+/* ── 2. การ์ดสำรอง (WebGL ใช้ไม่ได้ → การ์ดแบนแทนม้วนกระดาษ; แสดงเฉพาะ Classic) ────────────────────────────────
+   การ์ดสำรองใช้ค่าชุดเดียวกับม้วนกระดาษข้างบนทุกอย่าง (ขนาดตัวอักษรอยู่ใน ClassicLoginTypography.module.css, ระยะระหว่างแถวอยู่ที่นี่)
+   ยกเว้นระยะขอบนอกสองตัวด้านล่าง: ระยะเหนือหัวข้อและระยะใต้ประโยคสมัคร ที่ม้วนกระดาษใช้กันขอบ/ม้วนของกระดาษ ส่วนการ์ดมี padding ของตัวเองอยู่แล้ว
+   .flatCard (คลาสของการ์ด) ติดเฉพาะบนการ์ดสำรอง · .flatPage ติดที่กล่องหุ้มการ์ด (พื้นที่เลื่อนของ dialog) */
+.layout.flatCard {
+  --heading-margin-top: 0.5rem;
+  --prompt-margin-bottom: 0;
+}
+
+/* ตัวการ์ด: ความสูง = ความสูงของเนื้อหา + padding บน/ล่าง (ไม่ได้ใช้ความสูงของม้วนกระดาษแล้ว จึงเตี้ยกว่าม้วนกระดาษและสูงขึ้นเองเมื่อมีแบนเนอร์แจ้งเตือน)
+   ความกว้าง = ความกว้างของม้วนกระดาษ x --flat-card-width-ratio (แคบกว่าเล็กน้อย) --sheet-w มาจาก shared/useFlatSheetSize.ts
+   ซึ่งใช้ฟังก์ชันเดียวกับ engine (scroll/sheetLayout.ts) ถ้า engine ทำงานอยู่ด้วยก็ได้ค่าเดียวกัน
+   ระยะขอบใน (padding) พื้นหลังและกรอบ (.parch-sheet) เหมือนเดิม (หน้าจอกว้างตั้งแต่ 40rem ใช้ระยะขอบในมากขึ้น)
+   ค่าสำรอง 28rem ใช้ก่อนที่ --sheet-w จะถูกตั้ง; ถ้าหน้าต่างเตี้ยกว่าการ์ด .flatPage จะเลื่อนหน้า (ดู align-items: safe center) */
+.flatCard {
+  --flat-card-padding: 1.75rem;
+  /* ระยะขอบในแนวตั้ง (บน/ล่าง) ปรับแยกจากด้านข้างได้: ลดค่านี้เพื่อให้การ์ดเตี้ยลงโดยไม่กระทบความกว้าง */
+  --flat-card-padding-y: var(--flat-card-padding);
+  /* ความกว้างการ์ด = ความกว้างม้วนกระดาษ x ค่านี้ (0.92 = แคบกว่าม้วนกระดาษประมาณ 8%); 1 = กว้างเท่าม้วนกระดาษ */
+  --flat-card-width-ratio: 0.92;
+  position: relative;
+  margin: auto;
+  width: calc(var(--sheet-w, min(100%, 28rem)) * var(--flat-card-width-ratio));
+  max-width: none;
+  padding: var(--flat-card-padding-y) var(--flat-card-padding);
+}
+
+/* กล่องหุ้มการ์ด: จัดการ์ดกึ่งกลางหน้าจอ ไม่มี padding เพราะการ์ดมีขนาดเท่าม้วนกระดาษ 3D ซึ่งไม่เกิน 96% ของความกว้างและ 92% ของความสูงหน้าต่างอยู่แล้ว */
+.flatPage {
+  --flat-page-padding-x: 0px;
+  --flat-page-padding-y: 0px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  overflow-y: auto;
+  padding-left: var(--flat-page-padding-x);
+  padding-right: var(--flat-page-padding-x);
+  padding-top: var(--flat-page-padding-y);
+  padding-bottom: var(--flat-page-padding-y);
+}
+
+/* breakpoint เดิมของการ์ดสำรอง (Tailwind "sm" = 40rem) */
+@media (width >= 40rem) {
+  .flatCard {
+    --flat-card-padding: 2.5rem;
+  }
+}
+
+/* ── ระยะบน-ล่างของฟอร์มบนกระดาษ 3D ────────────────────────────────────────────────────────────────────────────────
+   ฟอร์มถูกจัดกึ่งกลางในพื้นที่กระดาษแบน (เหนือม้วนล่างหนา ~9.09% ของความสูงกล่อง) ดูตัวแปร --sheet-* ในหัวข้อ 1
+   ระยะบน-ล่างที่ได้ = (พื้นที่เหนือม้วน - ความสูงฟอร์ม) / 2 กระดาษเล็กสุดคือ 445 x 1.1 = ~490px (พื้นที่เหนือม้วน ~445px) และฟอร์มสูง
+   ~379px (หัวข้อ +16px, ป้ายชื่อ/แถว "จดจำฉัน"/ประโยคสมัคร ห่างขึ้นอย่างละ ~2px) จึงเหลือ ~33px ทั้งบนและล่างที่กระดาษเล็กสุด และมากขึ้น
+   เมื่อกระดาษสูงขึ้น (ค่าที่วัดจริงอยู่ใน CONTEXT.md) ถ้าต้องการยกฟอร์มเพิ่ม ให้ตั้ง --form-margin-bottom
+   (ฟอร์มเลื่อนขึ้นครึ่งหนึ่งของค่านี้) ไม่แตะ engine, ขนาดกระดาษ หรือการ์ดสำรอง */
+
+/* ── 3. ค่าเฉพาะภาษา (ทับค่าข้างบนเมื่อหน้า login เป็นภาษานั้น) ────────────────────────────────────────── */
+/* ยังไม่มีค่าที่ต่างกันระหว่างไทยและอังกฤษ  ตัวอย่าง:  .layout:lang(en) { --button-padding: 11px 0 13px; } */
+
+/* ── 4. การนำไปใช้ — ไม่ต้องแก้ ──────────────────────────────────────────────────────────────────────────────── */
+
+/* กล่องฟอร์มบนม้วนกระดาษ (คลาส sheetBox ติดเฉพาะกล่องนี้) */
+.sheetBox {
+  width: var(--form-width);
+  max-height: var(--form-max-height);
+  padding-left: var(--form-padding-x);
+  padding-right: var(--form-padding-x);
+  /* จัดกึ่งกลางในพื้นที่กระดาษแบน (เหนือม้วนล่าง) ไม่ใช่ทั้งกล่อง; --form-margin-bottom ยังยกฟอร์มเพิ่มได้เหมือนเดิม */
+  margin-top: var(--sheet-inset-top);
+  margin-bottom: calc(var(--sheet-inset-bottom) + var(--form-margin-bottom));
+}
+
+.layout [data-layout="heading"] {
+  margin-top: var(--heading-margin-top);
+  margin-bottom: var(--heading-margin-bottom);
+}
+
+/* เส้นแบ่งมาจากคอมโพเนนต์ InkDivider ที่ใช้ร่วมกัน (แก้ไม่ได้) จึงอ้างด้วยคลาส .ink-divider ของคอมโพเนนต์เอง ไม่ใช่ Tailwind */
+.layout :global(.ink-divider) {
+  margin-top: var(--divider-margin-top);
+  margin-bottom: var(--divider-margin-bottom);
+}
+
+.layout [data-layout="label"] {
+  margin-top: var(--label-margin-top);
+  margin-bottom: var(--label-margin-bottom);
+}
+
+.layout :is([data-layout="input"], [data-layout="password-input"]) {
+  width: var(--input-width);
+  height: var(--input-height);
+  padding: var(--input-padding);
+}
+
+.layout [data-layout="options"] {
+  margin-top: var(--options-margin-top);
+  margin-bottom: var(--options-margin-bottom);
+  gap: var(--options-gap);
+}
+
+.layout [data-layout="remember"] {
+  gap: var(--remember-gap);
+}
+
+.layout [data-layout="checkbox"] {
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+}
+
+.layout [data-layout="button"] {
+  width: var(--button-width);
+  height: var(--button-height);
+  padding: var(--button-padding);
+}
+
+.layout [data-layout="prompt"] {
+  margin-top: var(--prompt-margin-top);
+  margin-bottom: var(--prompt-margin-bottom);
+}
+
+/* notice: ตัวแบนเนอร์ถือคลาส .layout เอง (LoginNotice รับคลาสนี้ทาง className) จึงเป็นตัวเลือกแบบ compound; อยู่ในฟอร์มเหนือป้ายชื่อช่องแรก */
+.layout[data-layout="notice"] {
+  padding: var(--notice-padding);
+  margin-top: var(--notice-margin-top);
+}

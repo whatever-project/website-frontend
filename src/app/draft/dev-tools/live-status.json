@@ -1,0 +1,58 @@
+{
+  "pages": {
+    "account": {
+      "th": null,
+      "en": "Account",
+      "state": "unknown",
+      "synced": null
+    },
+    "character-create": {
+      "th": "หน้าสร้างตัวละคร (Arcane Vale)",
+      "en": "Character Create",
+      "state": "new",
+      "synced": null
+    },
+    "forgot-password": {
+      "th": "ลืมรหัสผ่าน",
+      "en": "Forgot password",
+      "state": "unknown",
+      "synced": null
+    },
+    "landing": {
+      "th": "หน้าแรก (Landing)",
+      "en": "Landing",
+      "state": "synced",
+      "synced": "2026-12-08"
+    },
+    "login": {
+      "th": "เข้าสู่ระบบ",
+      "en": "Login",
+      "state": "unknown",
+      "synced": null
+    },
+    "reset-password": {
+      "th": "รีเซ็ตรหัสผ่าน",
+      "en": "Reset password",
+      "state": "unknown",
+      "synced": null
+    },
+    "signup": {
+      "th": "สมัครสมาชิก",
+      "en": "Signup",
+      "state": "synced",
+      "synced": "2026-12-08"
+    },
+    "skeleton-mockup": {
+      "th": "หน้าหลักฟอรั่ม แบบ Skeleton / Wireframe ขาว-ดำ (วังวนแห่งเวย์มัวร์)",
+      "en": "Skeleton Mockup",
+      "state": "new",
+      "synced": null
+    },
+    "verify-email": {
+      "th": "ยืนยันอีเมล / ยืนยันการเปลี่ยนอีเมล",
+      "en": "Verify email (+ verify email change)",
+      "state": "unknown",
+      "synced": null
+    }
+  }
+}
