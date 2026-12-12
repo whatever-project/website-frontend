@@ -5,6 +5,8 @@
 export const routes = {
   home: "/",
   login: "/login",
+  /** The landing page with the login dialog already open (the design's "back to log in"). */
+  loginDialog: "/?login=1",
   signup: "/signup",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",

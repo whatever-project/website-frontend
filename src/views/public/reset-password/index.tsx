@@ -1,23 +1,20 @@
 "use client"
 
 import { Suspense } from "react"
-import { useTranslations } from "next-intl"
-import { ParchShell, WaxSeal, SheetCorners } from "@/components/Parchment"
+import { useLocale, useTranslations } from "next-intl"
+import { ParchShell } from "@/components/Parchment"
 import { routes } from "@/config/routes"
 import ResetPasswordForm from "./components/ResetPasswordForm"
 
 export default function ResetPasswordView() {
-  const t = useTranslations("resetPassword")
   const tCommon = useTranslations("common")
+  const lang = useLocale()
+  // title="" hides the shell's page header: each card has its own heading
   return (
-    <ParchShell title={t("pageTitle")} sub={t("pageSub")} backHref={routes.login}>
-      <div className="relative z-20 mx-auto max-w-xl px-6 py-14">
-        <div className="parch-sheet relative p-10">
-          <SheetCorners />
-          <div className="absolute -top-7 left-1/2 -translate-x-1/2">
-            <WaxSeal letter="⚿" size={56} />
-          </div>
-          <Suspense fallback={<p className="parch-label text-center animate-pulse">{tCommon("loading")}</p>}>
+    <ParchShell title="" backHref={routes.loginDialog} fill>
+      <div lang={lang} className="auth-page relative z-20 mx-auto w-full max-w-[38rem] px-6 pt-12 pb-14">
+        <div className="auth-view text-center">
+          <Suspense fallback={<p className="parch-label animate-pulse text-center">{tCommon("loading")}</p>}>
             <ResetPasswordForm />
           </Suspense>
         </div>

@@ -1,14 +1,14 @@
 ---
 page: signup
-status: in-dev
+status: promoted
 route_group: public
 target_route: /signup
 draft_url: /draft/signup
 round: 46
 updated: 2026-12-08
-live_paths: src/views/public/signup, src/app/[locale]/(public)/signup/page.tsx, src/messages/th/signup.json, src/messages/en/signup.json
-live_fingerprint: ca6f13a828b3
-live_synced: 2026-12-08
+live_paths: src/views/public/signup, src/app/[locale]/(public)/signup/page.tsx, src/messages/th/signup.json, src/messages/en/signup.json, src/messages/th/verify-code.json, src/messages/en/verify-code.json, src/components/VerifyEmailModal, src/components/LoginModal, src/utils/validation.ts
+live_fingerprint: 8d0f35ca3c0b
+live_synced: 2026-12-13
 ---
 
 # Signup: dev context
@@ -32,32 +32,7 @@ Draft of the **already-live** `/signup` page (`src/views/public/signup/index.tsx
 | `_components/DraggablePanel.tsx` | Draft-only: makes the Preview panel draggable and resizable (position and size remembered in localStorage) |
 
 ## 2b. Changes since promotion (what the dev applies to the live page)
-The page is live and has never been promoted from this draft, so this is the **complete list of differences between this draft and `src/views/public/signup/index.tsx`** (rewritten in round 46 from the code; older rounds' items are merged here). Items new in round 46 are marked "(round 46)"; "(first documented round 46)" means the code changed earlier without a log entry. Everything not listed is the same as live.
-
-**Whole page**
-- Copy: the draft has th + en copy in `_mock/copy.ts` / `_mock/verify.ts`; map to `messages/{th,en}/signup.json` (§8). Step 2 label is "ลงทะเบียน" / "Register" (live "ข้อมูลบัญชี") (round 46). No sub-title line under the page title (live `pageSubStep1..3`) (first documented round 46).
-- Fonts: body, labels, inputs and wizard text in IBM Plex Sans Thai (13px base, `.signup-scope`). All buttons use `.signup-btn` (round 3: login-dialog button style); Thai buttons Jim Thompson Roman with normal letter spacing; English buttons Magical Horison (`@font-face` already in `globals.css`, `public/fonts/magicalhorison.otf`), weight 500, 4px spacing, label scaled 0.8 (round 46). `lang` must be set on an ancestor.
-- Step indicator: stays visible on every step (live hides it on step 3); a completed step shows ✓ and is a button back to that step, never forward (round 17); same 32px circles / 14px text on phones (round 43); plain line connector, no "✦" (round 44); 48px gap to the panel at every width (round 45); digits centred with `.signup-wizard-num` (`text-box: trim-both cap alphabetic`, fallback nudge) and English labels 12px (11px on phones) (round 46).
-- Layout: illustration (`LetterStack`, `.signup-art`, 480px) only from 1280px (`xl`; live: `lg`); 1024–1279px single centred column `max-w-3xl`; from 1280px step 1 `40rem + 30rem` and step 2 `32rem + 30rem` columns, 52px gap (rounds 34–38).
-
-**Step 1 (terms)**
-- The agreement checkbox stays disabled (dimmed, not-allowed cursor) until the terms list has been scrolled to the end; until then a red hint "เลื่อนอ่านข้อกำหนดให้ถึงข้อสุดท้ายก่อน จึงจะกดยอมรับได้" shows above it (`scrollToAccept`; a list that fits without scrolling counts as read) (first documented round 46).
-- Terms numbered "1." … "7." (live: Roman numerals); terms list capped at `min(34rem, 62vh)` (phones `min(22rem, 46vh)`) with its own scroll (first documented round 46).
-
-**Step 2 (registration form)**
-- Heading "ลงทะเบียนนักเดินทาง" / "Wayfarer Registration" (live "ทะเบียนนักเดินทาง") (round 46); no wax seal above it (first documented round 46).
-- Username: the requirements box is replaced by a one-line hint under the field (round 39), "โปรดใช้เฉพาะตัวอักษรภาษาอังกฤษ (A-Z) และตัวเลข (0–9) เท่านั้น" / "… digits (0-9)." (round 46: "(0–9)" added); letters and digits only, `_ . -` are errors (round 40); the error "chars" is split in two (round 46): another language (Thai etc.) → `language` "ใช้ได้เฉพาะ A–Z และ 0–9 เท่านั้น", a symbol → `special` "ชื่อผู้ใช้ต้องไม่มีอักขระพิเศษ"; availability check (round 42, §5b).
-- Username and email errors have no "✕" prefix (round 41).
-- Outline "ย้อนกลับ" button left of "สร้างบัญชี" (40/60, stacked under 640px) returns to step 1 keeping the values (round 37); the "←" arrow is removed from its label (round 46).
-- "มีบัญชีอยู่แล้ว? เข้าสู่ระบบ" opens the landing login dialog over the page instead of linking to `/login` (round 31; §5).
-
-**Step 3 → verification modal** (replaces the live step-3 screen; back end in §5a)
-- Paper-letter modal over the dimmed step-2 form (round 4/5): 6-digit code, validity and resend countdowns (round 18), wrong / locked / expired / incomplete messages (rounds 9, 14, 19, 30), resend with loading and failure states (round 18), change-email view (round 18), verified screen with automatic redirect and fallback link (rounds 20–23), exit confirmation in the same dialog on X / Esc (round 32), resume notice on step 2 after "Later" (round 18). Details per state in §6.
-- Verified screen shows the image `/assets/email-verified.png` (a wax seal with a tick; new public asset) instead of the drawn wax seal (round 46).
-- "อีเมลผิด? เปลี่ยนอีเมล": `changeBefore` "อีเมลผิด?" + link `changeLink` "เปลี่ยนอีเมล" / "Wrong email?" + "Change it"; the "←" is removed from "กลับไปยืนยันอีเมล" (`backToCode`) (round 46). The current-email lines in the change-email view are centred; the new-email input uses IBM Plex Sans Thai 15px like the form inputs (round 46).
-- Exit confirmation body: the end of the sentence (`confirmBodyTail` "จนกว่าจะยืนยันอีเมล" / "until it is.") is its own span that drops onto its own line under 420px (`.verify-tail`) (round 46).
-- Phones under 480px: everything in the modal one step smaller (type, gaps, code boxes) so the content keeps its margin from the paper edge; `PaperLetter` phone padding `calc(var(--u)*110)` sides / `calc(var(--u)*175)` top-bottom (round 46).
-- Thai buttons in the modal use normal letter spacing (round 46).
+Promoted to live on 2026-12-13 (draft round 46); the live page matches this draft, nothing is pending. Draft-only, not in the live page: the Preview panel, `DevicePreviewHost`, `previewBridge` and `DraggablePanel`. The verify / resend / change-email / username-check calls run on a temporary mock (`src/api/services/auth.mock.ts`) until the backend endpoints ship. Later design rounds list their differences here.
 
 ## 2d. Unused files (dev may delete)
 - No unused files.
@@ -290,3 +265,4 @@ Already in `messages/{th,en}/signup.json` (namespace `signup`): all of `pageTitl
 | 46 | 2026-12-08 | Catch-up of changes made without a docs round (reconstructed from the code and commits 71da28f 2026-11-24, 866fa88 2026-11-25; also the earlier step-1 scroll-to-accept gate and the th/en language toggle, never logged). Step 2 heading "ลงทะเบียนนักเดินทาง" / "Wayfarer Registration", step label "ลงทะเบียน" / "Register"; username error split into `language` / `special` (`DraftUsernameError`), hint says "(0–9)"; English buttons in Magical Horison, Thai buttons and labels normal letter spacing; wizard digits centred (`.signup-wizard-num`, `text-box`), English wizard labels 12px; "←" removed from Back and `backToCode`. Verification modal: verified screen uses `/assets/email-verified.png`; `changeBefore` + `changeLink`; `confirmBodyTail` on its own line under 420px; everything a step smaller under 480px (PaperLetter padding 110/175); centred current-email lines; new-email input IBM Plex Sans Thai 15px. Preview panel draggable/resizable (`_components/DraggablePanel.tsx`), Language row in the panel and the device host (`lang` URL param). Docs: §2b rewritten as the full list of differences from the live page; §2, §3, §4, §6–§9 brought up to date; log sorted by round | Changes committed without a docs round (request not recorded); docs catch-up requested via Claude Code |
 | — | 2026-12-08 | Baseline against the real page (not a promotion): `live_paths` / `live_fingerprint` / `live_synced` recorded. The real page has had no changes since this draft was copied on 2026-10-24 except e3f1939 (2026-11-07, site name "Arcane Vale" → "Whatever"), which the draft already has | Dev via Claude Code |
 | — | 2026-12-13 | Marked ready-for-dev by dev (designer approval not recorded) | Dev via Claude Code |
+| — | 2026-12-13 | Promoted to live | Dev via Claude Code |

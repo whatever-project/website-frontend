@@ -8,10 +8,10 @@ Rules: newest entry on top; never edit or delete an older entry; don't add anyth
 page: forgot-password
 route_group: public
 route_path: /forgot-password
-status: ready-for-dev
+status: promoted
 created: 2026-10-24
-updated: 2026-12-10
-round: 31
+updated: 2026-12-13
+round: 32
 ---
 
 # Design request: ลืมรหัสผ่าน
@@ -23,6 +23,10 @@ round: 31
 - **Related existing page:** /login, /reset-password
 
 ## Request log (newest first)
+
+### Round 32 · 2026-12-13 · Dev via Claude Code
+- "update draft/forgot-password folders for reset-password portion since its has its own folder now"
+- Confirmed with the dev: the three reset-link cards (link expired, new password, password changed) are removed from this draft and their files deleted (the same cards are in `draft/reset-password`); the status stays `promoted`.
 
 ### Marked ready-for-dev by dev · 2026-12-13
 

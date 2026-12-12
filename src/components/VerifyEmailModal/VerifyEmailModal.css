@@ -1,0 +1,69 @@
+/* Styles of the email-verification modal, scoped under .verify-modal. Text links use the shared .text-link class (globals.css). */
+.verify-modal { font-family: 'IBM Plex Sans Thai', 'Google Sans', sans-serif; font-size: 14px; color: #4a3820; user-select: text; -webkit-user-select: text; }
+.verify-modal .verify-title { font-size: clamp(1.45rem, 6vw, 1.875rem); line-height: 1.25; }
+.verify-modal .verify-text { font-size: 15px; line-height: 1.6; }
+.verify-modal .verify-small { font-size: 13px; line-height: 1.5; color: #6b5533; }
+/* the "new email" field label: same look as .verify-small (the "current email" line above it) */
+.verify-modal .verify-label { display: block; margin-bottom: 8px; font-size: 13px; line-height: 1.5; color: #6b5533; }
+
+/* six code boxes: together exactly as wide as the notice, message and button (no max width); at least 44px wide and tall, even at 360px */
+.verify-modal .verify-digits { display: flex; width: 100%; gap: 4px; }
+@media (min-width: 400px) { .verify-modal .verify-digits { gap: 8px; } }
+.verify-modal .verify-digit {
+  flex: 1 1 0; min-width: 0; height: 3.75rem; padding: 0;
+  text-align: center; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; color: #3a2c1a;
+  background: rgba(255, 252, 240, 0.75); border: 1px solid #b89a63; border-radius: 0;
+}
+.verify-modal .verify-digit:focus-visible { outline: 2px solid #8a6a35; outline-offset: 1px; border-color: #5c1d17; }
+.verify-modal .verify-digit:disabled { opacity: 0.5; cursor: not-allowed; }
+.verify-modal .verify-digit--invalid { border: 2px solid #8a2a1f; background: rgba(138, 42, 31, 0.07); }
+
+/* primary button: same look as the landing login dialog's submit button (see signup page .signup-btn) */
+.verify-modal .verify-btn {
+  display: block; width: 100%; min-height: 44px; text-align: center; text-decoration: none; cursor: pointer;
+  font-family: 'Montserrat', 'Jim Thompson Roman', 'Google Sans', sans-serif;
+  font-weight: 400; font-size: 16px; letter-spacing: 0.22em; line-height: 1.5; text-transform: uppercase;
+  padding: 10px 0 12px;
+  box-shadow: 0 3px 8px rgba(50, 36, 14, 0.22), inset 0 1px 0 rgba(233, 217, 174, 0.2);
+}
+.verify-modal .verify-btn:disabled { cursor: not-allowed; }
+.verify-modal .verify-btn:hover:not(:disabled) { box-shadow: 0 4px 12px rgba(50, 36, 14, 0.3), 0 0 10px rgba(190, 150, 80, 0.2); }
+.verify-modal .verify-btn:focus-visible { outline: 2px solid #8a6a35; outline-offset: 3px; }
+/* the new-email input (typed text and placeholder): IBM Plex Sans Thai, same as the signup form's inputs */
+.verify-modal .parch-input { font-family: 'IBM Plex Sans Thai', 'Google Sans', sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: normal; } /* same values as the login dialog's inputs (15px / 400) */
+.verify-modal .verify-btn:lang(th) { letter-spacing: normal; } /* same as the landing page's Thai buttons */
+/* English only: Magical Horison (the same font as the login dialog button); Thai keeps the stack above */
+.verify-modal .verify-btn:lang(en) { font-family: 'Magical Horison', 'Jim Thompson Roman', 'Google Sans', sans-serif; font-weight: 500; letter-spacing: 4px; }
+.verify-modal .verify-btn:lang(en) > span { display: inline-block; transform: scale(0.8); }
+
+.verify-modal .verify-close {
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  color: rgba(107, 85, 51, 0.65); background: none; border: 0; cursor: pointer; transition: color 0.2s;
+}
+.verify-modal .verify-close:hover { color: #3a2c1a; }
+.verify-modal .verify-close:focus-visible { outline: 2px solid #8a6a35; outline-offset: -4px; }
+.verify-modal .verify-title:focus { outline: none; }
+/* content switch (verification <-> exit confirmation): only the content fades in, the paper stays where it is */
+@keyframes verify-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.verify-modal .verify-fade { animation: verify-fade-in 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .verify-modal .verify-fade { animation: none; } }
+/* the seal's check mark: same size and font on every page (the signup page's own ".signup-scope .font-display" rule would shrink it to 13px) */
+.verify-modal .wax-seal > span { font-family: 'Cormorant Garamond', 'Prompt', serif; font-size: 24px; font-weight: 600; line-height: 1; }
+.verify-modal .ink-divider { margin: 0.6rem 0 1.15rem; }
+/* Thai button labels: normal letter spacing (the global .parch-btn spreads letters by 0.22em, which suits Latin only) */
+.verify-modal .parch-btn:lang(th) { letter-spacing: normal; }
+
+/* phones (<480px): everything a step smaller so the content keeps a comfortable margin from the paper's edge, in every state
+   (code entry, error, locked, expired, change email, exit confirmation, verified). */
+/* Mobile S / M (<420px): the end of the exit-confirmation sentence goes on its own line */
+@media (max-width: 419px) { .verify-modal .verify-tail { display: block; } }
+@media (max-width: 479px) {
+  .verify-modal { font-size: 13px; }
+  .verify-modal .verify-title { font-size: clamp(1.2rem, 5.4vw, 1.45rem); }
+  .verify-modal .verify-text { font-size: 13.5px; line-height: 1.55; }
+  .verify-modal .verify-small, .verify-modal .verify-label { font-size: 12px; }
+  .verify-modal .verify-digits { gap: 5px; }
+  .verify-modal .verify-digit { height: 3.1rem; font-size: 20px; }
+  .verify-modal .verify-btn { min-height: 42px; font-size: 14px; padding: 9px 0 11px; }  .verify-modal .verify-close { top: 6px; right: 6px; width: 40px; height: 40px; }
+  .verify-modal .ink-divider { margin: 0.45rem 0 0.9rem; }
+}

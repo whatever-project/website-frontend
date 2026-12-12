@@ -2,6 +2,7 @@
 
 import { NextIntlClientProvider } from "next-intl"
 import { messages } from "@/messages/index"
+import { TIME_ZONE } from "@/i18n/timeZone"
 import HtmlLang from "@/components/HtmlLang"
 import { DraftLangProvider, useDraftLang } from "@/components/DraftLang"
 import type { ReactNode } from "react"
@@ -15,7 +16,7 @@ interface DraftLayoutProps {
 function DraftIntl({ children }: { children: ReactNode }) {
   const { lang } = useDraftLang()
   return (
-    <NextIntlClientProvider locale={lang} messages={messages[lang]}>
+    <NextIntlClientProvider locale={lang} messages={messages[lang]} timeZone={TIME_ZONE}>
       <HtmlLang lang={lang} />
       <GenericDevicePreview>{children}</GenericDevicePreview>
       <DraftLiveStatus />

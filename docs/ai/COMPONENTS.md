@@ -14,7 +14,7 @@ Import with the `@/` alias, e.g. `import { ParchShell, InkModal } from "@/compon
 
 | Export | Props | Use for |
 |---|---|---|
-| `ParchShell` | `title: string`, `sub: string`, `backHref?: string`, `onBack?: () => void`, `children` | The standard page frame: parchment background, back link, language switcher, title, divider, footer, floating sparkles. **Start most pages with this.** |
+| `ParchShell` | `title: string`, `sub: string`, `backHref?: string`, `onBack?: () => void`, `fill?: boolean`, `children` | The standard page frame: parchment background, back link, language switcher, title, divider, footer, floating sparkles. **Start most pages with this.** `title=""` hides the header; `fill` makes the content a flex column so cards centre and the footer stays at the bottom (forgot / reset password). |
 | `InkModal` | `onClose: () => void`, `children`, `wide?: boolean`, `corners?: boolean` | Any modal / confirmation dialog. |
 | `PasswordInput` | all `<input>` props | Password field with show/hide toggle. |
 | `WaxSeal` | `letter?: string`, `size?: number`, `className?: string` | Round red wax seal with a letter (avatar / badge / stamp). |
@@ -28,7 +28,10 @@ Import with the `@/` alias, e.g. `import { ParchShell, InkModal } from "@/compon
 | Import | Props | Use for |
 |---|---|---|
 | `@/components/LanguageSwitcher` | `tone?: "parch" \| "night"` | th ⇄ en toggle. Already inside `ParchShell`. Hides itself on `/draft`. |
-| `@/components/LetterStack` | none | Letter-scene illustration beside login/signup forms. |
+| `@/components/LetterStack` | none | Letter-scene illustration beside the signup form. |
+| `@/components/TokenLinkRedirect` | `confirm(token)`, `successHref`, `failureHref` | Landing spot of an e-mailed token link: confirms the `?token=`, then `router.replace`s. Used by `/verify-email` and `/verify-email-change`. Render inside `<Suspense>`. |
+| `@/components/LoginModal` | `onClose: () => void`, `closeOnSignup?: boolean` | The login dialog (3D unrolling parchment with a quill, flat fallback). Real `authService.login`; an unverified account opens `VerifyEmailModal`. Opened from the landing page and from signup (`closeOnSignup`). Also exports `preloadScrollLogin`, `releaseScrollLogin`, `preloadLoginAssets`. Needs `/assets/landing/Parchment_Rolling_Animation.glb` and `three`. |
+| `@/components/VerifyEmailModal` | `email`, `variant: "signup" \| "login"`, `pending?`, `onClose`, `onUseDifferentAccount`, `onVerified`, `onEmailChanged` | 6-digit email verification dialog (resend, change e-mail, attempts, expiry). Used by signup step 3 and by `LoginModal`. **Calls services that are mocked** (`api/services/auth.mock.ts`) until the backend ships. |
 | `@/components/Breadcrumb/*` | — | `BaseBreadcrumb` + Public/User/Admin wrappers. **Not used by any page yet.** Don't add to drafts. |
 | `@/components/HtmlLang` | `lang` | Internal. Keeps `<html lang>` in sync. Do not use in pages. |
 | `@/components/DraftBadge` | none | Internal. Floating "Go to Drafts" button from the root layout. Do not use in pages. |
@@ -45,9 +48,10 @@ Views must not import from other views. If a design needs one of these, a draft 
 | | `FeedbackBar` | Success / error banner |
 | `views/user/account/components/` | `Emblem` | Character emblem |
 | `views/public/landing/components/` | `Stars` | Twinkling stars |
-| `views/public/reset-password/components/` | `ResetPasswordForm` | Reset form (`PasswordInput`, `InkDivider`, `WaxSeal`; calls `authService`) |
-| `views/public/verify-email/components/` | `VerifyEmailStatus` | Status page body (loading / ok / error) |
-| `views/public/verify-email-change/components/` | `VerifyEmailChangeStatus` | Same, for email change |
+| | `TimeSlider` | Time-of-day slider with the sun/moon thumb |
+| `views/public/forgot-password/components/` | `ForgotSuccessCard` | "Sent" card: masked e-mail, resend countdown, change e-mail |
+| `views/public/reset-password/components/` | `ResetPasswordForm` | State machine: expired / new password / done (calls `authService.resetPassword`) |
+| | `ResetNewPasswordCard`, `ResetDoneCard`, `ResetExpiredCard` | The three cards (`PasswordInput`, requirement box, `.text-link`) |
 | `views/admin/logs/components/` | `LoginHistoryTable`, `UsernameHistoryTable` | Admin data tables |
 
 > Layout shells `src/layouts/{Public,User,Admin}Shell.tsx` exist but are imported nowhere. Ignore them.
@@ -66,6 +70,8 @@ Do **not** edit `globals.css` from a draft. If a draft needs a new style, define
 | `parch-input` | Text input / textarea / select |
 | `parch-btn` | Primary dark button (full width) |
 | `parch-btn-outline` | Secondary outline button |
+| `text-link` | Text link / button in the Jim Thompson link style (underline, hover colour). Use for "forgot password", "resend", "change e-mail" |
+| `auth-page`, `auth-view`, `auth-card`, `auth-card-title`, `auth-btn` | Forgot / reset password layout: centred card, IBM Plex Sans Thai text, wide primary button (Magical Horison in English). Put `auth-page` on the wrapper inside `ParchShell fill` |
 | `parch-check` | Custom checkbox |
 | `wax-seal` | Wax-seal background (used by `WaxSeal`) |
 | `ink-divider` | Ornamental divider line (used by `InkDivider`) |
@@ -93,8 +99,9 @@ Typical combos from live pages:
 
 | Import | What |
 |---|---|
-| `@/config/routes` → `routes` | Link targets: `home, login, signup, forgotPassword, resetPassword, verifyEmail, verifyEmailChange, dashboard, account, adminLogs`. Never hard-code paths. |
-| `@/utils/validation` | `EMAIL_RE`, `validateUsername(v)`, `getPasswordChecks(v)`, `isStrongPassword(v)` |
+| `@/config/routes` → `routes` | Link targets: `home, login, loginDialog (landing with the login dialog open: use it for "back to log in"), signup, forgotPassword, resetPassword, verifyEmail, verifyEmailChange, dashboard, account, adminLogs`. Never hard-code paths. |
+| `@/utils/validation` | `EMAIL_RE`, `validateUsername(v)` (letters and digits only, 3-25; codes `spaces / length / language / special`), `getPasswordChecks(v)`, `isStrongPassword(v)` |
+| `@/utils/maskEmail` | `maskEmail(email)`: "wa******@example.com" for display |
 | `@/utils/timeOfDay` | `getTimeState`, `formatHour` (landing-page sky theming) |
 | `@/i18n/navigation` | Locale-aware `Link`, `useRouter`, `usePathname`, `redirect`. **Live pages only.** Drafts use `next/link` (they are outside locale routing). |
 | `react-icons` | Available, but live pages mostly use inline SVG / glyphs (✦ ⚠️). |
@@ -108,9 +115,10 @@ No component library (no shadcn / Radix / MUI), no `clsx`, no `tailwind-merge`. 
 | Page | Route | View folder | Good reference for |
 |---|---|---|---|
 | Landing | `/` | `views/public/landing` | Full-bleed hero, time-of-day theme |
-| Login / Signup | `/login`, `/signup` | `views/public/login`, `signup` | Forms with `ParchShell`, `parch-input`, `parch-btn`, `LetterStack` |
+| Login | `/?login=1` (`routes.loginDialog`); `/login` redirects there | `components/LoginModal` | The login dialog on the landing page |
+| Signup | `/signup` | `views/public/signup` | Forms with `ParchShell`, `parch-input`, `parch-btn`, `LetterStack` |
 | Forgot / Reset password | `/forgot-password`, `/reset-password` | `views/public/*` | Short forms, success state |
-| Verify email (+ change) | `/verify-email`, `/verify-email-change` | `views/public/*` | Status pages (loading / ok / error) |
+| Verify email (+ change) | `/verify-email`, `/verify-email-change` | `views/public/*` | No screen: `TokenLinkRedirect` confirms the token, then redirects |
 | Dashboard | `/dashboard` | `views/user/dashboard` | Several `Section` cards, inline edit, feedback bars, modals |
 | Account | `/account` | `views/user/account` | Card picker, `WaxSeal`, `InkModal` |
 | Admin logs | `/admin/logs` | `views/admin/logs` | Data tables |

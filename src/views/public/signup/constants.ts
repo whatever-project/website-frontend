@@ -4,5 +4,9 @@ import type { UsernameError } from "@/utils/validation"
 export const USERNAME_ERROR_KEYS = {
   spaces: "usernameErrSpaces",
   length: "usernameErrLength",
-  chars: "usernameErrChars",
+  language: "usernameErrLanguage",
+  special: "usernameErrSpecial",
 } as const satisfies Record<UsernameError, string>
+
+/** How long the typed username must stay unchanged before the availability check runs. */
+export const USERNAME_CHECK_DEBOUNCE_MS = 400

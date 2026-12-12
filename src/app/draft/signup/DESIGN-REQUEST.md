@@ -8,7 +8,7 @@ Rules: newest entry on top; never edit or delete an older entry; don't add anyth
 page: signup
 route_group: public
 route_path: /signup
-status: ready-for-dev
+status: promoted
 created: 2026-10-24
 updated: 2026-12-08
 round: 46

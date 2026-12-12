@@ -33,7 +33,7 @@ export default function AdminLogsView() {
           router.push(routes.dashboard)
         }
       })
-      .catch(() => router.push(routes.login))
+      .catch(() => router.push(routes.loginDialog))
   }, [router])
 
   useEffect(() => {

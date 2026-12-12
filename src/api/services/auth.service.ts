@@ -1,5 +1,7 @@
 import { request } from "@/api/client"
 import { AUTH_ROUTES } from "@/api/routes"
+import type { PendingVerification, UsernameAvailability } from "@/api/types/auth.types"
+import { authMock, mockStartPending } from "@/api/services/auth.mock"
 
 export const authService = {
   signup: (data: { username: string; email: string; password: string }) =>
@@ -19,4 +21,19 @@ export const authService = {
 
   resetPassword: (data: { token: string; newPassword: string }) =>
     request(AUTH_ROUTES.resetPassword, { method: "POST", body: JSON.stringify(data) }),
+
+  // ── 6-digit code verification and username check: TODO(api) temporary mock, see auth.mock.ts ──
+  // Real calls (when the endpoints ship): request(AUTH_ROUTES.verifyCode, { method: "POST", body: JSON.stringify({ code }) }) etc.
+  // TODO(api): remove. The real signup / unverified-login responses carry the PendingVerification themselves.
+  beginVerification: (email: string): PendingVerification => mockStartPending(email),
+
+  verifyCode: (code: string): Promise<void> => authMock.verifyCode(code),
+
+  resendCode: (): Promise<PendingVerification> => authMock.resendCode(),
+
+  changeEmail: (email: string): Promise<PendingVerification> => authMock.changeEmail(email),
+
+  pending: (): Promise<PendingVerification> => authMock.pending(),
+
+  usernameAvailable: (username: string): Promise<UsernameAvailability> => authMock.usernameAvailable(username),
 }

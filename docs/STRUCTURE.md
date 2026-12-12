@@ -66,8 +66,9 @@ src/
 │   │   ├── (public)/                Unauthenticated pages (landing + auth flows)
 │   │   │   ├── layout.tsx
 │   │   │   ├── page.tsx             "/" landing page
-│   │   │   ├── login/  signup/  forgot-password/  reset-password/
-│   │   │   └── verify-email/  verify-email-change/
+│   │   │   ├── login/               (redirects to "/?login=1", the login dialog on the landing page)
+│   │   │   ├── signup/  forgot-password/  reset-password/
+│   │   │   └── verify-email/  verify-email-change/   (no screen: confirm the e-mailed token, then redirect)
 │   │   ├── (user)/                  Signed-in user pages
 │   │   │   ├── layout.tsx
 │   │   │   ├── dashboard/           Profile, username/email/password, delete account
@@ -84,7 +85,7 @@ src/
 │       └── dev-tools/               Draft hub: list of drafts, quick links
 │
 ├── views/                           Page code, one folder per live page (see §5)
-│   ├── public/   landing/ login/ signup/ forgot-password/ reset-password/ verify-email/ verify-email-change/
+│   ├── public/   landing/ signup/ forgot-password/ reset-password/ verify-email/ verify-email-change/
 │   ├── user/     dashboard/ account/
 │   └── admin/    logs/
 │
@@ -92,15 +93,19 @@ src/
 │   ├── client.ts                    request<T>() fetch wrapper (base URL from env, cookies, ApiError)
 │   ├── routes.ts                    Endpoint constants: AUTH_ROUTES, ACCOUNT_ROUTES, ADMIN_ROUTES
 │   ├── services/                    auth / account / admin service objects. Pages call these, never fetch()
+│   │                                (`auth.mock.ts`: temporary mock of the verify-code endpoints, remove when they ship)
 │   ├── types/                       Request/response types (user.types.ts, admin.types.ts)
 │   └── functions/                   (empty, kept) intended for response mappers
 │
 ├── components/                      Shared UI used by 2+ pages
 │   ├── Parchment/index.tsx          Design system: ParchShell, InkModal, PasswordInput, WaxSeal,
 │   │                                InkDivider, Flourish, SheetCorners, ParchCurvedLabel
+│   ├── LoginModal/index.tsx         Login dialog (3D parchment + quill; `scroll/ quill/ classic/ shared/`)
+│   ├── VerifyEmailModal/index.tsx   6-digit e-mail verification dialog (signup + login)
 │   ├── LanguageSwitcher/index.tsx   🌐 one-click th ⇄ en toggle in page headers (keeps path + query; hidden on /draft)
 │   ├── HtmlLang/index.tsx           Keeps <html lang> in sync after client-side locale switches
-│   ├── LetterStack/index.tsx        Letter-scene illustration beside the login + signup forms
+│   ├── LetterStack/index.tsx        Letter-scene illustration beside the signup form
+│   ├── TokenLinkRedirect/index.tsx  Landing spot of e-mailed token links: confirms the token, then redirects (verify-email, verify-email-change)
 │   ├── DraftBadge/index.tsx          Floating button on every page: "Go to Drafts" / "Exit Drafts", see §4
 │   └── Breadcrumb/                  BaseBreadcrumb + Public/User/Admin wrappers (⚠️ not used yet)
 │
@@ -127,6 +132,7 @@ src/
 ├── styles/globals.css               Tailwind + parchment CSS (fonts, .parch-* classes, wax-seal…)
 ├── utils/
 │   ├── timeOfDay.ts                 Time-of-day theming for the landing page
+│   ├── maskEmail.ts                 Masked e-mail for display
 │   └── validation.ts                EMAIL_RE, validateUsername (error codes), getPasswordChecks, isStrongPassword
 │
 ├── hooks/  constants/  types/       (empty, kept) intended for global hooks / constants / types
@@ -143,7 +149,7 @@ src/
 | URL (th)               | URL (en)                  | File                                                 | Group         |
 | ---------------------- | ------------------------- | ---------------------------------------------------- | ------------- |
 | `/`                    | `/en`                     | `app/[locale]/(public)/page.tsx`                     | public        |
-| `/login`               | `/en/login`               | `app/[locale]/(public)/login/page.tsx`               | public        |
+| `/login`               | `/en/login`               | `app/[locale]/(public)/login/page.tsx` (redirects to `/?login=1`) | public |
 | `/signup`              | `/en/signup`              | `app/[locale]/(public)/signup/page.tsx`              | public        |
 | `/forgot-password`     | `/en/forgot-password`     | `app/[locale]/(public)/forgot-password/page.tsx`     | public        |
 | `/reset-password`      | `/en/reset-password`      | `app/[locale]/(public)/reset-password/page.tsx`      | public        |
@@ -258,7 +264,7 @@ views/<group>/<page>/
 Example: `views/user/dashboard/` has `components/{PassRules,Section,SectionTitle,FeedbackBar}.tsx`, `constants.ts`, `types.ts` and `functions/usernameCooldown.ts`. A small page like `views/public/forgot-password/` is just `index.tsx`.
 
 Rules:
-- **Used by 2+ pages:** move it up to `src/components/<Name>/index.tsx` (UI) or `src/utils/*.ts` (pure helpers), e.g. `LetterStack` (login + signup) and `utils/validation.ts` (signup + dashboard).
+- **Used by 2+ pages:** move it up to `src/components/<Name>/index.tsx` (UI) or `src/utils/*.ts` (pure helpers), e.g. `LoginModal` (landing + signup) and `utils/validation.ts` (signup + dashboard).
 - **Imports:** inside a view, use relative imports (`./components/Section`); everything else uses `@/…`. No `index.ts` re-export files in view folders.
 - **Direction:** views may import from `components/`, `utils/`, `api/`, `config/`, `i18n/`. Never from `app/`, and never from another view. Live code never imports from `app/draft/`.
 - **Metadata** (`generateMetadata`) goes in `page.tsx`, not in the view.
@@ -281,7 +287,7 @@ Rules:
 | MUI `theme/`                                                    | Not applicable: the project uses Tailwind, not MUI                                                                                                                                                                                  |
 | `config/site.ts` used for metadata                              | Imported nowhere. `app/layout.tsx` hard-codes the same name/description                                                                                                                                                             |
 | Font files                                                      | `globals.css` references `/fonts/Charmonman-Regular.ttf`, which is **missing**, so the Jim Thompson fallback silently fails. The 4 licensed `.woff2` slots (Parfumerie, TAN Grandeur, Jim Thompson, Anuparp) are optional by design |
-| tsc / lint / build gates pass                                   | `tsc` passes, but `npm run lint` fails with **7 errors**: `react-hooks/set-state-in-effect` in landing, verify-email, verify-email-change and admin logs; `react-hooks/purity` in dashboard                                         |
+| tsc / lint / build gates pass                                   | `tsc` passes, but `npm run lint` fails with **7 errors**: `react-hooks/set-state-in-effect` in admin logs; `react-hooks/purity` in dashboard                                         |
 | Env files                                                       | `.env` and `.env.local` both define `NEXT_PUBLIC_API_URL` with different values. `.env.local` wins                                                                                                                                  |
 
 ---

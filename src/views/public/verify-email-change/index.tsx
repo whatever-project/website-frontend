@@ -1,29 +1,18 @@
 "use client"
 
 import { Suspense } from "react"
-import { useTranslations } from "next-intl"
-import { ParchShell, WaxSeal, SheetCorners } from "@/components/Parchment"
+import { accountService } from "@/api/services/account.service"
+import TokenLinkRedirect from "@/components/TokenLinkRedirect"
 import { routes } from "@/config/routes"
-import VerifyEmailChangeStatus from "./components/VerifyEmailChangeStatus"
 
+/**
+ * No screen of its own any more: the link in the "confirm your new e-mail" message confirms the change, then the visitor lands on the
+ * dashboard (which sends a visitor without a session to the login dialog). The route stays because the back end e-mails this link.
+ */
 export default function VerifyEmailChangeView() {
-  const t = useTranslations("verifyEmailChange")
-  const tCommon = useTranslations("common")
   return (
-    <ParchShell title={t("pageTitle")} sub={t("pageSub")} backHref={routes.dashboard}>
-      <div className="relative z-20 mx-auto max-w-xl px-6 py-14">
-        <div className="parch-sheet relative p-10 text-center">
-          <SheetCorners />
-          <div className="absolute -top-7 left-1/2 -translate-x-1/2">
-            <WaxSeal letter="✉" size={56} />
-          </div>
-          <div className="mt-4">
-            <Suspense fallback={<p className="parch-label animate-pulse">{tCommon("loading")}</p>}>
-              <VerifyEmailChangeStatus />
-            </Suspense>
-          </div>
-        </div>
-      </div>
-    </ParchShell>
+    <Suspense fallback={null}>
+      <TokenLinkRedirect confirm={accountService.verifyEmailChange} successHref={routes.dashboard} failureHref={routes.dashboard} />
+    </Suspense>
   )
 }

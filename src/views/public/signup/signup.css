@@ -1,0 +1,109 @@
+/* Signup page styles. Everything is scoped to the page (.signup-scope or :has(.signup-scope)) so nothing leaks to other pages. */
+.signup-scope { font-family: 'IBM Plex Sans Thai', 'Google Sans', sans-serif; font-size: 13px; }
+.signup-scope .font-display,
+.signup-scope .font-serif2,
+.signup-scope .font-ui,
+.signup-scope .parch-label,
+.signup-scope .parch-input {
+  font-family: 'IBM Plex Sans Thai', 'Google Sans', sans-serif;
+  font-size: 13px;
+}
+.signup-scope .parch-input::placeholder { font-size: 15px; }
+/* wizard step names: 13px, vertically centred with the circle */
+.signup-scope .signup-wizard-label { font-size: 14px; line-height: 1; letter-spacing: normal; }
+.signup-scope .signup-wizard-label:lang(en) { font-size: 12px; } /* English labels (uppercase) look larger: smaller */
+/* digits in the circles: IBM Plex Sans Thai leaves extra room above/below its digits (Thai marks), so a plain flex-centred line box
+   puts them off-centre. Trimming the line box to the digit's own height (text-box: cap alphabetic) centres the glyph itself, at every
+   circle size; browsers without text-box get a small fixed nudge instead. The check mark is an SVG and needs neither. */
+.signup-scope .signup-wizard-circle { line-height: 1; padding: 0; }
+.signup-scope .signup-wizard-num { display: block; line-height: 1; position: relative; top: 0.08em; }
+@supports (text-box: trim-both cap alphabetic) {
+  .signup-scope .signup-wizard-num { text-box: trim-both cap alphabetic; top: 0; }
+}
+/* "scroll to the end" notice (after the .font-ui 13px rule so it wins) */
+.signup-scope .signup-agree-hint { font-size: 11px; line-height: 1.4; }
+/* form labels: wider letters, equal 10px gap to the input */
+.signup-scope .signup-field-label { letter-spacing: 0.06em; text-transform: none; margin-bottom: 10px; font-weight: 600; }
+/* requirement box titles: normal letter-spacing */
+.signup-scope .signup-hint-title { letter-spacing: normal; text-transform: none; }
+/* terms list: number column + hanging text, stable width while scrolling */
+.signup-scope .signup-terms li {
+  font-size: 16px; line-height: 1.7; text-align: left; overflow-wrap: break-word;
+}
+.signup-scope .signup-terms .term-num {
+  font-family: 'IBM Plex Sans Thai', 'Google Sans', sans-serif;
+  font-size: 16px; line-height: 1.7; font-variant-numeric: tabular-nums;
+}
+/* buttons: same as the landing login dialog's submit button (components/LoginModal/classic/*.module.css, copied because those
+   modules are scoped to the whole login form). Colour, border, hover and disabled still come from .parch-btn. Magical Horison for English (Montserrat
+   is only the base stack), Jim Thompson Roman for Thai; in English the label <span> is scaled to 0.8 with 4px letter-spacing (needs lang on .signup-scope). */
+.signup-scope .signup-btn {
+  font-family: 'Montserrat', 'Jim Thompson Roman', 'Google Sans', sans-serif;
+  font-weight: 400; font-size: 16px; letter-spacing: 0.22em; line-height: 1.5;
+  padding: 10px 0 12px; text-transform: uppercase;
+  box-shadow: 0 3px 8px rgba(50, 36, 14, 0.22), inset 0 1px 0 rgba(233, 217, 174, 0.2);
+}
+.signup-scope .signup-btn:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(50, 36, 14, 0.3), 0 0 10px rgba(190, 150, 80, 0.2);
+}
+.signup-scope .signup-btn:lang(th) { letter-spacing: normal; } /* Thai: normal letter spacing */
+.signup-scope .signup-btn:lang(en) { font-family: 'Magical Horison', 'Jim Thompson Roman', 'Google Sans', sans-serif; font-weight: 500; letter-spacing: 4px; } /* English only: Magical Horison (Thai keeps the stack above) */
+.signup-scope .signup-btn:lang(en) > span { display: inline-block; transform: scale(0.8); }
+/* step 2 Back button: the outline look (colour, border, hover fill come from .parch-btn-outline), without the filled button's dark shadow */
+.signup-scope .signup-btn.signup-btn-back { box-shadow: none; color: #5d4626; }
+.signup-scope .signup-btn.signup-btn-back:hover:not(:disabled) { box-shadow: 0 4px 12px rgba(80, 58, 22, 0.18); }
+.signup-scope .signup-btn.signup-btn-back:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* page scrollbar: transparent track, no arrow buttons, no white strip */
+html:has(.signup-scope) { background: #e0cfa5; }
+html:has(.signup-scope)::-webkit-scrollbar { width: 20px; height: 20px; }
+html:has(.signup-scope)::-webkit-scrollbar-track { background: transparent; }
+html:has(.signup-scope)::-webkit-scrollbar-thumb {
+  background: #8f867a; border-radius: 999px; border: 5px solid transparent; background-clip: padding-box;
+}
+html:has(.signup-scope)::-webkit-scrollbar-thumb:hover { background: #766d61; background-clip: padding-box; }
+html:has(.signup-scope)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports not selector(::-webkit-scrollbar) {
+  html:has(.signup-scope) { scrollbar-color: #8f867a transparent; scrollbar-width: thin; }
+}
+/* terms box: scrollbar hidden (still scrolls with wheel / touch / keys); the page requires reading to the end instead */
+.signup-scope .signup-terms { scrollbar-width: none; }
+.signup-scope .signup-terms::-webkit-scrollbar { display: none; }
+
+/* step 1 and 2, 1280px and up (where the illustration shows): the illustration fills its grid column (480px, no negative-margin overhang), so the
+   gap to the panel is the grid gap, 52px (xl:gap-13), and it can never overlap the panel */
+.signup-scope .signup-art { container-type: inline-size; }
+.signup-scope .signup-art img { width: 100cqw; margin-right: 0; }
+
+/* tablet (640-1023px): everything a step smaller, single column kept narrow and centred */
+@media (max-width: 1023px) {
+  .parch-bg:has(.signup-scope) h1 { font-size: 3rem; }
+  .signup-scope .signup-wrap { padding: 3rem 2rem 2rem; } /* top 3rem = py-12, the same stepper-to-panel gap as desktop */
+  .signup-scope .parch-sheet { max-width: 36rem; margin-inline: auto; }
+  .signup-scope .parch-sheet h2 { font-size: 1.75rem; }
+  .signup-scope .signup-terms { max-height: min(28rem, 55vh); }
+  .signup-scope .signup-terms li, .signup-scope .signup-terms .term-num { font-size: 15px; }
+}
+/* mobile (<640px): sizes scale with the viewport width so 360 / 375 / 390 / 430 all fit */
+@media (max-width: 639px) {
+  .parch-bg:has(.signup-scope) h1 { font-size: clamp(1.9rem, 9.5vw, 2.5rem); margin-top: -0.75rem; }
+  .signup-scope .signup-wrap { padding: 3rem 1rem 1.5rem; } /* top 3rem = same stepper-to-panel gap as desktop */
+  .signup-scope .parch-sheet { padding: 1.25rem; }
+  .signup-scope .parch-sheet h2 { font-size: clamp(1.25rem, 6vw, 1.6rem); margin-top: 0; }
+  .signup-scope .parch-sheet h2.signup-terms-title { margin-top: 1.25rem; }
+  /* wizard: same circle / label sizes as the other viewports (the compact phone overrides were removed), only a slightly tighter top margin */
+  .signup-scope .signup-wizard { margin-top: -0.25rem; }
+  .signup-scope .signup-wizard-label:lang(en) { font-size: 11px; }
+  .signup-scope .signup-terms { max-height: min(22rem, 46vh); padding: 0.75rem; }
+  .signup-scope .signup-agree { padding-left: 0.75rem; }
+  .signup-scope .signup-terms li { grid-template-columns: 1.5rem 1fr; column-gap: 0.5rem; }
+  .signup-scope .signup-terms li, .signup-scope .signup-terms .term-num { font-size: clamp(12.5px, 3.6vw, 14.5px); line-height: 1.6; }
+  /* all signup steps on mobile only: a lighter page background (the vignette and dark corner gradients are toned down) */
+  .parch-bg:has(.signup-scope) {
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255, 248, 225, 0.15), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(120, 90, 45, 0.02) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg, #e6d9b4 0%, #dfcda5 50%, #d7c295 100%);
+  }
+  .parch-bg:has(.signup-scope) > .parch-vignette { opacity: 0.75; }
+}

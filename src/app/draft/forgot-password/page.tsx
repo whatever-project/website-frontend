@@ -27,9 +27,6 @@ import {
   type ForgotPreviewState,
 } from "./_components/previewBridge"
 import ForgotSuccessCard from "./_components/ForgotSuccessCard"
-import ForgotExpiredCard from "./_components/ForgotExpiredCard"
-import ForgotNewPasswordCard from "./_components/ForgotNewPasswordCard"
-import ForgotDoneCard from "./_components/ForgotDoneCard"
 
 /** "Back to login in": the login is the popup on the draft landing page (?open=1 opens it in development builds). */
 const BACK_TO_LOGIN = `${DRAFT_PREFIX}/landing?open=1`
@@ -154,19 +151,7 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
         <style>{FORGOT_CSS}</style>
         <div lang={lang} className="forgot-page relative z-20 mx-auto w-full max-w-[38rem] px-6 pt-12 pb-14">
           <div className="forgot-view text-center">
-            {state === "newPassword" ? (
-              <ForgotNewPasswordCard lang={lang} email={email} onDone={() => setState("done")} />
-            ) : state === "done" ? (
-              <ForgotDoneCard lang={lang} signInHref={BACK_TO_LOGIN} />
-            ) : state === "expired" ? (
-              <ForgotExpiredCard
-                lang={lang}
-                onBack={() => {
-                  setState("idle")
-                  requestAnimationFrame(() => emailRef.current?.focus())
-                }}
-              />
-            ) : success ? (
+            {success ? (
               <ForgotSuccessCard
                 lang={lang}
                 state={state}

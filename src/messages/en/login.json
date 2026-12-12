@@ -1,20 +1,19 @@
 {
   "login": {
-    "pageTitle": "Sign In",
-    "pageSub": "— The Gates of the Vale —",
-    "formHeading": "An Invitation to Return to the Village",
     "identifier": "Username or Email",
-    "identifierPlaceholder": "wanderer or you@example.com",
     "password": "Password",
     "passwordPlaceholder": "••••••••••",
     "rememberMe": "Remember me",
     "forgotPassword": "Forgot password?",
-    "submit": "Sign In",
-    "submitting": "Signing in…",
     "noAccount": "No account yet?",
     "createOne": "Create one",
-    "errorUnverified": "Your email is still unverified. Please check your inbox before signing in.",
     "errorGeneric": "Something went wrong. Please try again.",
-    "backToSignup": "Back to sign up →"
+    "dialogHeading": "Welcome Back",
+    "dialogIdentifierPlaceholder": "username or you@example.com",
+    "dialogSubmit": "LOG IN",
+    "dialogSubmitting": "LOGGING IN",
+    "dialogErrorUnverified": "Your email has not been verified yet. Please verify your email before signing in.",
+    "enterCode": "Enter verification code",
+    "errorInvalid": "Invalid credentials"
   }
 }

@@ -1,0 +1,19 @@
+.paper-letter { container-type: inline-size; width: 100%; filter: drop-shadow(0 14px 18px rgba(60, 40, 15, 0.3)); }
+.paper-letter-sheet {
+  --u: calc(100cqw / 1372);
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(var(--u) * 808);
+  padding: calc(var(--u) * 140) calc(var(--u) * 150);
+  border: 1px solid transparent;
+  border-image-source: url(/assets/paper.png);
+  border-image-slice: 416 186 516 182 fill;
+  border-image-width: calc(var(--u) * 416) calc(var(--u) * 186) calc(var(--u) * 516) calc(var(--u) * 182);
+  border-image-outset: calc(var(--u) * 296) calc(var(--u) * 66) calc(var(--u) * 396) calc(var(--u) * 62);
+  border-image-repeat: stretch;
+}
+/* phones: content a little smaller (see VERIFY_CSS) so it stays clear of the stained edge: 110 image px (about 29px on a 390px phone) instead of 150 */
+@media (max-width: 479px) {
+  .paper-letter-sheet { padding-inline: calc(var(--u) * 110); padding-block: calc(var(--u) * 175); }
+}

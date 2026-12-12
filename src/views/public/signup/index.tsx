@@ -1,294 +1,500 @@
-"use client"
+"use client";
 
-import { useState, FormEvent } from "react"
-import { authService } from "@/api/services/auth.service"
-import { ApiError } from "@/api/client"
-import { Link } from "@/i18n/navigation"
-import { ParchShell, InkDivider, Flourish, WaxSeal, SheetCorners, PasswordInput } from "@/components/Parchment"
-import { useTranslations } from "next-intl"
-import { routes } from "@/config/routes"
-import LetterStack from "@/components/LetterStack"
-import { EMAIL_RE, getPasswordChecks, validateUsername } from "@/utils/validation"
-import { USERNAME_ERROR_KEYS } from "./constants"
+import { Fragment, useEffect, useRef, useState, FormEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import {
+  ParchShell,
+  InkDivider,
+  Flourish,
+  PasswordInput,
+} from "@/components/Parchment";
+import LetterStack from "@/components/LetterStack";
+import LoginModal from "@/components/LoginModal";
+import VerifyEmailModal from "@/components/VerifyEmailModal";
+import { routes } from "@/config/routes";
+import { ApiError } from "@/api/client";
+import { authService } from "@/api/services/auth.service";
+import type { PendingVerification } from "@/api/types/auth.types";
+import { EMAIL_RE, getPasswordChecks, validateUsername } from "@/utils/validation";
+import { USERNAME_CHECK_DEBOUNCE_MS, USERNAME_ERROR_KEYS } from "./constants";
+import "./signup.css";
 
 export default function SignupView() {
-  const t = useTranslations("signup")
+  const lang = useLocale();
+  const t = useTranslations("signup");
+  const tv = useTranslations("verifyCode");
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [agree, setAgree] = useState(false);
+  const [form, setForm] = useState({ username: "", email: "", password: "" });
 
-  const [step, setStep] = useState<1 | 2 | 3>(1)
-  const [agree, setAgree] = useState(false)
-  const [form, setForm] = useState({ username: "", email: "", password: "" })
+  const [passFocus, setPassFocus] = useState(false);
+  // Result of the username availability check, for the username it was asked about.
+  const [avail, setAvail] = useState<{ name: string; ok: boolean } | null>(null);
+  const [touched, setTouched] = useState<{
+    user?: boolean;
+    email?: boolean;
+    pass?: boolean;
+  }>({});
 
-  const [userFocus, setUserFocus] = useState(false)
-  const [passFocus, setPassFocus] = useState(false)
-  const [touched, setTouched] = useState<{ user?: boolean; email?: boolean; pass?: boolean }>({})
+  // Sign-up request state: the server error shown above the form, and the "creating account" state of the button.
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  // Step 3 popup (email verification modal). The address an unverified account is waiting on is set when the form is submitted, kept when the
+  // modal is closed with "Later" (the account stays unverified, so step 2 shows a notice that reopens the modal), cleared once the code is accepted.
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingVerification | undefined>(undefined);
+  // "มีบัญชีอยู่แล้ว? เข้าสู่ระบบ" opens the login dialog over this page instead of leaving it.
+  const [loginOpen, setLoginOpen] = useState(false);
 
-  const userErrCode = validateUsername(form.username)
-  const userErr = userErrCode ? t(USERNAME_ERROR_KEYS[userErrCode]) : null
-  const emailBadFormat = form.email.length > 0 && !EMAIL_RE.test(form.email)
-  const emailErr = emailBadFormat ? t("emailErrFormat") : null
+  // Terms must be read to the end before the checkbox / Next unlock. If the text already fits in the box (no scrolling
+  // needed, e.g. wide desktop), it counts as read. Once read it stays read.
+  const termsRef = useRef<HTMLOListElement>(null);
+  const [readAll, setReadAll] = useState(false);
+  const checkTermsEnd = () => {
+    const el = termsRef.current;
+    if (el && el.scrollTop + el.clientHeight >= el.scrollHeight - 4) setReadAll(true);
+  };
+  useEffect(() => {
+    const el = termsRef.current;
+    if (!el) return;
+    checkTermsEnd();
+    const ro = new ResizeObserver(checkTermsEnd);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [step, lang]);
 
-  const checks = getPasswordChecks(form.password)
+  const userErrCode = validateUsername(form.username);
+  const userErr = userErrCode ? t(USERNAME_ERROR_KEYS[userErrCode]) : null;
+  // Ask "is it taken?" only once the username passes validation; debounced; a response for an older value is ignored (see userAvail).
+  useEffect(() => {
+    const name = form.username;
+    if (name.length === 0 || validateUsername(name)) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      try {
+        const { available } = await authService.usernameAvailable(name);
+        if (!stale) setAvail({ name, ok: available });
+      } catch {
+        // the check is advisory (the sign-up itself is the authority): if it fails the plain hint stays
+      }
+    }, USERNAME_CHECK_DEBOUNCE_MS);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [form.username]);
+  const userAvail =
+    !userErr && form.username.length > 0 && avail?.name === form.username ? (avail.ok ? "available" : "taken") : null;
+  const emailErr =
+    form.email.length > 0 && !EMAIL_RE.test(form.email)
+      ? t("emailErrFormat")
+      : null;
+
+  const checks = getPasswordChecks(form.password);
   const passRules = [
     { ok: checks.length, label: t("passRule1") },
     { ok: checks.digit, label: t("passRule2") },
     { ok: checks.mixedCase, label: t("passRule3") },
-  ]
-  const passOk = passRules.every(r => r.ok)
-  const formOk = !userErr && form.username.length > 0 && !emailErr && form.email.length > 0 && passOk
+  ];
+  const passOk = passRules.every((r) => r.ok);
+  const formOk =
+    !userErr &&
+    userAvail !== "taken" &&
+    form.username.length > 0 &&
+    !emailErr &&
+    form.email.length > 0 &&
+    passOk;
 
   const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    setTouched({ user: true, email: true, pass: true })
-    if (!formOk) return
-    setError(null)
-    setLoading(true)
+    e.preventDefault();
+    setTouched({ user: true, email: true, pass: true });
+    if (!formOk || loading) return;
+    setApiError(null);
+    setLoading(true);
     try {
-      const result = await authService.signup({ username: form.username, email: form.email, password: form.password }) as { message: string }
-      setSuccessMsg(result.message)
-      setStep(3)
+      await authService.signup({ username: form.username, email: form.email, password: form.password });
+      setPendingEmail(form.email);
+      // TODO(api): the signup response will carry the PendingVerification (and the masked address); until then a fresh code is assumed.
+      setPending(authService.beginVerification(form.email));
+      setStep(3);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.")
+      setApiError(err instanceof ApiError ? err.message : t("errorGeneric"));
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  // Read terms from message file (keys "0"…"6")
-  const TERMS = Array.from({ length: 7 }, (_, i) => t(`terms.${i}` as Parameters<typeof t>[0]))
-
-  const sub =
-    step === 1 ? t("pageSubStep1")
-    : step === 2 ? t("pageSubStep2")
-    : t("pageSubStep3")
+  const shownStep = step === 3 ? 2 : step;
 
   return (
-    <ParchShell title={t("pageTitle")} sub={sub} backHref={routes.home}>
-      {/* step indicator */}
-      {step !== 3 && (
-        <div className="relative z-20 mt-6 flex items-center justify-center gap-4">
-          {[1, 2].map(s => (
-            <div key={s} className="flex items-center gap-4">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border font-display text-base transition-all ${
-                    step === s ? "wax-seal border-[#5c1d17] text-[#f3ddc0]" : "border-[#b89a63] bg-[#efe3c6] text-[#a68d5f]"
-                  }`}
-                >
-                  {s}
-                </div>
-                <span className={`parch-label ${step === s ? "text-[#3a2c1a]" : ""}`}>
-                  {s === 1 ? t("stepTerms") : t("stepAccountInfo")}
-                </span>
-              </div>
-              {s === 1 && <span className="text-[#b89a63]">——✦——</span>}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* ── Step 1: Terms ── */}
-      {step === 1 && (
-        <div className="relative z-20 mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-6 py-12 sm:px-12 lg:grid-cols-[1fr_1fr] lg:gap-32">
-          <div className="parch-sheet relative p-8 sm:p-10 lg:ml-16">
-            <SheetCorners />
-            <h2 className="font-display text-center text-3xl text-[#3a2c1a]">{t("termsHeading")}</h2>
-            <InkDivider>
-              <Flourish className="h-4 w-4" />
-            </InkDivider>
-
-            <ol className="my-5 max-h-72 space-y-3.5 overflow-y-auto border border-[#c9ad77] bg-[rgba(255,250,235,0.45)] p-5">
-              {TERMS.map((term, i) => (
-                <li key={i} className="flex gap-3 font-serif2 text-[15px] leading-relaxed text-[#4a3820]">
-                  <span className="font-display text-lg text-[#8a6a35]">
-                    {["I", "II", "III", "IV", "V", "VI", "VII"][i]}.
+    <>
+      <ParchShell title={t("pageTitle")} backHref={routes.home}>
+        <div className="signup-scope" lang={lang}>
+        {/* step indicator (step 3 is a popup over step 2, so step 2 stays highlighted) */}
+        <div className="relative z-20 mx-auto signup-wizard mt-6 grid max-w-3xl grid-cols-[1fr_auto_1fr] items-start gap-3 px-4 sm:gap-4" inert={step === 3}>
+            {[1, 2].map((s) => {
+              // completed = the user is past this step; only completed steps can be clicked (back only, never forward), and not while the
+              // step 3 modal is open (the whole indicator is inert then)
+              const completed = step > s;
+              const clickable = completed && step !== 3;
+              const current = !completed && shownStep === s;
+              const label = s === 1 ? t("stepTerms") : t("stepAccountInfo");
+              const stepClass = `signup-wizard-step flex flex-col items-center gap-3.5 ${s === 1 ? "justify-self-end" : "col-start-3 justify-self-start"}`;
+              const circle = (
+                <>
+                  <div
+                    className={`signup-wizard-circle flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-ibmplexsansthai text-sm transition-all ${
+                      completed
+                        ? "signup-wizard-circle--check border-[#8a6a35] bg-[#8a6a35] text-[#f3e6c8] group-hover:bg-[#6b5033]"
+                        : current
+                          ? "border-[#4a3520] bg-[#4a3520] text-[#f3e6c8]"
+                          : "border-[#b89a63] bg-transparent text-[#a68d5f]"
+                    }`}
+                  >
+                    {completed ? (
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                    ) : (
+                      <span className="signup-wizard-num">{s}</span>
+                    )}
+                  </div>
+                  <span
+                    className={`parch-label signup-wizard-label ${current ? "text-[#3a2c1a]" : completed ? "text-[#6b5533] group-hover:text-[#3a2c1a]" : ""}`}
+                  >
+                    {label}
                   </span>
-                  {term}
-                </li>
-              ))}
-            </ol>
-
-            <label className="mb-6 flex cursor-pointer items-start gap-3 font-ui text-sm text-[#3a2c1a]">
-              <input
-                type="checkbox"
-                checked={agree}
-                onChange={e => setAgree(e.target.checked)}
-                className="parch-check mt-0.5"
-              />
-              <span>
-                {t("iAgree")}{" "}
-                <span className="text-[#a68d5f]">{t("iAgreeRequired")}</span>
-              </span>
-            </label>
-
-            <button className="parch-btn" disabled={!agree} onClick={() => setStep(2)}>
-              {t("next")}
-            </button>
-          </div>
-
-          <div className="relative hidden h-[460px] lg:block">
-            <LetterStack />
-          </div>
+                </>
+              );
+              return (
+                <Fragment key={s}>
+                  {clickable ? (
+                    <button
+                      type="button"
+                      onClick={() => setStep(s as 1 | 2)}
+                      aria-label={`${t("goBackToStep")}: ${label}`}
+                      className={`${stepClass} group relative cursor-pointer after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a6a35]`}
+                    >
+                      {circle}
+                    </button>
+                  ) : (
+                    <div className={stepClass} aria-current={current ? "step" : undefined}>
+                      {circle}
+                    </div>
+                  )}
+                  {s === 1 && (
+                    <span
+                      aria-hidden="true"
+                      className={`signup-wizard-connector col-start-2 row-start-1 mt-4 flex h-px w-16 items-center sm:w-32 md:w-44 ${step > 1 ? "text-[#8a6a35]" : "text-[#b89a63]"}`}
+                    >
+                      <span className="h-px flex-1 bg-current" />
+                    </span>
+                  )}
+                </Fragment>
+              );
+            })}
         </div>
-      )}
 
-      {/* ── Step 2: Account form ── */}
-      {step === 2 && (
-        <div className="relative z-20 mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-6 py-12 sm:px-12 lg:grid-cols-[1fr_1fr] lg:gap-32">
-          <form
-            onSubmit={handleSubmit}
-            className="parch-sheet relative mx-auto w-full max-w-md p-8 sm:p-10 lg:mx-0 lg:ml-16"
-          >
-            <SheetCorners />
-            <div className="absolute -top-7 left-1/2 -translate-x-1/2">
-              <WaxSeal letter="✦" size={56} />
-            </div>
+        {/* ── Step 1: Terms ── */}
+        {step === 1 && (
+          <div className="signup-wrap relative z-20 mx-auto grid max-w-[84rem] grid-cols-1 items-center gap-20 px-6 py-12 sm:px-12 xl:grid-cols-[minmax(0,40rem)_minmax(0,30rem)] xl:justify-center xl:gap-13">
+            <div className="parch-sheet relative p-8 max-xl:mx-auto max-xl:max-w-3xl sm:p-10">
+              <h2 className="font-jimthompson signup-terms-title mt-4 text-center text-3xl text-[#3a2c1a]">
+                {t("termsHeading")}
+              </h2>
+              <InkDivider>
+                <Flourish className="h-4 w-4" />
+              </InkDivider>
 
-            <h2 className="font-display mt-4 text-center text-3xl text-[#3a2c1a]">{t("formHeading")}</h2>
-            <InkDivider>
-              <Flourish className="h-4 w-4" />
-            </InkDivider>
-
-            {error && (
-              <div className="mb-4 border border-[#8a2a1f]/40 bg-red-50/60 p-3 font-ui text-sm text-[#8a2a1f]">
-                ⚠️ {error}
-              </div>
-            )}
-
-            <div className="mt-4">
-              <label className="parch-label block">{t("username")}</label>
-            </div>
-            <input
-              id="signup-username"
-              className="parch-input w-full font-serithai"
-              style={touched.user && userErr ? { borderColor: "#8a2a1f" } : undefined}
-              value={form.username}
-              maxLength={25}
-              onChange={e => {
-                setForm(f => ({ ...f, username: e.target.value }))
-                setTouched(t => ({ ...t, user: true }))
-              }}
-              onFocus={() => setUserFocus(true)}
-              onBlur={() => setUserFocus(false)}
-              required
-            />
-            {userFocus && (
-              <div className="mt-2 border border-[#c9ad77] bg-[rgba(255,250,235,0.45)] p-3 font-ui text-[12px]">
-                <p className="parch-label mb-1">{t("usernameRequirements")}</p>
-                <ul className="space-y-1 text-[#4a3820]">
-                  <li>- {t("usernameRule1")}</li>
-                  <li>- {t("usernameRule2")}</li>
-                  <li>- {t("usernameRule3")}</li>
-                </ul>
-              </div>
-            )}
-            {touched.user && userErr && <p className="mt-1.5 font-ui text-[12px] text-[#8a2a1f]">✕ {userErr}</p>}
-
-            <label className="parch-label mb-1.5 mt-5 block">{t("email")}</label>
-            <input
-              id="signup-email"
-              type="email"
-              className="parch-input w-full font-serithai"
-              style={touched.email && emailErr ? { borderColor: "#8a2a1f" } : undefined}
-              placeholder={t("emailPlaceholder")}
-              value={form.email}
-              onChange={e => {
-                setForm(f => ({ ...f, email: e.target.value }))
-                setTouched(t => ({ ...t, email: true }))
-              }}
-              onBlur={() => setTouched(t => ({ ...t, email: true }))}
-              required
-            />
-            {touched.email && emailErr && <p className="mt-1.5 font-ui text-[12px] text-[#8a2a1f]">✕ {emailErr}</p>}
-
-            <label className="parch-label mb-1.5 mt-5 block">{t("password")}</label>
-            <div onFocus={() => setPassFocus(true)} onBlur={() => setPassFocus(false)}>
-              <PasswordInput
-                id="signup-password"
-                className="parch-input w-full font-serithai"
-                placeholder={t("passwordPlaceholder")}
-                value={form.password}
-                onChange={e => {
-                  setForm(f => ({ ...f, password: e.target.value }))
-                  setTouched(t => ({ ...t, pass: true }))
-                }}
-                minLength={8}
-                required
-              />
-            </div>
-            {(passFocus || (touched.pass && !passOk)) && (
-              <ul className="mt-2 space-y-1 border border-[#c9ad77] bg-[rgba(255,250,235,0.45)] p-3 font-ui text-[12px]">
-                <li className="parch-label mb-1">{t("passwordRequirements")}</li>
-                {passRules.map(r => (
-                  <li key={r.label} className={`flex items-center gap-2 ${r.ok ? "text-[#5b7a3d]" : "text-[#8a2a1f]"}`}>
-                    <span className="w-4 text-center font-bold">{r.ok ? "✓" : "✕"}</span>
-                    {r.label}
+              <ol
+                ref={termsRef}
+                onScroll={checkTermsEnd}
+                tabIndex={0}
+                aria-label={t("termsHeading")}
+                className="signup-terms my-5 max-h-[min(34rem,62vh)] space-y-3.5 overflow-y-auto p-5"
+              >
+                {Array.from({ length: 7 }, (_, i) => t(`terms.${i}` as Parameters<typeof t>[0])).map((term, i) => (
+                  <li
+                    key={i}
+                    className="grid grid-cols-[2rem_1fr] gap-x-3 font-serif2 text-[#4a3820]"
+                  >
+                    <span className="term-num font-display text-[#8a6a35]">
+                      {i + 1}.
+                    </span>
+                    {term}
                   </li>
                 ))}
-              </ul>
-            )}
+              </ol>
 
-            <div className="mt-8">
-              <button id="signup-submit" type="submit" disabled={loading} className="parch-btn">
-                {loading ? t("submitting") : t("submit")}
+              <div
+                aria-hidden="true"
+                className="mb-5 h-px w-full bg-[linear-gradient(90deg,transparent,#b89a63_15%,#b89a63_85%,transparent)]"
+              />
+
+              {!readAll && (
+                <p className="signup-agree signup-agree-hint mb-3 pl-5 font-ui text-[12px] text-[#8a2a1f]" role="status">
+                  {t("scrollToAccept")}
+                </p>
+              )}
+              <label
+                className={`signup-agree mb-6 flex items-center gap-3 pl-5 font-ui text-sm text-[#3a2c1a] ${readAll ? "cursor-pointer" : "cursor-not-allowed opacity-50"}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={agree}
+                  disabled={!readAll}
+                  onChange={(e) => setAgree(e.target.checked)}
+                  className="parch-check"
+                />
+                <span>
+                  {t("iAgree")}{" "}
+                  <span className="text-[#a68d5f]">{t("iAgreeRequired")}</span>
+                </span>
+              </label>
+
+              <button
+                type="button"
+                className="parch-btn signup-btn cursor-pointer"
+                disabled={!agree || !readAll}
+                onClick={() => setStep(2)}
+              >
+                <span>{t("next")}</span>
               </button>
             </div>
 
-            <p className="mt-6 text-center font-ui text-[13px] text-[#8a7350]">
-              {t("alreadyHaveAccount")}{" "}
-              <Link href={routes.login} className="font-medium text-[#3a2c1a] underline underline-offset-4 hover:text-[#6b4f22]">
-                {t("signIn")}
-              </Link>
-            </p>
-          </form>
-
-          <div className="relative hidden h-[460px] lg:block">
-            <LetterStack />
-          </div>
-        </div>
-      )}
-
-      {/* ── Step 3: Email verification ── */}
-      {step === 3 && (
-        <div className="relative z-20 mx-auto max-w-xl px-6 py-14">
-          <div className="parch-sheet relative p-10 text-center">
-            <SheetCorners />
-            <div className="absolute -top-7 left-1/2 -translate-x-1/2">
-              <WaxSeal letter="✦" size={56} />
+            <div className="signup-art relative hidden h-[460px] xl:block">
+              <LetterStack />
             </div>
+          </div>
+        )}
 
-            <svg viewBox="0 0 24 24" fill="none" stroke="#8a6a35" strokeWidth="1.4" className="mx-auto mt-4 h-16 w-16">
-              <rect x="2.5" y="5" width="19" height="14" rx="1.5" />
-              <path d="m3.5 6.5 8.5 7 8.5-7" />
-            </svg>
+        {/* ── Step 2: Account form (stays rendered behind the step 3 popup) ── */}
+        {(step === 2 || step === 3) && (
+          <div
+            className="signup-wrap relative z-20 mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-6 py-12 sm:px-12 xl:grid-cols-[32rem_30rem] xl:justify-center xl:gap-13"
+            inert={step === 3}
+          >
+            <div className="w-full max-w-md justify-self-center lg:max-xl:max-w-3xl xl:max-w-lg xl:justify-self-start">
+            <form
+              onSubmit={handleSubmit}
+              className="parch-sheet relative w-full p-8 sm:p-10"
+            >
+              <h2 className="font-jimthompson signup-terms-title mt-4 text-center text-3xl text-[#3a2c1a]">
+                {t("formHeading")}
+              </h2>
+              <InkDivider>
+                <Flourish className="h-4 w-4" />
+              </InkDivider>
 
-            <h2 className="font-display mt-5 text-3xl text-[#3a2c1a]">{t("verifyHeading")}</h2>
-            <InkDivider>
-              <Flourish className="h-4 w-4" />
-            </InkDivider>
+              {pendingEmail && step === 2 && (
+                <div
+                  role="status"
+                  className="mb-4 border border-amber-700/60 bg-amber-100/60 p-3 font-ui text-sm text-amber-900"
+                >
+                  {tv("resumeBefore")}{" "}
+                  <strong className="wrap-break-word font-medium">{pendingEmail}</strong>{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(3);
+                    }}
+                    className="cursor-pointer underline underline-offset-2 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a6a35]"
+                  >
+                    {tv("resumeAction")}
+                  </button>
+                </div>
+              )}
 
-            <p className="font-serif2 mt-2 text-[15px] leading-relaxed text-[#4a3820]">
-              {successMsg ?? t("verifyBody")}
-            </p>
-            <p className="font-ui mt-3 text-[13px] text-[#8a7350]">
-              {t("verifyLetterSent")}{" "}
-              <span className="font-medium text-[#3a2c1a]">{form.email}</span>
-            </p>
+              {apiError && (
+                <div role="alert" className="mb-4 border border-[#8a2a1f]/40 bg-red-50/60 p-3 font-ui text-sm text-[#8a2a1f]">
+                  ⚠️ {apiError}
+                </div>
+              )}
 
-            <div className="mt-7">
-              <p className="font-ui text-center text-[13px] text-[#8a7350]">
-                {t("alreadyVerified")}{" "}
-                <Link href={routes.login} className="font-medium text-[#3a2c1a] underline underline-offset-4 hover:text-[#6b4f22]">
-                  {t("signIn")}
-                </Link>
+              <label
+                htmlFor="signup-username"
+                className="parch-label signup-field-label mt-4 block"
+              >
+                {t("username")}
+              </label>
+              <input
+                id="signup-username"
+                className="parch-input w-full font-serithai"
+                style={
+                  (touched.user && userErr) || userAvail === "taken"
+                    ? { borderColor: "#8a2a1f" }
+                    : undefined
+                }
+                value={form.username}
+                maxLength={25}
+                onChange={(e) => {
+                  setForm((f) => ({ ...f, username: e.target.value }));
+                  setTouched((t) => ({ ...t, user: true }));
+                }}
+                aria-describedby="signup-username-hint"
+                required
+              />
+              {/* One-line helper, always visible: the rules hint; a rule broken -> red error message; valid and not taken -> green "available";
+                  valid but taken -> red "already taken" (while the availability check is pending the plain hint stays). */}
+              <p
+                id="signup-username-hint"
+                aria-live="polite"
+                className={`mt-1.5 font-ui text-[12px] ${
+                  touched.user && userErr
+                    ? "text-[#8a2a1f]"
+                    : userAvail === "available"
+                      ? "text-[#5b7a3d]"
+                      : userAvail === "taken"
+                        ? "text-[#8a2a1f]"
+                        : "text-[#8a7350]"
+                }`}
+              >
+                {touched.user && userErr
+                  ? userErr
+                  : userAvail === "available"
+                    ? t("usernameAvailable")
+                    : userAvail === "taken"
+                      ? t("usernameTaken")
+                      : t("usernameHint")}
               </p>
+
+              <label
+                htmlFor="signup-email"
+                className="parch-label signup-field-label mt-5 block"
+              >
+                {t("email")}
+              </label>
+              <input
+                id="signup-email"
+                type="email"
+                className="parch-input w-full font-serithai"
+                style={
+                  touched.email && emailErr
+                    ? { borderColor: "#8a2a1f" }
+                    : undefined
+                }
+                placeholder={t("emailPlaceholder")}
+                value={form.email}
+                onChange={(e) => {
+                  setForm((f) => ({ ...f, email: e.target.value }));
+                  setTouched((t) => ({ ...t, email: true }));
+                }}
+                onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                required
+              />
+              {touched.email && emailErr && (
+                <p className="mt-1.5 font-ui text-[12px] text-[#8a2a1f]">
+                  {emailErr}
+                </p>
+              )}
+
+              <label
+                htmlFor="signup-password"
+                className="parch-label signup-field-label mt-5 block"
+              >
+                {t("password")}
+              </label>
+              <div
+                onFocus={() => setPassFocus(true)}
+                onBlur={() => setPassFocus(false)}
+              >
+                <PasswordInput
+                  id="signup-password"
+                  className="parch-input w-full font-serithai"
+                  placeholder={t("passwordPlaceholder")}
+                  value={form.password}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, password: e.target.value }));
+                    setTouched((t) => ({ ...t, pass: true }));
+                  }}
+                  minLength={8}
+                  required
+                />
+              </div>
+              {(passFocus || (touched.pass && !passOk)) && (
+                <ul className="mt-2 space-y-1 border border-[#c9ad77] bg-[rgba(255,250,235,0.45)] p-3 font-ui text-[12px]">
+                  <li className="parch-label signup-hint-title mb-1">
+                    {t("passwordRequirements")}
+                  </li>
+                  {passRules.map((r) => (
+                    <li
+                      key={r.label}
+                      className={`flex items-center gap-2 ${r.ok ? "text-[#5b7a3d]" : "text-[#8a2a1f]"}`}
+                    >
+                      <span className="w-4 text-center font-bold">
+                        {r.ok ? "✓" : "✕"}
+                      </span>
+                      {r.label}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Back (outline, left) + submit (filled, right). Back returns to step 1; what was typed and the ticked checkbox are kept.
+                  Below 640px they stack, submit on top. */}
+              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  disabled={loading}
+                  className="parch-btn-outline signup-btn signup-btn-back cursor-pointer sm:basis-2/5"
+                >
+                  <span>
+                    {t("back")}
+                  </span>
+                </button>
+                <button
+                  id="signup-submit"
+                  type="submit"
+                  disabled={loading}
+                  className="parch-btn signup-btn cursor-pointer sm:basis-3/5"
+                >
+                  <span>{loading ? t("submitting") : t("submit")}</span>
+                </button>
+              </div>
+
+              <p className="mt-6 text-center font-ui text-[13px] text-[#8a7350]">
+                {t("alreadyHaveAccount")}{" "}
+                <button
+                  type="button"
+                  onClick={() => setLoginOpen(true)}
+                  className="cursor-pointer font-medium text-[#3a2c1a] underline underline-offset-4 hover:text-[#6b4f22] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a6a35]"
+                >
+                  {t("signIn")}
+                </button>
+              </p>
+            </form>
+            </div>
+
+            <div className="signup-art relative hidden h-[460px] xl:block">
+              <LetterStack />
             </div>
           </div>
+        )}
+
+        {/* ── Step 3: Email verification: a modal (paper letter) over the dimmed step 2 form. X / Esc ask "leave?" first; "Later" closes it
+            back to step 2 (a notice there reopens it). The pending account is kept (re-submitting the form overwrites it). ── */}
+        {step === 3 && (
+          <VerifyEmailModal
+            variant="signup"
+            email={pendingEmail ?? form.email}
+            pending={pending}
+            onClose={() => setStep(2)}
+            onVerified={() => setPendingEmail(null)}
+            onEmailChanged={(next) => {
+              setPendingEmail(next);
+              setForm((f) => ({ ...f, email: next }));
+            }}
+          />
+        )}
         </div>
-      )}
-    </ParchShell>
-  )
+      </ParchShell>
+
+      {/* The login dialog. Its sign-up links close it (we are already on the signup page). */}
+      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} closeOnSignup />}
+
+    </>
+  );
 }

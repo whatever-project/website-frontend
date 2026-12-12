@@ -604,3 +604,48 @@ input[type='range'].sun-slider::-moz-range-thumb {
 .landing-typography [data-typo="realtime"] {
   font-family: var(--realtime-font-en), var(--realtime-font-th), "Google Sans", sans-serif;
 }
+
+/* Plain inline text link / link-style button (verify-email modal, forgot-password, reset-password): follows the surrounding font, solid underline 3px below,
+   #3a2c1a, hover #6b4f22, a focus ring, and a bigger tap target from an invisible ::after instead of padding. */
+.text-link {
+  display: inline; position: relative; margin: 0; padding: 0; min-height: 0;
+  font: inherit; line-height: inherit; color: #3a2c1a; text-decoration: underline; text-underline-offset: 3px;
+  background: none; border: 0; cursor: pointer;
+}
+.text-link::after { content: ""; position: absolute; inset: -10px -6px; }
+.text-link:hover:not(:disabled) { color: #6b4f22; }
+.text-link:disabled { opacity: 0.5; cursor: not-allowed; }
+.text-link:focus-visible { outline: 2px solid #8a6a35; outline-offset: 1px; }
+
+/* ── Centred parchment card pages (forgot-password, reset-password): `.auth-page` wraps `.auth-view` > `.auth-card`.
+   Type: card titles in Jim Thompson (.auth-card-title, like the signup form card's title), everything else in IBM Plex Sans Thai like the
+   signup verify dialog (text 14-15px, the field like the signup form's inputs, the button like its .verify-btn). Use with <ParchShell fill>. ── */
+.auth-page { font-family: 'IBM Plex Sans Thai', 'Google Sans', sans-serif; font-size: 14px; color: #4a3820; flex: 1 0 auto; display: flex; flex-direction: column; }
+.auth-page .parch-label { font-family: 'IBM Plex Sans Thai', 'Google Sans', sans-serif; font-size: 13px; line-height: 1.5; letter-spacing: normal; text-transform: none; color: #6b5533; }
+.auth-page .parch-input { font-family: 'IBM Plex Sans Thai', 'Google Sans', sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: normal; }
+/* primary button: the same rules as the signup verify dialog's .verify-btn */
+.auth-page .auth-btn {
+  display: block; width: 100%; min-height: 44px; text-align: center; text-decoration: none; cursor: pointer;
+  font-family: 'Montserrat', 'Jim Thompson Roman', 'Google Sans', sans-serif;
+  font-weight: 400; font-size: 16px; letter-spacing: 0.22em; line-height: 1.5; text-transform: uppercase;
+  padding: 10px 0 12px;
+  box-shadow: 0 3px 8px rgba(50, 36, 14, 0.22), inset 0 1px 0 rgba(233, 217, 174, 0.2);
+}
+.auth-page .auth-btn:disabled { cursor: not-allowed; }
+.auth-page .auth-btn:hover:not(:disabled) { box-shadow: 0 4px 12px rgba(50, 36, 14, 0.3), 0 0 10px rgba(190, 150, 80, 0.2); }
+.auth-page .auth-btn:focus-visible { outline: 2px solid #8a6a35; outline-offset: 3px; }
+.auth-page .auth-btn:lang(th) { letter-spacing: normal; }
+.auth-page .auth-btn:lang(en) { font-family: 'Magical Horison', 'Jim Thompson Roman', 'Google Sans', sans-serif; font-weight: 500; letter-spacing: 4px; }
+.auth-page .auth-btn:lang(en) > span { display: inline-block; transform: scale(0.8); }
+@media (max-width: 479px) {
+  .auth-page { font-size: 13px; }
+  .auth-page .auth-btn { min-height: 42px; font-size: 14px; padding: 9px 0 11px; }
+}
+.auth-page .auth-view { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* the card (form view, success view, the reset cards) is centred in the free height; taller than the screen, it flows from the top */
+.auth-page .auth-card { margin-block: auto; }
+/* the form's card: the signup form's card (parch-sheet, p-8 / sm:p-10), with the signup page's phone padding */
+@media (max-width: 639px) { .auth-page .auth-card { padding: 1.25rem; } }
+/* the card's title: the signup form card's title sizes */
+@media (max-width: 1023px) { .auth-page .auth-card-title { font-size: 1.75rem; } }
+@media (max-width: 639px) { .auth-page .auth-card-title { font-size: clamp(1.25rem, 6vw, 1.6rem); margin-top: 1.25rem; } }

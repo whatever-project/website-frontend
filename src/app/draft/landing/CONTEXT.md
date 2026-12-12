@@ -1,14 +1,14 @@
 ---
 page: landing
-status: in-dev
+status: promoted
 route_group: public
 target_route: /
 draft_url: /draft/landing
 round: 44
 updated: 2026-12-10
-live_paths: src/views/public/landing, src/app/[locale]/(public)/page.tsx, src/messages/th/landing.json, src/messages/en/landing.json
-live_fingerprint: 1a09187104dc
-live_synced: 2026-12-08
+live_paths: src/views/public/landing, src/app/[locale]/(public)/page.tsx, src/messages/th/landing.json, src/messages/en/landing.json, src/messages/th/login.json, src/messages/en/login.json, src/messages/th/verify-code.json, src/messages/en/verify-code.json, src/components/LoginModal, src/components/VerifyEmailModal
+live_fingerprint: d76945ecc36a
+live_synced: 2026-12-13
 ---
 
 # Landing: dev context
@@ -223,30 +223,7 @@ The file tree with each file's role is under "Current file structure" above. Eve
 | `_assets/scroll/Parchment_Rolling_Animation.glb` | The only runtime model (56 MB, 40 morph targets, one 6 s clip) |
 
 ## 2b. Changes since promotion (what the dev applies to the live page)
-
-The page is live and has never been promoted from this draft, so this is the **complete list of differences between this draft and `src/views/public/landing/index.tsx`** (rewritten in round 36; older rounds' items are merged here). "(round 36)" marks what is new in this round. Everything not listed is the same as live.
-
-**Landing page (`page.tsx`)**
-- Backdrop: `public/assets/landing-autumn.png` instead of `village.jpg`, with a per-viewport crop (phones 74%, tablets 65%; round 35; see "Backdrop image and its crop per viewport").
-- Login button opens the login dialog on the page instead of linking to `/login` (round 2). The sign-up button and the dialog's sign-up links go to `/draft/signup` in the draft; live keeps `routes.signup` (round 15).
-- Fonts per language through `.landing-typography` + `data-typo` (already in `src/styles/globals.css`; rounds 23–26) instead of `font-oranienbaum` / `font-josefin` utilities; welcome line 20 / 24px.
-- Real-time toggle: shows the current clock (Thai 24 h "… น.", English "Real Time 08:07 PM"; rounds 6, 27), sun icon on / off (round 5), pointer cursor (round 12).
-- Time slider: smaller thumb with a sun (06:00–18:00) or moon icon, larger hit area (rounds 7–11).
-- Preloading of the model, quill and login fonts before the first click (round 33).
-- Language: a draft-local TH/EN toggle stands in for the live `LanguageSwitcher` (which renders nothing on `/draft/*`); keep the live switcher.
-
-**Login dialog (new; the live page has none)**
-- 3D scroll with the form on the sheet, flat fallback card, no X: tap outside the form or Esc closes (rounds 3, 4, 13a–22, 28–32). Paper grows with the login message, which sits inside the form above the first label (rounds 29, 30).
-- Quill on the sign-up line from 980px (round 28), with its cast shadow on the paper and, new in round 36, on the backdrop where the quill sticks out past the paper (`QuillBackdropShadow.tsx`: opacity 0.31, offset (0.1323, 0.1465) x `--sheet-h`, replays the quill's drift animation) (round 36).
-- Typography (round 36): heading Jim Thompson Roman in both languages; English button Magical Horison (Thai button Jim Thompson Roman, normal letter spacing); labels and inputs IBM Plex Sans Thai, normal letter spacing, no forced uppercase (`--label-transform: none`); the unused "Anupark EN" and "Charm EN" font aliases removed from `LoginFontFaces.module.css`.
-- Copy (round 36): Thai submit "เข้าสู่ระบบ" (was "ยืนยัน"), submitting "กำลังเข้าสู่ระบบ" (no ellipsis); English identifier label "Username or Email", submitting "LOGGING IN".
-- The dialog's language follows the page language (`uiLang`, from the `lang` prop; the Preview panel has its own TH/EN row).
-- Unverified email: the verification dialog from `draft/signup` opens over the sheet (round 13); the notice has "กรอกรหัสยืนยัน" and no "back to sign up" link (round 17). Back end in `draft/signup/CONTEXT.md` 5a.
-- Forgot password (round 43): the "ลืมรหัสผ่าน?" link is a normal link (live: `routes.forgotPassword`; draft: `/draft/forgot-password`, like the sign-up link goes to `/draft/signup`). The forgot-password dialog that rounds 40-42 opened over the sheet was removed in round 43; `/draft/forgot-password` is a page again (see `draft/forgot-password/CONTEXT.md`). The live login already links to its `/forgot-password` page, so there is nothing to apply here.
-- Reusable from another page: props `closeOnSignup`, `showPreviewPanel` (round 16; the signup draft opens it). Making it a shared component is in §5.
-
-**Draft-only (remove on promotion)**
-- Preview panel: collapsible (round 14), draggable and resizable (`DraggablePanel.tsx`, round 36); device preview (rounds 20, 34); the device host lists the verification states while the verification dialog is open (`verifyOpen` / `verifyId` in `previewBridge.ts`, round 36).
+Promoted to live on 2026-12-13 (draft round 44); the live page matches this draft, nothing is pending. Draft-only, not in the live page: the Preview panel, the device preview and the draft-local TH/EN toggle (the live page keeps its own `LanguageSwitcher`). The verify / resend / change-email / username-check calls run on a temporary mock (`src/api/services/auth.mock.ts`) until the backend endpoints ship. Later design rounds list their differences here.
 
 ## 2d. Unused files (dev may delete)
 
@@ -433,3 +410,6 @@ User actions that will need an endpoint:
 | 43 | 2026-12-10 | Rounds 40-42 undone: `login-ui/LoginModal.tsx`, `shared/LoginForm.tsx`, `shared/loginLayoutTypes.ts`, `draft-tools/PreviewPanel.tsx`, `DevicePreviewHost.tsx`, `previewBridge.ts` back to their state before round 40 (no forgot-password dialog, no `onForgotClick` / `?forgot=` / Preview rows); `login-ui/classic/ClassicLoginLayout.tsx`: the "ลืมรหัสผ่าน?" link goes to `/draft/forgot-password` (was `routes.forgotPassword`, which leaves the draft). Docs: §2b, §4, §5, §6, §8 no longer describe the dialog | Designer request via Claude Code ("also donot make it as a modal anymore, revert back to its own page and clicking on forgot password in login modal will link to forgot password page") |
 | 44 | 2026-12-10 | Dev tool only, the landing page itself is unchanged: `_components/draft-tools/GenericDevicePreview.tsx`: `/draft/forgot-password` added to `OWN_PREVIEW_PATHS` (that draft now has its own device host and draggable Preview panel, forgot-password round 31) and the comment updated | Designer request via Claude Code on the forgot-password draft ("modify the preview state panel to be the same as signup page …") |
 | — | 2026-12-13 | Marked ready-for-dev by dev (designer approval not recorded) | Dev via Claude Code |
+| — | 2026-12-13 | Promoted to live | Dev via Claude Code |
+| — | 2026-12-13 | Live change, no design impact: Back-to-login links now open the landing page with the login dialog (?login=1), as the draft already does; no design impact | Dev |
+| — | 2026-12-13 | Live change, no design impact: login.json: removed the keys only the deleted /login page used; no design impact | Dev |

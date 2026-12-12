@@ -10,6 +10,6 @@ export const config = {
   // - Next.js internals (_next/static, _next/image, favicon.ico, etc.)
   // - Public asset files (png, jpg, svg, …)
   matcher: [
-    "/((?!draft|_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff2?|ttf|otf)).*)",
+    "/((?!draft|_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff2?|ttf|otf|glb)).*)",
   ],
 }

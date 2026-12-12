@@ -40,7 +40,7 @@ export default function DashboardView() {
   useEffect(() => {
     accountService.me()
       .then(setUser)
-      .catch(() => router.push(routes.login))
+      .catch(() => router.push(routes.loginDialog))
       .finally(() => setLoading(false))
   }, [router])
 
@@ -51,7 +51,7 @@ export default function DashboardView() {
 
   const handleLogout = async () => {
     await authService.logout()
-    router.push(routes.login)
+    router.push(routes.loginDialog)
   }
 
   const handleUsernameChange = async (e: FormEvent) => {
@@ -107,7 +107,7 @@ export default function DashboardView() {
         reasonDetail: deleteForm.reasonDetail || undefined,
         currentPassword: deleteForm.currentPassword,
       })
-      router.push(routes.login)
+      router.push(routes.loginDialog)
     } catch (err) {
       setMessage("error", err instanceof ApiError ? err.message : t("failDelete"), "delete")
     } finally {

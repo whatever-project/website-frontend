@@ -126,7 +126,7 @@ export default function ForgotSuccessCard({
         </div>
 
         {/* "new link sent" note: right under the address card (round 26), left-aligned on the card's left edge (same box: mx-auto w-full max-w-sm; round 27) */}
-        <div role="status" className="mx-auto min-h-0 w-full max-w-sm text-left text-[13px] text-[#4d6b32]">
+        <div role="status" className="mx-auto min-h-0 w-full max-w-md text-left text-[13px] text-[#4d6b32]">
           {sent && <p className="mt-3">✓ {COPY.resent}</p>}
         </div>
 
