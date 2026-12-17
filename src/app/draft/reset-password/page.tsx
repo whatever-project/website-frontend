@@ -77,8 +77,13 @@ export default function ResetPasswordDraft() {
         <style>{RESET_CSS}</style>
         <div lang={lang} className="reset-page relative z-20 mx-auto w-full max-w-[38rem] px-6 pt-12 pb-14">
           <div className="reset-view text-center">
-            {state === "newPassword" ? (
-              <ResetNewPasswordCard lang={lang} email="" onDone={() => setState("done")} />
+            {state === "newPassword" || state === "error" || state === "errorRate" || state === "errorNetwork" ? (
+              <ResetNewPasswordCard
+                lang={lang}
+                email=""
+                error={state === "error" ? "errorGeneric" : state === "errorRate" ? "errorRateLimited" : state === "errorNetwork" ? "errorNetwork" : null}
+                onDone={() => setState("done")}
+              />
             ) : state === "done" ? (
               <ResetDoneCard lang={lang} signInHref={BACK_TO_LOGIN} />
             ) : (

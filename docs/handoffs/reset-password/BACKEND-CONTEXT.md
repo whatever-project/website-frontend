@@ -3,7 +3,7 @@
 page: reset-password
 status: backend-todo
 frontend_route: /reset-password
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 
 # Backend context: Reset password
@@ -23,7 +23,7 @@ The page the e-mailed reset link opens (`/reset-password?token=…`). It has thr
 | user / admin | same; the token is the authority, not a session |
 
 ## Frontend conventions the backend must match
-- Errors: `{ "error": "<text>" }` (`/api/auth` is on the legacy list). The UI reads the **status**, not the text, to pick the "expired" card.
+- Errors: `{ "error": "<text>" }` (`/api/auth` is on the legacy list; please add `"code"`, see `API-TODO.md` R1). The UI reads the **status and `code`**, never the text: it picks the "expired" card from 404 / 410 or a 400 with no code / `invalid_token`, and shows its own th/en text for every other error (the server's text is not shown).
 - Tokens: single use, expiry as today (`verification_tokens`, type `password_reset`).
 
 ## Business rules found in the design
@@ -31,7 +31,7 @@ The page the e-mailed reset link opens (`/reset-password?token=…`). It has thr
 - The account's e-mail on the card is shown only if the API returns it (optional endpoint #2); the design wants it masked.
 
 ## Open questions for backend
-- [ ] The two questions in `API-TODO.md` (distinguish bad token vs weak password on 400; optional token-check endpoint).
+- [ ] See `API-TODO.md` → "Requested backend changes" (R1 to R8) and its open questions (410 vs `invalid_token`, build the token-check endpoint, one PR with forgot-password B7). R1 and R2 are the most urgent: today a valid link can be shown as "expired", and a token can be used twice by parallel requests.
 
 ## Where to look
 | What | Path |

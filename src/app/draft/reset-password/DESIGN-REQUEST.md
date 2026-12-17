@@ -10,8 +10,8 @@ route_group: public
 route_path: /reset-password
 status: promoted
 created: 2026-12-13
-updated: 2026-12-15
-round: 2
+updated: 2026-12-18
+round: 3
 ---
 
 # Design request: รีเซ็ตรหัสผ่าน
@@ -23,6 +23,12 @@ round: 2
 - **Related existing page:** /forgot-password, /login
 
 ## Request log (newest first)
+
+### Round 3 · 2026-12-18 · Dev via Claude Code
+- "act as a system design analyst, analyse @src/views/public/reset-password/ , and tell me what works, what could be improved and give suggestions" … "apply the suggestion"
+- Confirmed with the dev: copy the visible changes of the live page into this draft (the error messages; the rest is developer-only).
+- Copied from the live page (uncommitted live changes of 2026-12-18):
+  - The "set a new password" card can show a red message above the form when the change fails, in three wordings (Thai and English): something went wrong, too many requests, can't reach the server. The text is always in the page's language, never the server's own English text.
 
 ### Round 2 · 2026-12-15 · Dev via Claude Code
 - "whatever word in the top left corner for every pages should navigate back to the landing page"

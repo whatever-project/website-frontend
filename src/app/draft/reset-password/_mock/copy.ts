@@ -18,6 +18,9 @@ export const COPY = {
   "passwordMismatch": "รหัสผ่านไม่ตรงกัน",
   "newPwSubmit": "เปลี่ยนรหัสผ่าน",
   "newPwSubmitting": "กำลังเปลี่ยนรหัสผ่าน…",
+  "errorGeneric": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+  "errorRateLimited": "ส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง",
+  "errorNetwork": "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
   "doneHeading": "เปลี่ยนรหัสผ่านสำเร็จ!",
   "doneBody": "คุณสามารถเข้าสู่ระบบด้วยรหัสผ่านใหม่ได้ทันที",
   "backToSignIn": "กลับไปหน้าเข้าสู่ระบบ",
@@ -25,11 +28,15 @@ export const COPY = {
   "pageTitle": "ลืมรหัสผ่าน"
 }
 
-/** "newPassword" = the "set a new password" card (the reset link was opened), "done" = "password changed", "expired" = the "link expired" card. */
-export type ResetState = "newPassword" | "done" | "expired"
+/** "newPassword" = the "set a new password" card (the reset link was opened), "done" = "password changed", "expired" = the "link expired" card;
+ *  "error" / "errorRate" / "errorNetwork" = the "set a new password" card with a red banner above the form (round 3: generic / too many requests / no connection). */
+export type ResetState = "newPassword" | "error" | "errorRate" | "errorNetwork" | "done" | "expired"
 
 export const STATE_OPTIONS: { value: ResetState; label: string }[] = [
   { value: "newPassword", label: "ตั้งรหัสผ่านใหม่" },
+  { value: "error", label: "เกิดข้อผิดพลาด" },
+  { value: "errorRate", label: "ส่งคำขอบ่อยเกินไป" },
+  { value: "errorNetwork", label: "เชื่อมต่อไม่ได้" },
   { value: "done", label: "เปลี่ยนรหัสผ่านสำเร็จ" },
   { value: "expired", label: "ลิงก์หมดอายุ" },
 ]
@@ -54,6 +61,9 @@ export const COPY_EN: typeof COPY = {
   "passwordMismatch": "Passwords do not match",
   "newPwSubmit": "Change Password",
   "newPwSubmitting": "Changing password…",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorRateLimited": "Too many requests. Please wait a few minutes and try again.",
+  "errorNetwork": "Can't reach the server. Check your connection and try again.",
   "doneHeading": "Password Changed!",
   "doneBody": "You can now sign in with your new password.",
   "backToSignIn": "Back to Log In",

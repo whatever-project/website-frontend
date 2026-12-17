@@ -3,10 +3,10 @@
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { authService } from "@/api/services/auth.service"
-import { ApiError } from "@/api/client"
 import ResetExpiredCard from "./ResetExpiredCard"
 import ResetNewPasswordCard from "./ResetNewPasswordCard"
 import ResetDoneCard from "./ResetDoneCard"
+import { isTokenRejected } from "../errors"
 
 /**
  * The reset-password page's content, by state: no token or a token the server rejects (expired, already used, unknown) -> "link expired";
@@ -29,8 +29,8 @@ export default function ResetPasswordForm() {
           await authService.resetPassword({ token, newPassword })
           setDone(true)
         } catch (err) {
-          // 400 / 404 / 410: the token is no longer valid, so the link-expired card replaces the form; anything else stays on the form as an error
-          if (err instanceof ApiError && [400, 404, 410].includes(err.status)) {
+          // the server rejected the link itself (see isTokenRejected): the link-expired card replaces the form; anything else stays on the form as an error
+          if (isTokenRejected(err)) {
             setExpired(true)
             return
           }

@@ -8,8 +8,8 @@ round: 1
 updated: 2026-12-13
 # Sync point (DESIGN-RULES §9). Leave empty: written only by scripts/check-live-drift.mjs (--fingerprint, --accept) once the page is live.
 live_paths: src/views/public/reset-password, src/app/[locale]/(public)/reset-password/page.tsx, src/messages/th/reset-password.json, src/messages/en/reset-password.json, src/components/Parchment, src/utils/maskEmail.ts
-live_fingerprint: 761bc88c5578
-live_synced: 2026-12-15
+live_fingerprint: 86e79579334c
+live_synced: 2026-12-18
 ---
 
 # Reset password: dev context

@@ -4,8 +4,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Flourish, InkDivider, PasswordInput } from "@/components/Parchment";
 import { getPasswordChecks } from "@/utils/validation";
-import { ApiError } from "@/api/client";
+import { resetErrorKey, type ResetErrorKey } from "../errors";
 import { maskEmail } from "@/utils/maskEmail";
+
+/** The server rejects passwords over this length (backend `resetPasswordSchema`), so the inputs stop at it instead of sending something it will refuse. */
+const MAX_PASSWORD_LENGTH = 128;
 
 /**
  * "Set a new password" card: what opens after clicking the reset link in the email.
@@ -28,7 +31,7 @@ export default function ResetNewPasswordCard({
   const [passFocus, setPassFocus] = useState(false);
   const [touched, setTouched] = useState({ pass: false, confirm: false });
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ResetErrorKey | null>(null);
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -45,6 +48,7 @@ export default function ResetNewPasswordCard({
   const mismatch =
     touched.confirm && confirm.length > 0 && confirm !== password;
   const confirmEmpty = touched.confirm && confirm.length === 0;
+  const showRules = passFocus || (touched.pass && !passOk);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -64,7 +68,7 @@ export default function ResetNewPasswordCard({
     try {
       await onSubmit(password);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("errorGeneric"));
+      setError(resetErrorKey(err));
       setSubmitting(false);
     }
   };
@@ -88,7 +92,8 @@ export default function ResetNewPasswordCard({
       <form onSubmit={handleSubmit} noValidate className="text-left">
         {error && (
           <div role="alert" className="mb-4 border border-[#8a2a1f]/40 bg-red-50/60 p-3 text-[13px] text-[#8a2a1f]">
-            ⚠️ {error}
+            <span aria-hidden="true">⚠️ </span>
+            {t(error)}
           </div>
         )}
 
@@ -120,23 +125,27 @@ export default function ResetNewPasswordCard({
               setTouched((t) => ({ ...t, pass: true }));
             }}
             autoComplete="new-password"
+            maxLength={MAX_PASSWORD_LENGTH}
+            aria-invalid={touched.pass && !passOk ? true : undefined}
+            aria-describedby={showRules ? "reset-password-rules" : undefined}
             disabled={submitting}
             required
           />
         </div>
         {/* requirement box: same look and behaviour as the signup page (shown while typing, or while the password is not valid yet) */}
-        {(passFocus || (touched.pass && !passOk)) && (
-          <ul className="mt-2 space-y-1 border border-[#c9ad77] bg-[rgba(255,250,235,0.45)] p-3 text-[12px]">
+        {showRules && (
+          <ul id="reset-password-rules" className="mt-2 space-y-1 border border-[#c9ad77] bg-[rgba(255,250,235,0.45)] p-3 text-[12px]">
             <li className="parch-label mb-1">{t("passwordRequirements")}</li>
             {passRules.map((r) => (
               <li
                 key={r.label}
                 className={`flex items-center gap-2 ${r.ok ? "text-[#5b7a3d]" : "text-[#8a2a1f]"}`}
               >
-                <span className="w-4 text-center font-bold">
+                <span aria-hidden="true" className="w-4 text-center font-bold">
                   {r.ok ? "✓" : "✕"}
                 </span>
                 {r.label}
+                <span className="sr-only">: {r.ok ? t("ruleMet") : t("ruleNotMet")}</span>
               </li>
             ))}
           </ul>
@@ -156,6 +165,7 @@ export default function ResetNewPasswordCard({
           onChange={(e) => setConfirm(e.target.value)}
           onBlur={() => setTouched((t) => ({ ...t, confirm: true }))}
           autoComplete="new-password"
+          maxLength={MAX_PASSWORD_LENGTH}
           aria-invalid={mismatch || confirmEmpty || undefined}
           aria-describedby={
             mismatch || confirmEmpty ? "reset-confirm-error" : undefined

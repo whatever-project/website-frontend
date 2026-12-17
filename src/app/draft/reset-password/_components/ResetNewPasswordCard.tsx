@@ -5,6 +5,9 @@ import type { DraftLang } from "@/components/DraftLang";
 import { Flourish, InkDivider, PasswordInput } from "@/components/Parchment";
 import { getPasswordChecks } from "@/utils/validation";
 import { COPY_BY_LANG } from "../_mock/copy";
+
+/** Which red banner the Preview panel shows above the form (round 3); the live page shows one when the request fails. */
+export type ResetBannerKey = "errorGeneric" | "errorRateLimited" | "errorNetwork";
 import { maskEmail } from "../_utils/maskEmail";
 
 /** Fake network delay of "change password", in ms. */
@@ -21,10 +24,13 @@ const SAMPLE_EMAIL = "wanderer@example.com";
 export default function ResetNewPasswordCard({
   lang,
   email,
+  error,
   onDone,
 }: {
   lang: DraftLang;
   email: string;
+  /** Red banner above the form (Preview states "error" / "errorRate" / "errorNetwork"); none when null. */
+  error: ResetBannerKey | null;
   /** Called after the (mock) change: the page shows the "password changed" card. */
   onDone: () => void;
 }) {
@@ -88,6 +94,12 @@ export default function ResetNewPasswordCard({
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="text-left">
+        {error && (
+          <div role="alert" className="mb-4 border border-[#8a2a1f]/40 bg-red-50/60 p-3 text-[13px] text-[#8a2a1f]">
+            ⚠️ {COPY[error]}
+          </div>
+        )}
+
         {/* the account's email: plain text, not a field */}
         <p className="parch-label mb-1 block">{COPY.newPwEmail}</p>
         <p className="break-all text-[15px] font-semibold text-[#3a2c1a]">
