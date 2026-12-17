@@ -1,7 +1,6 @@
 {
   "adminLogs": {
     "pageTitle": "Admin Logs",
-    "backToAccount": "← Account",
     "ipRedactedNote": "🔒 IP addresses are redacted for your role",
     "filterLabel": "Filter",
     "filterAll": "All logins",

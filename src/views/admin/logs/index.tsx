@@ -16,6 +16,7 @@ import { routes } from "@/config/routes"
 
 export default function AdminLogsView() {
   const t = useTranslations("adminLogs")
+  const tSite = useTranslations("site")
   const router = useRouter()
   const [user, setUser] = useState<UserProfile | null>(null)
   const [logs, setLogs] = useState<LogsResponse | null>(null)
@@ -61,9 +62,9 @@ export default function AdminLogsView() {
   return (
     <main className="parch-bg min-h-screen">
       {/* Header */}
-      <header className="relative z-10 border-b border-[#c9ad77]/40 px-6 py-5 flex items-center justify-between max-w-6xl mx-auto">
+      <header className="relative z-10 flex h-[67px] items-center justify-between border-b border-[#c9ad77]/40 px-6 sm:px-10">
         <div className="flex items-center gap-3">
-          <Link href={routes.dashboard} className="parch-label transition hover:text-[#3a2c1a]">{t("backToAccount")}</Link>
+          <Link href={routes.home} className="parch-label text-[11px]! transition hover:text-[#3a2c1a]">← {tSite("backToVillage")}</Link>
           <Flourish className="h-3 w-3 text-[#8a6a35]" />
           <h1 className="font-jimthompson text-2xl text-[#3a2c1a]">{t("pageTitle")}</h1>
           <span className={`parch-label px-2 py-0.5 border ${

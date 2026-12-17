@@ -4,6 +4,7 @@ import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import { routes } from '@/config/routes'
 
 /* ── Password Input ─────────────────────────────────────────── */
 
@@ -163,7 +164,7 @@ export function ParchShell({
   const backEl = backHref ? (
     <Link
       href={backHref}
-      className="parch-label group flex items-center gap-2 whitespace-nowrap transition hover:text-[#3a2c1a]"
+      className="parch-label text-[11px]! group flex items-center gap-2 whitespace-nowrap transition hover:text-[#3a2c1a]"
     >
       <span className="inline-block transition-transform group-hover:-translate-x-1">←</span>
       {t('backToVillage')}
@@ -171,7 +172,7 @@ export function ParchShell({
   ) : (
     <button
       onClick={onBack}
-      className="parch-label group flex items-center gap-2 whitespace-nowrap transition hover:text-[#3a2c1a]"
+      className="parch-label text-[11px]! group flex items-center gap-2 whitespace-nowrap transition hover:text-[#3a2c1a]"
     >
       <span className="inline-block transition-transform group-hover:-translate-x-1">←</span>
       {t('backToVillage')}
@@ -183,13 +184,13 @@ export function ParchShell({
       <div className="parch-vignette pointer-events-none absolute inset-0 z-10" />
       <Sparkles />
 
-      <header className="relative z-20 flex items-center justify-between px-6 pt-7 sm:px-12">
+      <header className="relative z-20 flex items-center justify-between px-6 pt-5 sm:px-10">
         {backEl}
         <div className="flex items-center gap-3 sm:gap-4">
-          <span className="parch-label hidden items-center gap-2 whitespace-nowrap sm:flex">
+          <Link href={routes.home} className="parch-label hidden items-center gap-2 whitespace-nowrap transition hover:text-[#3a2c1a] sm:flex">
             <Flourish className="h-4 w-4 text-[#8a6a35]" />
             {t('whatever')}
-          </span>
+          </Link>
           <LanguageSwitcher />
         </div>
       </header>

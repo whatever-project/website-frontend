@@ -1,7 +1,6 @@
 {
   "adminLogs": {
     "pageTitle": "บันทึกระบบ",
-    "backToAccount": "← บัญชี",
     "ipRedactedNote": "🔒 ที่อยู่ IP ถูกซ่อนสำหรับบทบาทของคุณ",
     "filterLabel": "กรอง",
     "filterAll": "เข้าสู่ระบบทั้งหมด",

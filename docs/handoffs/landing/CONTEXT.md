@@ -6,9 +6,9 @@ target_route: /
 draft_url: /draft/landing
 round: 44
 updated: 2026-12-10
-live_paths: src/views/public/landing, src/app/[locale]/(public)/page.tsx, src/messages/th/landing.json, src/messages/en/landing.json, src/messages/th/login.json, src/messages/en/login.json, src/messages/th/verify-code.json, src/messages/en/verify-code.json, src/components/LoginModal, src/components/VerifyEmailModal
-live_fingerprint: d76945ecc36a
-live_synced: 2026-12-13
+live_paths: src/views/public/landing, src/app/[locale]/(public)/page.tsx, src/messages/th/landing.json, src/messages/en/landing.json, src/components/LanguageSwitcher, src/components/LoginModal, src/messages/th/login.json, src/messages/en/login.json, src/messages/th/verify-code.json, src/messages/en/verify-code.json, src/components/VerifyEmailModal
+live_fingerprint: 6f5a8067ca36
+live_synced: 2026-12-15
 ---
 
 # Landing: dev context

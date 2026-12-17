@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react"
 
-/** Stars — generated once per mount client-side */
+/** Stars — generated once per mount client-side (random positions would not match the server render). */
 export default function Stars({ opacity }: { opacity: number }) {
   const [stars, setStars] = useState<{ id: number; x: number; y: number; s: number; d: number }[]>([])
 
@@ -18,14 +18,15 @@ export default function Stars({ opacity }: { opacity: number }) {
     )
   }, [])
 
-  if (stars.length === 0) return null
+  // Invisible in daytime: drop the 90 twinkle animations instead of running them at opacity 0 (positions stay in state).
+  if (stars.length === 0 || opacity < 0.01) return null
 
   return (
     <div className="pointer-events-none absolute inset-0 transition-opacity duration-1000" style={{ opacity }}>
-      {stars.map(s => (
+      {stars.map((s) => (
         <span
           key={s.id}
-          className="absolute rounded-full bg-white"
+          className="landing-ambient absolute rounded-full bg-white"
           style={{
             left: `${s.x}%`,
             top: `${s.y}%`,

@@ -34,7 +34,7 @@ export default function ForgotPasswordView() {
 
   // title="" hides the shell's page header: the card's own heading is the main header
   return (
-    <ParchShell title="" backHref={routes.loginDialog} fill>
+    <ParchShell title="" backHref={routes.home} fill>
       <div lang={lang} className="auth-page relative z-20 mx-auto w-full max-w-[38rem] px-6 pt-12 pb-14">
         <div className="auth-view text-center">
           {submitted ? (

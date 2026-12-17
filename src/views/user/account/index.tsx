@@ -18,7 +18,7 @@ export default function AccountView() {
   ] as const
 
   return (
-    <ParchShell title={t("pageTitle")} sub={t("pageSub")} backHref={routes.loginDialog}>
+    <ParchShell title={t("pageTitle")} sub={t("pageSub")} backHref={routes.home}>
       <p className="mx-auto mt-4 max-w-xl px-6 text-center font-serif2 text-[15px] leading-relaxed text-[#6b5533] sm:px-12">
         {t("intro")}
       </p>

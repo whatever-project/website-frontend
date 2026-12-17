@@ -66,6 +66,17 @@ export interface VerificationRequired { result: "verification_required"; pending
 1. A banned / suspended / deleted account and an unverified one both give `403` today; the dialog opens the code dialog for any 403. Backend: add `result: "verification_required"` (frontend then checks it) or use a different status for the others.
 2. Until `pending` is in the response the frontend starts the dialog from its own mock state (`authService.beginVerification`, temporary).
 
+## Later (not now): admin-managed seasonal backdrops
+Context only, not scheduled: the backend functions are not ready, and for now the backdrops change by deploy.
+
+Today the landing backdrop is one of four static WebP files in `public/assets/landing-<season>.webp`, picked on the server from the month in the site time zone (`TIME_ZONE`, Asia/Bangkok): `BACKDROPS` / `SEASON_BY_MONTH` in `src/views/public/landing/constants.ts`, `getSeason` in `functions/getSeason.ts`, called in `src/app/[locale]/(public)/page.tsx` (`revalidate = 3600`). The time of day is not a separate image: the frontend tints the picture from the visitor's local hour.
+
+When an admin should swap the pictures without a deploy:
+- **Storage:** Cloudflare R2 (S3-compatible, no download fees), public bucket behind a custom domain. The DB stores only the object key or URL, never the image.
+- **DB (guess):** `landing_backdrops(season text primary key check (season in ('spring','summer','autumn','winter')), image_key text not null, updated_by uuid references users, updated_at timestamptz)`.
+- **Endpoints (guess):** `GET /api/landing/backdrops` → `{ spring: url, summer: url, autumn: url, winter: url }`, public, cacheable (`Cache-Control: public, max-age=3600`). Admin only: `POST /api/admin/landing/backdrops/:season/upload-url` → presigned R2 PUT URL (image/webp or image/avif, size limit), then `PUT /api/admin/landing/backdrops/:season` `{ imageKey }`.
+- **Frontend then:** `page.tsx` fetches the map (falls back to `BACKDROPS` in `constants.ts` when the call fails), and the R2 domain is added to `images.remotePatterns` in `next.config.mjs`.
+
 ## Definition of done
 - [ ] Login 403 body carries `result` + `pending` for unverified accounts only
 - [ ] `docs/openapi.yaml` updated

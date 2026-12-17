@@ -11,7 +11,7 @@ export default function ResetPasswordView() {
   const lang = useLocale()
   // title="" hides the shell's page header: each card has its own heading
   return (
-    <ParchShell title="" backHref={routes.loginDialog} fill>
+    <ParchShell title="" backHref={routes.home} fill>
       <div lang={lang} className="auth-page relative z-20 mx-auto w-full max-w-[38rem] px-6 pt-12 pb-14">
         <div className="auth-view text-center">
           <Suspense fallback={<p className="parch-label animate-pulse text-center">{tCommon("loading")}</p>}>
