@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import DeviceButtons from "../../landing/_components/draft-tools/DeviceButtons"
 import { buttonClass } from "../../landing/_components/draft-tools/previewStyles"
 import { VERIFY_PREVIEW_OPTIONS } from "../_mock/verify"
+import { ERROR_KIND_OPTIONS } from "../_mock/copy"
 import {
   CUSTOM_LIMITS,
   exitDevicePreview,
@@ -121,6 +122,12 @@ export default function DevicePreviewHost({ device, initial }: { device: DeviceS
                 <input type="checkbox" className="parch-check" checked={state.showApiError} onChange={(e) => update({ showApiError: e.target.checked })} />
                 แสดงข้อผิดพลาดจากเซิร์ฟเวอร์
               </label>
+              {state.showApiError &&
+                ERROR_KIND_OPTIONS.map((o) => (
+                  <button key={o.id} type="button" onClick={() => update({ errKind: o.id })} aria-pressed={state.errKind === o.id} className={buttonClass(state.errKind === o.id)}>
+                    {o.label}
+                  </button>
+                ))}
               <label className="flex items-center gap-1.5">
                 <input type="checkbox" className="parch-check" checked={state.showLoading} onChange={(e) => update({ showLoading: e.target.checked })} />
                 แสดงสถานะกำลังสร้างบัญชี

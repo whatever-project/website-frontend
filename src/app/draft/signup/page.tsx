@@ -13,8 +13,9 @@ import { routes } from "@/config/routes";
 import { EMAIL_RE, getPasswordChecks } from "@/utils/validation";
 // Draft-local username rule (letters + digits only); the shared validateUsername also allows _ . - (see CONTEXT.md section 5).
 import { validateUsername } from "./_utils/validateUsername";
-import { COPY_BY_LANG, TERMS_BY_LANG, SAMPLE_EMAIL } from "./_mock/copy";
+import { COPY_BY_LANG, TERMS_BY_LANG, SAMPLE_EMAIL, ERROR_KIND_OPTIONS, type ErrorKind } from "./_mock/copy";
 import { checkUsernameAvailable } from "./_mock/usernames";
+import { maskEmail } from "@/utils/maskEmail";
 import { VERIFY_COPY_BY_LANG, VERIFY_PREVIEW_OPTIONS, type VerifyInitial } from "./_mock/verify";
 import VerifyEmailModal from "./_components/verify/VerifyEmailModal";
 // The landing draft's login dialog (candidate to promote to a shared component, see CONTEXT.md section 5).
@@ -174,6 +175,7 @@ export default function SignupDraft() {
 
   // Draft-only preview toggles
   const [showApiError, setShowApiError] = useState(false);
+  const [errKind, setErrKind] = useState<ErrorKind>("generic");
   const [showLoading, setShowLoading] = useState(false);
 
   // Step 3 popup (email verification modal): the draft Preview panel can start it in a given state. `key` remounts the modal.
@@ -212,6 +214,7 @@ export default function SignupDraft() {
     const next = readSignupState(window.location.search);
     setStep(next.step);
     setShowApiError(next.showApiError);
+    setErrKind(next.errKind);
     setShowLoading(next.showLoading);
     setLang(next.lang);
     // &verify=wrong|locked|expired|resend|change|verified starts the step 3 modal in that state (draft preview only)
@@ -225,6 +228,7 @@ export default function SignupDraft() {
       const d = (event as CustomEvent<Partial<SignupPreviewState>>).detail;
       if (d.step) setStep(d.step);
       if (typeof d.showApiError === "boolean") setShowApiError(d.showApiError);
+      if (d.errKind) setErrKind(d.errKind);
       if (typeof d.showLoading === "boolean") setShowLoading(d.showLoading);
       if (d.lang === "th" || d.lang === "en") setLang(d.lang);
       // the host's verification-state buttons; entering step 3 without one starts on "code"
@@ -248,7 +252,7 @@ export default function SignupDraft() {
   const enterDevice = (device: DeviceSpec) =>
     replacePreviewSearch((p) => {
       writeDeviceParams(p, device);
-      writeSignupStateParams(p, { step, showApiError, showLoading, verify: verifyPreview.id, lang });
+      writeSignupStateParams(p, { step, showApiError, errKind, showLoading, verify: verifyPreview.id, lang });
     });
 
   const userErrCode = validateUsername(form.username);
@@ -273,6 +277,9 @@ export default function SignupDraft() {
     form.email.length > 0 && !EMAIL_RE.test(form.email)
       ? COPY.emailErrFormat
       : null;
+  // What is shown under a field once it was left (or the form was submitted): "required" for an empty one, else the rule it breaks (round 47).
+  const userMsg = userErr ?? (form.username.length === 0 ? COPY.fieldRequired : null);
+  const emailMsg = form.email.length === 0 ? COPY.fieldRequired : emailErr;
 
   const checks = getPasswordChecks(form.password);
   const passRules = [
@@ -299,6 +306,13 @@ export default function SignupDraft() {
   };
 
   const shownStep = step === 3 ? 2 : step;
+
+  // Going back to the terms (the stepper circle or "Back"): what was typed and the ticked box are kept, but the field messages are cleared (round 49),
+  // so coming forward again shows a clean form.
+  const goToStep = (s: 1 | 2) => {
+    if (s === 1) setTouched({});
+    setStep(s);
+  };
   // Preview host: the real page in a device-sized iframe (all hooks above have already run).
   if (preview.device && !preview.embed) {
     return (
@@ -361,7 +375,7 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
                   {clickable ? (
                     <button
                       type="button"
-                      onClick={() => setStep(s as 1 | 2)}
+                      onClick={() => goToStep(s as 1 | 2)}
                       aria-label={`${COPY.goBackToStep}: ${label}`}
                       className={`${stepClass} group relative cursor-pointer after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a6a35]`}
                     >
@@ -459,7 +473,7 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
         )}
 
         {/* ── Step 2: Account form (stays rendered behind the step 3 popup) ── */}
-        {(step === 2 || step === 3) && (
+        {(step === 2 || (step === 3 && verifyPreview.id !== "link")) && (
           <div
             className="signup-wrap relative z-20 mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-6 py-12 sm:px-12 xl:grid-cols-[32rem_30rem] xl:justify-center xl:gap-13"
             inert={step === 3}
@@ -467,6 +481,7 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
             <div className="w-full max-w-md justify-self-center lg:max-xl:max-w-3xl xl:max-w-lg xl:justify-self-start">
             <form
               onSubmit={handleSubmit}
+              noValidate
               className="parch-sheet relative w-full p-8 sm:p-10"
             >
               <h2 className="font-jimthompson signup-terms-title mt-4 text-center text-3xl text-[#3a2c1a]">
@@ -482,7 +497,7 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
                   className="mb-4 border border-amber-700/60 bg-amber-100/60 p-3 font-ui text-sm text-amber-900"
                 >
                   {VCOPY.resumeBefore}{" "}
-                  <strong className="wrap-break-word font-medium">{pendingEmail}</strong>{" "}
+                  <strong className="wrap-break-word font-medium">{maskEmail(pendingEmail)}</strong>{" "}
                   <button
                     type="button"
                     onClick={() => {
@@ -498,7 +513,7 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
 
               {showApiError && (
                 <div className="mb-4 border border-[#8a2a1f]/40 bg-red-50/60 p-3 font-ui text-sm text-[#8a2a1f]">
-                  ⚠️ {COPY.sampleError}
+                  ⚠️ {COPY[ERROR_KIND_OPTIONS.find((o) => o.id === errKind)?.key ?? "errorGeneric"]}
                 </div>
               )}
 
@@ -512,16 +527,14 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
                 id="signup-username"
                 className="parch-input w-full font-serithai"
                 style={
-                  (touched.user && userErr) || userAvail === "taken"
+                  (touched.user && userMsg) || userAvail === "taken"
                     ? { borderColor: "#8a2a1f" }
                     : undefined
                 }
                 value={form.username}
                 maxLength={25}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, username: e.target.value }));
-                  setTouched((t) => ({ ...t, user: true }));
-                }}
+                onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
+                onBlur={() => setTouched((t) => ({ ...t, user: true }))}
                 aria-describedby="signup-username-hint"
                 required
               />
@@ -531,7 +544,7 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
                 id="signup-username-hint"
                 aria-live="polite"
                 className={`mt-1.5 font-ui text-[12px] ${
-                  touched.user && userErr
+                  touched.user && userMsg
                     ? "text-[#8a2a1f]"
                     : userAvail === "available"
                       ? "text-[#5b7a3d]"
@@ -540,8 +553,8 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
                         : "text-[#8a7350]"
                 }`}
               >
-                {touched.user && userErr
-                  ? userErr
+                {touched.user && userMsg
+                  ? userMsg
                   : userAvail === "available"
                     ? COPY.usernameAvailable
                     : userAvail === "taken"
@@ -560,16 +573,13 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
                 type="email"
                 className="parch-input w-full font-serithai"
                 style={
-                  touched.email && emailErr
+                  touched.email && emailMsg
                     ? { borderColor: "#8a2a1f" }
                     : undefined
                 }
                 placeholder={COPY.emailPlaceholder}
                 value={form.email}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, email: e.target.value }));
-                  setTouched((t) => ({ ...t, email: true }));
-                }}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 onBlur={() => setTouched((t) => ({ ...t, email: true }))}
                 required
               />
@@ -626,7 +636,7 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
               <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
+                  onClick={() => goToStep(1)}
                   disabled={showLoading}
                   className="parch-btn-outline signup-btn signup-btn-back cursor-pointer sm:basis-2/5"
                 >
@@ -665,7 +675,27 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
 
         {/* ── Step 3: Email verification: a modal (paper letter) over the dimmed step 2 form. X / Esc ask "leave?" first; "Later" closes it
             back to step 2 (a notice there reopens it). The pending account is kept (re-submitting the form overwrites it). ── */}
-        {step === 3 && (
+        {step === 3 && verifyPreview.id === "link" && (
+          // round 47: what a production build shows after sign-up (the server's e-mail carries a link, not a code); same card look as the forgot-password "check your email" card
+          <div className="signup-wrap relative z-20 mx-auto max-w-xl px-6 py-12 sm:px-12">
+            <div className="parch-sheet relative w-full p-8 text-center sm:p-10">
+              <h2 className="font-jimthompson signup-terms-title mt-4 text-center text-3xl text-[#3a2c1a]">{COPY.linkSentHeading}</h2>
+              <InkDivider>
+                <Flourish className="h-4 w-4" />
+              </InkDivider>
+              <p className="text-[15px] leading-relaxed text-[#4a3820]">
+                {COPY.linkSentBefore} <strong className="font-semibold break-all">{maskEmail((pendingEmail ?? (form.email || SAMPLE_EMAIL)).trim())}</strong>
+              </p>
+              <p className="mt-2.5 font-ui text-[13px] text-[#6b5533]">{COPY.linkSentExpires}</p>
+              <p className="mt-3 font-ui text-[13px] leading-relaxed text-[#8a7350]">{COPY.linkSentSpam}</p>
+              <button type="button" onClick={() => setLoginOpen(true)} className="parch-btn signup-btn mt-8 cursor-pointer">
+                <span>{COPY.linkSentSignIn}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && verifyPreview.id !== "link" && (
           <VerifyEmailModal
             key={verifyPreview.key}
             variant="signup"
@@ -761,6 +791,15 @@ html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
               />
               แสดงข้อผิดพลาดจากเซิร์ฟเวอร์
             </label>
+            {showApiError && (
+              <div className="flex flex-wrap gap-1.5">
+                {ERROR_KIND_OPTIONS.map((o) => (
+                  <button key={o.id} type="button" onClick={() => setErrKind(o.id)} aria-pressed={errKind === o.id} className={buttonClass(errKind === o.id)}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"

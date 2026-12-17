@@ -33,6 +33,8 @@ export interface VerifyInitial {
 /** Preview panel buttons (Thai, draft-only chrome). */
 export const VERIFY_PREVIEW_OPTIONS: { id: string; label: string; initial: VerifyInitial }[] = [
   { id: "code", label: "กรอกรหัส", initial: {} },
+  // round 47: not a popup state: the "check your email" card a production build shows instead of the code popup (the server's e-mail carries a link)
+  { id: "link", label: "ลิงก์ยืนยัน (หน้าเว็บจริง)", initial: {} },
   { id: "wrong", label: "รหัสผิด (เหลือ 4)", initial: { error: "wrong", attemptsLeft: 4 } },
   { id: "locked", label: "ลองครบ 5 ครั้ง", initial: { error: "wrong", attemptsLeft: 0 } },
   { id: "expired", label: "รหัสหมดอายุ", initial: { error: "expired", secondsLeft: 0 } },

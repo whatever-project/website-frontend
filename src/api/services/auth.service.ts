@@ -4,7 +4,8 @@ import type { PendingVerification, UsernameAvailability } from "@/api/types/auth
 import { authMock, mockStartPending } from "@/api/services/auth.mock"
 
 export const authService = {
-  signup: (data: { username: string; email: string; password: string }) =>
+  /** `termsVersion` is the version of the terms the user accepted (the current backend ignores it, see docs/handoffs/signup/API-TODO.md). */
+  signup: (data: { username: string; email: string; password: string; termsVersion?: string }) =>
     request(AUTH_ROUTES.signup, { method: "POST", body: JSON.stringify(data) }),
 
   login: (data: { usernameOrEmail: string; password: string }) =>

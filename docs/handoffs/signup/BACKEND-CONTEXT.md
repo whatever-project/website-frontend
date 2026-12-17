@@ -42,7 +42,8 @@ Source: `CONTEXT.md` §5a / §5b (designer's spec).
 
 ## Open questions for backend
 - [ ] The six questions at the end of `API-TODO.md` (keep the link flow? username rule? 403 vs 200? redirect target? e-mail provider/subject?).
-- [ ] Until the endpoints ship the frontend uses `src/api/services/auth.mock.ts` (code `123456`); tell the frontend when each endpoint is live.
+- [ ] Until the endpoints ship the frontend uses `src/api/services/auth.mock.ts` (code `123456`) **in development only**; a production build shows "check your email, open the link" instead (flag `NEXT_PUBLIC_MOCK_AUTH`). Tell the frontend when each endpoint is live.
+- [ ] See `API-TODO.md` → "Requested backend changes" (S1 to S7). Most urgent: S1 (ship the code endpoints or keep the link flow), S2 (resubmit while pending is blocked by a 409) and S3 (duplicate accounts possible; the 409 leaks that an e-mail is registered).
 
 ## Where to look
 | What | Path |

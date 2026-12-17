@@ -42,9 +42,29 @@ export const COPY = {
     special: "ชื่อผู้ใช้ต้องไม่มีอักขระพิเศษ", // พิมพ์สัญลักษณ์ เช่น ! = - . <
   },
   emailErrFormat: "กรุณากรอกอีเมลให้ถูกต้อง",
-  /** Sample server error, shown by the "error" preview toggle on step 2. */
-  sampleError: "Something went wrong. Please try again.",
+  /** Red banner above the form by the kind of failure (round 47; the live page picks it from the HTTP status, never the server's text). The Preview "error" toggle shows one of them (`ERROR_KIND_OPTIONS`). */
+  errorGeneric: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+  errorConflict: "ชื่อผู้ใช้หรืออีเมลนี้ถูกใช้งานแล้ว",
+  errorRateLimited: "ส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง",
+  errorNetwork: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
+  /** Shown under an empty username / e-mail once it was left or the form was submitted (round 47; replaces the browser's own tooltip). */
+  fieldRequired: "กรุณากรอกข้อมูลในช่องนี้",
+  /** "Check your email" card (round 47): what a production build shows after sign-up, because the server's e-mail carries a LINK (24 h), not a code. */
+  linkSentHeading: "ตรวจสอบอีเมลของคุณ",
+  linkSentBefore: "เราส่งลิงก์ยืนยันไปยัง",
+  linkSentExpires: "ลิงก์หมดอายุภายใน 24 ชั่วโมง",
+  linkSentSpam: "กรุณาตรวจสอบโฟลเดอร์ Spam หากไม่ได้รับอีเมล",
+  linkSentSignIn: "ไปหน้าเข้าสู่ระบบ",
 }
+
+/** Draft Preview panel: which red banner the "error" toggle shows (round 47). */
+export type ErrorKind = "generic" | "conflict" | "rate" | "network"
+export const ERROR_KIND_OPTIONS: { id: ErrorKind; label: string; key: "errorGeneric" | "errorConflict" | "errorRateLimited" | "errorNetwork" }[] = [
+  { id: "generic", label: "ทั่วไป", key: "errorGeneric" },
+  { id: "conflict", label: "ชื่อ/อีเมลซ้ำ", key: "errorConflict" },
+  { id: "rate", label: "ส่งบ่อยเกินไป", key: "errorRateLimited" },
+  { id: "network", label: "เชื่อมต่อไม่ได้", key: "errorNetwork" },
+]
 
 export const TERMS = [
   "สมาชิกต้องมีอายุ 13 ปีขึ้นไปและรับผิดชอบบัญชีของตนเอง",
@@ -104,7 +124,16 @@ export const COPY_EN: typeof COPY = {
     special: "Username must not contain special characters", // typed a symbol such as ! = - . <
   },
   emailErrFormat: "Please enter a valid email address",
-  sampleError: "Something went wrong. Please try again.",
+  errorGeneric: "Something went wrong. Please try again.",
+  errorConflict: "That username or email is already in use.",
+  errorRateLimited: "Too many requests. Please wait a few minutes and try again.",
+  errorNetwork: "Can't reach the server. Check your connection and try again.",
+  fieldRequired: "Please fill in this field",
+  linkSentHeading: "Check Your Email",
+  linkSentBefore: "We sent a verification link to",
+  linkSentExpires: "The link expires in 24 hours.",
+  linkSentSpam: "Check your spam folder too.",
+  linkSentSignIn: "Go to Log In",
 }
 
 export const TERMS_EN: typeof TERMS = [

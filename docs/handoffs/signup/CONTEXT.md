@@ -6,9 +6,9 @@ target_route: /signup
 draft_url: /draft/signup
 round: 46
 updated: 2026-12-08
-live_paths: src/views/public/signup, src/app/[locale]/(public)/signup/page.tsx, src/messages/th/signup.json, src/messages/en/signup.json, src/messages/th/verify-code.json, src/messages/en/verify-code.json, src/components/VerifyEmailModal, src/components/LoginModal, src/utils/validation.ts
-live_fingerprint: 8d0f35ca3c0b
-live_synced: 2026-12-13
+live_paths: src/views/public/signup, src/app/[locale]/(public)/signup/page.tsx, src/messages/th/signup.json, src/messages/th/verify-code.json, src/messages/en/signup.json, src/messages/en/verify-code.json, src/components/LoginModal, src/components/Parchment, src/components/VerifyEmailModal, src/utils/validation.ts, src/utils/maskEmail.ts
+live_fingerprint: 01676f792c72
+live_synced: 2026-12-18
 ---
 
 # Signup: dev context

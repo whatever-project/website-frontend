@@ -13,11 +13,13 @@ import LetterStack from "@/components/LetterStack";
 import LoginModal from "@/components/LoginModal";
 import VerifyEmailModal from "@/components/VerifyEmailModal";
 import { routes } from "@/config/routes";
-import { ApiError } from "@/api/client";
+import { env } from "@/config/env";
 import { authService } from "@/api/services/auth.service";
 import type { PendingVerification } from "@/api/types/auth.types";
 import { EMAIL_RE, getPasswordChecks, validateUsername } from "@/utils/validation";
-import { USERNAME_CHECK_DEBOUNCE_MS, USERNAME_ERROR_KEYS } from "./constants";
+import { maskEmail } from "@/utils/maskEmail";
+import { TERMS_VERSION, USERNAME_CHECK_DEBOUNCE_MS, USERNAME_ERROR_KEYS } from "./constants";
+import { isUsernameTaken, signupErrorKey, type SignupErrorKey } from "./errors";
 import "./signup.css";
 
 export default function SignupView() {
@@ -38,7 +40,7 @@ export default function SignupView() {
   }>({});
 
   // Sign-up request state: the server error shown above the form, and the "creating account" state of the button.
-  const [apiError, setApiError] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<SignupErrorKey | null>(null);
   const [loading, setLoading] = useState(false);
 
   // Step 3 popup (email verification modal). The address an unverified account is waiting on is set when the form is submitted, kept when the
@@ -70,7 +72,8 @@ export default function SignupView() {
   // Ask "is it taken?" only once the username passes validation; debounced; a response for an older value is ignored (see userAvail).
   useEffect(() => {
     const name = form.username;
-    if (name.length === 0 || validateUsername(name)) return;
+    // TODO(api): the availability endpoint is a mock for now (auth.mock.ts); without the mock no check runs and no availability is shown
+    if (!env.MOCK_AUTH || name.length === 0 || validateUsername(name)) return;
     let stale = false;
     const timer = setTimeout(async () => {
       try {
@@ -91,6 +94,10 @@ export default function SignupView() {
     form.email.length > 0 && !EMAIL_RE.test(form.email)
       ? t("emailErrFormat")
       : null;
+  // What is shown under a field once it was left (or the form was submitted): "required" for an empty one, else the rule it breaks.
+  const userMsg = userErr ?? (form.username.length === 0 ? t("fieldRequired") : null);
+  const emailMsg =
+    form.email.length === 0 ? t("fieldRequired") : emailErr;
 
   const checks = getPasswordChecks(form.password);
   const passRules = [
@@ -106,27 +113,51 @@ export default function SignupView() {
     !emailErr &&
     form.email.length > 0 &&
     passOk;
+  const showRules = passFocus || (touched.pass && !passOk);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setTouched({ user: true, email: true, pass: true });
-    if (!formOk || loading) return;
+    if (!formOk || loading) {
+      // the form has no native validation (noValidate): focus the first field with a message
+      const firstBad = userMsg || userAvail === "taken" ? "signup-username" : emailMsg ? "signup-email" : !passOk ? "signup-password" : null;
+      if (firstBad && !loading) document.getElementById(firstBad)?.focus();
+      return;
+    }
     setApiError(null);
     setLoading(true);
     try {
-      await authService.signup({ username: form.username, email: form.email, password: form.password });
+      await authService.signup({ username: form.username, email: form.email, password: form.password, termsVersion: TERMS_VERSION });
       setPendingEmail(form.email);
-      // TODO(api): the signup response will carry the PendingVerification (and the masked address); until then a fresh code is assumed.
-      setPending(authService.beginVerification(form.email));
+      // TODO(api): the signup response will carry the PendingVerification (and the masked address); until then, with the mock on, a fresh code is assumed.
+      // Without the mock the server has sent a LINK: step 3 then says "check your email" (see MOCK_AUTH in config/env.ts).
+      if (env.MOCK_AUTH) setPending(authService.beginVerification(form.email));
       setStep(3);
     } catch (err) {
-      setApiError(err instanceof ApiError ? err.message : t("errorGeneric"));
+      if (isUsernameTaken(err)) setAvail({ name: form.username, ok: false });
+      else setApiError(signupErrorKey(err));
     } finally {
       setLoading(false);
     }
   };
 
   const shownStep = step === 3 ? 2 : step;
+
+  // Going back to the terms (the stepper circle or "Back"): what was typed and the ticked box are kept, but the messages are cleared,
+  // so coming forward again shows a clean form.
+  const goToStep = (s: 1 | 2) => {
+    if (s === 1) {
+      setTouched({});
+      setApiError(null);
+    }
+    setStep(s);
+  };
+
+  // "check your email" card (step 3 without the mock): move focus to its heading when it appears
+  const linkTitleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (step === 3 && !env.MOCK_AUTH) linkTitleRef.current?.focus();
+  }, [step]);
 
   return (
     <>
@@ -173,7 +204,7 @@ export default function SignupView() {
                   {clickable ? (
                     <button
                       type="button"
-                      onClick={() => setStep(s as 1 | 2)}
+                      onClick={() => goToStep(s as 1 | 2)}
                       aria-label={`${t("goBackToStep")}: ${label}`}
                       className={`${stepClass} group relative cursor-pointer after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a6a35]`}
                     >
@@ -271,7 +302,7 @@ export default function SignupView() {
         )}
 
         {/* ── Step 2: Account form (stays rendered behind the step 3 popup) ── */}
-        {(step === 2 || step === 3) && (
+        {(step === 2 || (step === 3 && env.MOCK_AUTH)) && (
           <div
             className="signup-wrap relative z-20 mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-6 py-12 sm:px-12 xl:grid-cols-[32rem_30rem] xl:justify-center xl:gap-13"
             inert={step === 3}
@@ -279,6 +310,7 @@ export default function SignupView() {
             <div className="w-full max-w-md justify-self-center lg:max-xl:max-w-3xl xl:max-w-lg xl:justify-self-start">
             <form
               onSubmit={handleSubmit}
+              noValidate
               className="parch-sheet relative w-full p-8 sm:p-10"
             >
               <h2 className="font-jimthompson signup-terms-title mt-4 text-center text-3xl text-[#3a2c1a]">
@@ -294,7 +326,7 @@ export default function SignupView() {
                   className="mb-4 border border-amber-700/60 bg-amber-100/60 p-3 font-ui text-sm text-amber-900"
                 >
                   {tv("resumeBefore")}{" "}
-                  <strong className="wrap-break-word font-medium">{pendingEmail}</strong>{" "}
+                  <strong className="wrap-break-word font-medium">{maskEmail(pendingEmail)}</strong>{" "}
                   <button
                     type="button"
                     onClick={() => {
@@ -309,7 +341,8 @@ export default function SignupView() {
 
               {apiError && (
                 <div role="alert" className="mb-4 border border-[#8a2a1f]/40 bg-red-50/60 p-3 font-ui text-sm text-[#8a2a1f]">
-                  ⚠️ {apiError}
+                  <span aria-hidden="true">⚠️ </span>
+                  {t(apiError)}
                 </div>
               )}
 
@@ -323,16 +356,15 @@ export default function SignupView() {
                 id="signup-username"
                 className="parch-input w-full font-serithai"
                 style={
-                  (touched.user && userErr) || userAvail === "taken"
+                  (touched.user && userMsg) || userAvail === "taken"
                     ? { borderColor: "#8a2a1f" }
                     : undefined
                 }
                 value={form.username}
                 maxLength={25}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, username: e.target.value }));
-                  setTouched((t) => ({ ...t, user: true }));
-                }}
+                onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
+                onBlur={() => setTouched((t) => ({ ...t, user: true }))}
+                aria-invalid={(touched.user && userMsg) || userAvail === "taken" ? true : undefined}
                 aria-describedby="signup-username-hint"
                 required
               />
@@ -342,7 +374,7 @@ export default function SignupView() {
                 id="signup-username-hint"
                 aria-live="polite"
                 className={`mt-1.5 font-ui text-[12px] ${
-                  touched.user && userErr
+                  touched.user && userMsg
                     ? "text-[#8a2a1f]"
                     : userAvail === "available"
                       ? "text-[#5b7a3d]"
@@ -351,8 +383,8 @@ export default function SignupView() {
                         : "text-[#8a7350]"
                 }`}
               >
-                {touched.user && userErr
-                  ? userErr
+                {touched.user && userMsg
+                  ? userMsg
                   : userAvail === "available"
                     ? t("usernameAvailable")
                     : userAvail === "taken"
@@ -371,22 +403,21 @@ export default function SignupView() {
                 type="email"
                 className="parch-input w-full font-serithai"
                 style={
-                  touched.email && emailErr
+                  touched.email && emailMsg
                     ? { borderColor: "#8a2a1f" }
                     : undefined
                 }
                 placeholder={t("emailPlaceholder")}
                 value={form.email}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, email: e.target.value }));
-                  setTouched((t) => ({ ...t, email: true }));
-                }}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                aria-invalid={touched.email && emailMsg ? true : undefined}
+                aria-describedby={touched.email && emailMsg ? "signup-email-error" : undefined}
                 required
               />
-              {touched.email && emailErr && (
-                <p className="mt-1.5 font-ui text-[12px] text-[#8a2a1f]">
-                  {emailErr}
+              {touched.email && emailMsg && (
+                <p id="signup-email-error" className="mt-1.5 font-ui text-[12px] text-[#8a2a1f]">
+                  {emailMsg}
                 </p>
               )}
 
@@ -410,11 +441,14 @@ export default function SignupView() {
                     setTouched((t) => ({ ...t, pass: true }));
                   }}
                   minLength={8}
+                  maxLength={128}
+                  aria-invalid={touched.pass && !passOk ? true : undefined}
+                  aria-describedby={showRules ? "signup-password-rules" : undefined}
                   required
                 />
               </div>
-              {(passFocus || (touched.pass && !passOk)) && (
-                <ul className="mt-2 space-y-1 border border-[#c9ad77] bg-[rgba(255,250,235,0.45)] p-3 font-ui text-[12px]">
+              {showRules && (
+                <ul id="signup-password-rules" className="mt-2 space-y-1 border border-[#c9ad77] bg-[rgba(255,250,235,0.45)] p-3 font-ui text-[12px]">
                   <li className="parch-label signup-hint-title mb-1">
                     {t("passwordRequirements")}
                   </li>
@@ -423,10 +457,11 @@ export default function SignupView() {
                       key={r.label}
                       className={`flex items-center gap-2 ${r.ok ? "text-[#5b7a3d]" : "text-[#8a2a1f]"}`}
                     >
-                      <span className="w-4 text-center font-bold">
+                      <span aria-hidden="true" className="w-4 text-center font-bold">
                         {r.ok ? "✓" : "✕"}
                       </span>
                       {r.label}
+                      <span className="sr-only">: {r.ok ? t("ruleMet") : t("ruleNotMet")}</span>
                     </li>
                   ))}
                 </ul>
@@ -437,7 +472,7 @@ export default function SignupView() {
               <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
+                  onClick={() => goToStep(1)}
                   disabled={loading}
                   className="parch-btn-outline signup-btn signup-btn-back cursor-pointer sm:basis-2/5"
                 >
@@ -476,7 +511,34 @@ export default function SignupView() {
 
         {/* ── Step 3: Email verification: a modal (paper letter) over the dimmed step 2 form. X / Esc ask "leave?" first; "Later" closes it
             back to step 2 (a notice there reopens it). The pending account is kept (re-submitting the form overwrites it). ── */}
-        {step === 3 && (
+        {step === 3 && !env.MOCK_AUTH && (
+          // Without the mock: the e-mail the server sends carries a LINK (24 h), not a code. Says so, and points to the log-in (the account is
+          // usable once the link was opened). Same card look as the forgot-password "check your email" card.
+          <div className="signup-wrap relative z-20 mx-auto max-w-xl px-6 py-12 sm:px-12">
+            <div className="parch-sheet relative w-full p-8 text-center sm:p-10">
+              <h2
+                ref={linkTitleRef}
+                tabIndex={-1}
+                className="font-jimthompson signup-terms-title mt-4 text-center text-3xl text-[#3a2c1a] outline-none"
+              >
+                {t("linkSentHeading")}
+              </h2>
+              <InkDivider>
+                <Flourish className="h-4 w-4" />
+              </InkDivider>
+              <p className="text-[15px] leading-relaxed text-[#4a3820]">
+                {t("linkSentBody", { email: maskEmail((pendingEmail ?? form.email).trim()) })}
+              </p>
+              <p className="mt-2.5 font-ui text-[13px] text-[#6b5533]">{t("linkSentExpires")}</p>
+              <p className="mt-3 font-ui text-[13px] leading-relaxed text-[#8a7350]">{t("linkSentSpam")}</p>
+              <button type="button" onClick={() => setLoginOpen(true)} className="parch-btn signup-btn mt-8 cursor-pointer">
+                <span>{t("linkSentSignIn")}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && env.MOCK_AUTH && (
           <VerifyEmailModal
             variant="signup"
             email={pendingEmail ?? form.email}

@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react"
 
 const STORAGE_KEY = "draft-signup-preview-pos"
-const SIZE_KEY = "draft-signup-preview-size"
 const KEEP_VISIBLE = 48 // px of the panel that must stay on screen
 const MIN_W = 240
 const MIN_H = 110
 
 /**
+ * Round 48: the size is NOT remembered. On every page load the panel is as big as its content (no scrollbar, no cut-off rows, even after rows were
+ * added or when the step changes the content); dragging the grip still resizes it until the page is reloaded.
  * Draft-only floating panel that can be dragged out of the way (it covers the form's bottom-left corner). Press on the panel's
  * background or title and drag; buttons, inputs, labels and links keep working normally. The offset is applied as a translate on top of
  * the panel's own fixed position, clamped so the panel can never be dragged off screen, and remembered in localStorage.
  * The grip in the bottom-right corner resizes it (min `MIN_W` x `MIN_H`, never larger than the window); once resized, the content scrolls inside if it no longer fits.
+ * Not resized: the content is shown in full, scrolling only if it is taller than the window.
  */
 export default function DraggablePanel({ className, children }: { className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -21,7 +23,6 @@ export default function DraggablePanel({ className, children }: { className: str
   const drag = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null)
   const [dragging, setDragging] = useState(false)
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
-  const sizeRef = useRef<{ w: number; h: number } | null>(null)
   const resize = useRef<{ startX: number; startY: number; baseW: number; baseH: number; top: number; left: number; baseOffY: number } | null>(null)
 
   const clamp = useCallback((x: number, y: number) => {
@@ -52,18 +53,6 @@ export default function DraggablePanel({ className, children }: { className: str
       if (typeof saved.x === "number" && typeof saved.y === "number") apply(clamp(saved.x, saved.y))
     } catch {}
   }, [apply, clamp])
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(SIZE_KEY)
-      if (!raw) return
-      const saved = JSON.parse(raw) as { w: number; h: number }
-      if (typeof saved.w === "number" && typeof saved.h === "number") {
-        sizeRef.current = saved
-        setSize(saved)
-      }
-    } catch {}
-  }, [])
 
   // Keep it reachable if the window is resized smaller.
   useEffect(() => {
@@ -110,7 +99,6 @@ export default function DraggablePanel({ className, children }: { className: str
       w: Math.round(Math.min(window.innerWidth - r.left, Math.max(MIN_W, r.baseW + e.clientX - r.startX))),
       h: Math.round(Math.min(window.innerHeight - r.top, Math.max(MIN_H, r.baseH + e.clientY - r.startY))),
     }
-    sizeRef.current = next
     setSize(next)
     apply({ x: offsetRef.current.x, y: r.baseOffY + (next.h - r.baseH) })
   }
@@ -119,7 +107,6 @@ export default function DraggablePanel({ className, children }: { className: str
     resize.current = null
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
     try {
-      localStorage.setItem(SIZE_KEY, JSON.stringify(sizeRef.current))
       localStorage.setItem(STORAGE_KEY, JSON.stringify(offsetRef.current))
     } catch {}
   }
@@ -139,7 +126,7 @@ export default function DraggablePanel({ className, children }: { className: str
       onPointerCancel={endDrag}
       title="ลากเพื่อย้ายตำแหน่ง"
     >
-      <div className={size ? "h-full overflow-auto" : ""}>{children}</div>
+      <div className={size ? "h-full overflow-auto" : "max-h-[calc(100vh-3.5rem)] overflow-auto"}>{children}</div>
       {/* resize grip, bottom-right corner (outside the scrolling area so it never scrolls away) */}
       <div
         data-resize-grip

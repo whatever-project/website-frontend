@@ -8,7 +8,7 @@ page: signup
 status: backend-todo
 frontend_view: src/views/public/signup/ (+ src/components/VerifyEmailModal/, src/components/LoginModal/)
 frontend_services: src/api/services/auth.service.ts (temporary mock: src/api/services/auth.mock.ts)
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 
 # API to-do: Signup (and the 6-digit e-mail verification flow)
@@ -16,6 +16,8 @@ updated: 2026-12-13
 Context: see `BACKEND-CONTEXT.md` in this folder. Rules (codes, attempts, cooldown, cookie, edge cases): `CONTEXT.md` §5a and §5b in this folder.
 
 **Until these ship, the frontend runs on a mock** (`auth.mock.ts`: the only valid code is `123456`; nothing is sent). Real signup still creates the account and the e-mail still contains a *link*, so live signup cannot finish verification with a real code.
+
+**Update 2026-12-18:** the mock is now only used in development (flag `NEXT_PUBLIC_MOCK_AUTH`, see `src/config/env.ts`; default on in dev, **off in a production build**). A production build shows, after sign-up, a "check your email: we sent a link (24 h)" card with a link to log in, and shows no username availability. This matches what the server really does today. **When endpoints 3-7 ship, remove the flag and `auth.mock.ts`** (frontend task; tell us). The login dialog's unverified-account path still uses the mock code popup (see `landing/API-TODO.md`).
 
 ## Summary
 | # | Method | Path | Auth | Purpose | Triggered by (UI) | Status |
@@ -35,15 +37,16 @@ The existing link flow `GET /api/auth/verify-email?token=` is used by `/verify-e
 ### 1. `POST /api/auth/signup` (exists, extend)
 - **Auth:** none. Rate limited as today.
 - **Triggered by:** `src/views/public/signup/index.tsx` → `authService.signup`
-- **Request body:** `{ "username": string, "email": string, "password": string }` (unchanged)
+- **Request body:** `{ "username": string, "email": string, "password": string, "termsVersion"?: string }` (`termsVersion` is new and optional: the version of the terms the user accepted, today `"2026-12"`; the frontend already sends it, the current backend ignores it; see S4)
 - **Response `201` (change):** `{ "message": string, "pending": PendingVerification }`. Sets the signed httpOnly SameSite pending-verification cookie. **No session cookie.** The e-mail carries the 6-digit code (not a link).
 - **Errors** (`{ "error": "<text>" }`; the view shows `err.message`, or the generic key `errorGeneric`):
 
   | Status | When |
   |---|---|
   | 400 | validation (username rule below) |
-  | 409 | username taken at the same moment (guess: `code: "username_taken"`; UI shows the "already taken" line) |
-  | 429 | rate limit |
+  | 409 | username taken (propose `code: "username_taken"`: the page then marks the username field as taken; without a code it shows "That username or email is already in use.") |
+  | 429 | rate limit (the page shows its own text; the server's `error` text is **not shown any more**) |
+  | network failure / other | the page shows its own text (`errorNetwork` / `errorGeneric`) |
 - **Backend notes:**
   - Frontend username rule: **letters and digits only, 3-25** (no `_ . -`). Backend today: 3-32, `^[a-zA-Z0-9_-]+$`. Align (open question 2).
   - E-mail already *pending*: overwrite the pending record (new password, new code), no error. E-mail already *verified*: answer the same 201 and send that address a "you already have an account" e-mail instead of a code (do not leak that it exists). From the design (`CONTEXT.md` §5a).
@@ -89,6 +92,20 @@ The existing link flow `GET /api/auth/verify-email?token=` is used by `/verify-e
 - **Auth:** none. **Response `200`:** `{ "available": boolean }` and nothing else.
 - Re-validate with the frontend rule (letters and digits, 3-25); an invalid name is a `400`, not "taken". Case-insensitive uniqueness (`Admin` = `admin`); reserved names (`admin`, `support`, `moderator`, …) are not available. Rate limit per IP. The check is advisory; `signup` (#1) enforces uniqueness atomically.
 - **Replaces mock:** `authMock.usernameAvailable` (draft: `_mock/usernames.ts`; taken names `admin test user whatever wanderer`).
+
+## Requested backend changes (from the design review of 2026-12-18)
+
+Found in `src/modules/auth/auth.service.ts` (`signup`, `login`), `auth.validation.ts`, `utils/schemas.ts`, `db/schema/users/users.table.ts`, `middleware/rate-limit.ts`. The frontend already works with today's server and uses the new behaviour as soon as it ships. Ordered by priority.
+
+| # | Priority | Problem today | Requested change | Where |
+|---|---|---|---|---|
+| S1 | 🔴 High | Endpoints 3-7 don't exist, so a real sign-up cannot finish with a code; the e-mail carries a link. The frontend now shows the "check your email, open the link" card in production | Either ship endpoints 3-7 (then tell us: we delete the mock and the flag), or decide to keep the link flow and drop the code design. Until then keep `GET /api/auth/verify-email` working and make it redirect to the log-in with a success message | `auth.routes.ts`, `auth.controller.ts` |
+| S2 | 🟠 Med-High | **Resubmitting while pending fails.** The design says an e-mail that is still pending is overwritten (new password, new code), but `signup()` throws `409 "Username or email is already in use"` for any existing user. A user who closes the popup with "Later", fixes a typo and submits again is stuck | Implement the rule in "Backend notes" of #1: same pending (unverified) e-mail → update the record and issue a new code/link, answer 201. Verified e-mail → the same 201 and a "you already have an account" mail | `auth.service.ts` `signup` |
+| S3 | 🟠 Med | **Duplicate accounts are possible, and a 500 is likely.** The app checks `LOWER(username)` / `LOWER(email)`, but the DB constraints are plain `unique()` (case-sensitive) and a unique violation is not mapped. Two simultaneous sign-ups as "Alice" / "alice" both succeed; the same e-mail twice races into an unhandled 500. Also, `409 "Username or email is already in use"` **confirms that an e-mail has an account**, which contradicts the no-leak rule in #1 | Unique indexes on `lower(username)` and `lower(email)`; catch Postgres `23505`. Taken **username** → `409` with `code: "username_taken"` (the page marks the field). Taken **e-mail** → never a 409: same 201 as a new address (S2). The page has no e-mail variant on purpose | `db/schema/users/users.table.ts` (+ migration), `auth.service.ts` |
+| S4 | 🟠 Med | **Terms consent is not recorded.** The checkbox only unlocks the button | Accept the optional `termsVersion` and store it with a timestamp (`terms_accepted_version`, `terms_accepted_at` on `users`, or a consent table). Reject an unknown version with `400` once the field is required | `auth.validation.ts`, `users.table.ts` (+ migration) |
+| S5 | 🟠 Med | **Rules differ between UI and server.** Username: UI 3-25 letters and digits only; server 3-32 with `_` and `-`. Password: UI needs a digit and upper+lower case; server only 8-128. A 129+ character password is now stopped by the page (`maxLength`), but direct API calls can create `aaaaaaaa` or `user_name` | One rule set: server `usernameField` = 3-25 `[A-Za-z0-9]` (or tell us the UI should widen), password schema = the three UI rules + max 128 (shared function with reset-password R7 in `../reset-password/API-TODO.md`), failing with `code: "weak_password"` | `utils/schemas.ts`, `auth.validation.ts` |
+| S6 | 🟡 Low | **Not atomic, and the e-mail send is awaited.** The user and the token are separate inserts; the response waits for SMTP | One transaction for user + token; send the mail after answering (log failures, as now) | `auth.service.ts` `signup` |
+| S7 | 🟡 Low | **No bot protection** on a public sign-up that shares one IP bucket with login/forgot/reset | A separate limiter for sign-up (per IP, plus a daily cap per IP / per e-mail domain) and a CAPTCHA or proof-of-work check on submit. Tell us the token field name when you pick one | `middleware/rate-limit.ts`, `auth.routes.ts` |
 
 ## DB hints (suggestion for the Drizzle schema)
 Reuse first: `users.isEmailVerified`, `users.emailVerifiedAt`, `users.email`, `verification_tokens` (existing link tokens), `login_history`, `sessions`.

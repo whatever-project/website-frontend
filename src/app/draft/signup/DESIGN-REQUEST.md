@@ -10,8 +10,8 @@ route_group: public
 route_path: /signup
 status: promoted
 created: 2026-10-24
-updated: 2026-12-08
-round: 46
+updated: 2026-12-18
+round: 51
 ---
 
 # Design request: สมัครสมาชิก
@@ -23,6 +23,29 @@ round: 46
 - **Related existing page:** the landing page's login dialog (`/draft/landing`), /verify-email
 
 ## Request log (newest first)
+
+### Round 51 · 2026-12-18 · Designer via Claude Code
+- "add maskEmail to the pendingEmail variable for signup page" (the address is shown masked wherever it is displayed; the stored address stays whole)
+- "apply the change": also applied to the live page (its resume notice and the shared verification popup, which the login dialog uses too).
+
+### Round 50 · 2026-12-18 · Designer via Claude Code
+- "remove linkSentAfter" (the closing sentence of the "check your email" card: "Open it to activate your account, then log in." / "แล้ว กรุณาเปิดลิงก์เพื่อเปิดใช้งานบัญชี จากนั้นเข้าสู่ระบบ")
+
+### Round 49 · 2026-12-18 · Designer via Claude Code
+- "error messages should be reset for signup form when I back button (to step 1)"
+- Applied to the live page too (same behaviour), then the draft and the live page were marked in sync.
+
+### Round 48 · 2026-12-18 · Designer via Claude Code
+- "update the previee panel to be max content when on page load, not like attached image" (the attachment: the Preview panel with a scroll bar, the Step row cut off and the rest of the panel hidden)
+
+### Round 47 · 2026-12-18 · Dev via Claude Code
+- "act as a system design analyst, analyse @src/views/public/signup/ , and tell me what works, what could be improved and give suggestions" … "apply the suggestion"
+- Confirmed with the dev: copy the visible changes of the live page into this draft (the rest is developer-only).
+- Copied from the live page (uncommitted live changes of 2026-12-18):
+  - After "create account" a production build shows a "Check your email" card instead of the 6-digit code popup: the server's e-mail carries a link that works for 24 hours; the card has the masked address, the expiry, a spam reminder and a button to the log-in.
+  - An empty username or e-mail shows "Please fill in this field" under the field instead of the browser's own tooltip.
+  - Username and e-mail messages appear when the field is left (not on the first keystroke).
+  - The red banner above the form has four wordings (something went wrong / username or email already in use / too many requests / can't reach the server), always in the page's language.
 
 ### Marked ready-for-dev by dev · 2026-12-13
 

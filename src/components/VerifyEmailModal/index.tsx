@@ -21,6 +21,7 @@ import {
   type PendingVerification,
 } from "@/api/types/auth.types";
 import { EMAIL_RE } from "@/utils/validation";
+import { maskEmail } from "@/utils/maskEmail";
 import CodeInput from "./CodeInput";
 import PaperLetter from "./PaperLetter";
 import { useVerifyCopy } from "./useVerifyCopy";
@@ -493,7 +494,7 @@ export default function VerifyEmailModal({
                         ? COPY.loginNoticeBefore
                         : COPY.sentBefore}{" "}
                       <strong className="wrap-break-word font-medium text-[#3a2c1a]">
-                        {email || COPY.yourEmail}
+                        {email ? maskEmail(email) : COPY.yourEmail}
                       </strong>
                       {attemptsExhausted ? (
                         <>
@@ -648,7 +649,7 @@ export default function VerifyEmailModal({
                   >
                     <p className="verify-small text-center">{COPY.currentEmail}</p>
                     <p className="verify-text mb-4 text-center wrap-break-word font-medium text-[#3a2c1a]">
-                      {email}
+                      {maskEmail(email)}
                     </p>
 
                     <label htmlFor={`${uid}-new-email`} className="verify-label">
@@ -724,7 +725,7 @@ export default function VerifyEmailModal({
                       {/* both parts are inline-blocks: on a narrow screen the sentence moves down as a whole instead of being split mid-phrase,
                           and only an address longer than the screen is broken */}
                       <strong className="inline-block max-w-full wrap-break-word font-medium text-[#3a2c1a]">
-                        {email || COPY.yourEmail}
+                        {email ? maskEmail(email) : COPY.yourEmail}
                       </strong>{" "}
                       <span className="inline-block">{COPY.verifiedBody}</span>
                     </p>
