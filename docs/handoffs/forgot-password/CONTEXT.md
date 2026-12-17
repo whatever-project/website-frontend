@@ -7,8 +7,8 @@ draft_url: /draft/forgot-password
 round: 31
 updated: 2026-12-10
 live_paths: src/views/public/forgot-password, src/app/[locale]/(public)/forgot-password/page.tsx, src/messages/th/forgot-password.json, src/messages/en/forgot-password.json, src/components/Parchment, src/utils/maskEmail.ts
-live_fingerprint: 05eeb55075a7
-live_synced: 2026-12-15
+live_fingerprint: faae65f56738
+live_synced: 2026-12-18
 ---
 
 # Forgot password: dev context

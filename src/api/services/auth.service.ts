@@ -16,8 +16,12 @@ export const authService = {
   verifyEmail: (token: string) =>
     request(`${AUTH_ROUTES.verifyEmail}?token=${encodeURIComponent(token)}`),
 
-  forgotPassword: (data: { email: string }) =>
-    request(AUTH_ROUTES.forgotPassword, { method: "POST", body: JSON.stringify(data) }),
+  /**
+   * `locale` is for the mail's language and link; the current backend ignores it.
+   * `retryAfterSeconds` is optional in the answer (proposed, see docs/handoffs/forgot-password/API-TODO.md): the page falls back to its own default when it is missing.
+   */
+  forgotPassword: (data: { email: string; locale?: string }) =>
+    request<{ message?: string; retryAfterSeconds?: number } | undefined>(AUTH_ROUTES.forgotPassword, { method: "POST", body: JSON.stringify(data) }),
 
   resetPassword: (data: { token: string; newPassword: string }) =>
     request(AUTH_ROUTES.resetPassword, { method: "POST", body: JSON.stringify(data) }),

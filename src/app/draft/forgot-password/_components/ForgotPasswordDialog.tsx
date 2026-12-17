@@ -107,7 +107,7 @@ export default function ForgotPasswordDialog({
 
   const success = state === "success" || state === "resend";
   const loading = state === "loading";
-  const error = state === "error" ? COPY.sampleError : null;
+  const error = state === "error" ? COPY.errorGeneric : null;
 
   // focus the email field when the form is shown, the heading when the success view replaces it (same as the verify dialog's title focus)
   useEffect(() => {

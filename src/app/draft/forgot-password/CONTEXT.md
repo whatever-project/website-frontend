@@ -4,11 +4,11 @@ status: promoted
 route_group: public
 target_route: /forgot-password
 draft_url: /draft/forgot-password
-round: 33
-updated: 2026-12-15
+round: 35
+updated: 2026-12-18
 live_paths: src/views/public/forgot-password, src/app/[locale]/(public)/forgot-password/page.tsx, src/messages/th/forgot-password.json, src/messages/en/forgot-password.json, src/components/Parchment, src/utils/maskEmail.ts
-live_fingerprint: 05eeb55075a7
-live_synced: 2026-12-15
+live_fingerprint: faae65f56738
+live_synced: 2026-12-18
 ---
 
 # Forgot password: dev context
@@ -19,16 +19,17 @@ Draft of the **already-live** `/forgot-password` page. Round 1 was a copy of `sr
 ## 2. Files in the draft
 | File | Purpose |
 |---|---|
-| `page.tsx` | Page frame (`ParchShell` with `title=""`, so no page header), the form view and, after submit, the success view, with no card around them; "Preview state (draft only)" switch (idle / loading / error / success / success-can-resend); frame back link → `/draft/landing`, in-card back link → `/draft/landing?open=1` |
-| `_components/ForgotSuccessCard.tsx` | The success view (round 8; heading is the main `h1` since round 9): heading, divider, description, address card, resend text with countdown, spam reminder, change-email link; resend mock |
+| `page.tsx` | Page frame (`ParchShell` with `title=""`, so no page header), the form view and, after submit, the success view, with no card around them; "Preview state (draft only)" switch (idle / loading / error / error-rate / error-network / success / success-can-resend / resend-limited); frame back link → `/draft/landing`, in-card back link → `/draft/landing?open=1` |
+| `_components/ForgotSuccessCard.tsx` | The success view (round 8; heading is the main `h1` since round 9): heading, divider, description, address card, resend text with countdown, spam reminder, change-email link; resend mock (round 34: the "resendLimited" preview makes the resend fail with the rate-limit message, shown under the address card) |
+| `_components/DraggablePanel.tsx` | Dev tool (round 35): the Preview panel's draggable / resizable frame, copied from `../signup/_components/DraggablePanel.tsx`; differs in that the size is not remembered (full content on every load) and the position is stored under its own key |
 | `_components/previewBridge.ts` | Dev tool (round 31): this page's device-preview state in the URL (`?view=<state>&lang=`), read / write helpers, host <-> frame event names |
 | `_components/DevicePreviewHost.tsx` | Dev tool (round 31): device preview host (toolbar with Device / Custom size / Language / State + an iframe of this route at the device size) |
 | `_components/ForgotPasswordDialog.tsx` | **Unused since round 8** (the paper-letter dialog of rounds 2-7), see §2d |
-| `_mock/copy.ts` | Thai and English copy (`COPY`, `COPY_EN`, `COPY_BY_LANG`), sample error, preview state options (`ForgotState` incl. `resend`) |
+| `_mock/copy.ts` | Thai and English copy (`COPY`, `COPY_EN`, `COPY_BY_LANG`) incl. the three error texts `errorGeneric`, `errorRateLimited`, `errorNetwork` (round 34), preview state options (`ForgotState` incl. `resend`, `errorRate`, `errorNetwork`, `resendLimited`) |
 | `_utils/maskEmail.ts` | Display-only masking of the address in the success view (first 2 characters, then stars) |
 
 ## 2b. Changes since promotion
-Promoted to live on 2026-12-13 (draft round 31); the live page matches this draft, nothing is pending. Draft-only, not in the live page: the Preview panel (`DraggablePanel`, `DevicePreviewHost`, `previewBridge`). (Round 32) The three reset cards (link expired, new password, password changed) are no longer in this draft; they are in `draft/reset-password`, which is what the live reset-password page matches. The verify / resend / change-email / username-check calls run on a temporary mock (`src/api/services/auth.mock.ts`) until the backend endpoints ship. Later design rounds list their differences here.
+Promoted to live on 2026-12-13 (draft round 31); the live page matches this draft, nothing is pending. Draft-only, not in the live page: the Preview panel (`DraggablePanel`, `DevicePreviewHost`, `previewBridge`; round 35: the panel is this draft's own copy of the signup one). (Round 32) The three reset cards (link expired, new password, password changed) are no longer in this draft; they are in `draft/reset-password`, which is what the live reset-password page matches. The verify / resend / change-email / username-check calls run on a temporary mock (`src/api/services/auth.mock.ts`) until the backend endpoints ship. Later design rounds list their differences here.
 
 ## 2d. Unused files (dev may delete)
 - `_components/ForgotPasswordDialog.tsx`: the paper-letter dialog of rounds 2-7 (backdrop, X, `PaperLetter` from the signup draft, copied `FORGOT_CSS`). No longer imported anywhere. The copy keys only it uses stay in `_mock/copy.ts` so it still compiles: `close`, `successBodyBefore`, `successBodyMiddle`, `successBodyExpiry`, `successBodyEnd`.
@@ -47,7 +48,7 @@ Deleted (round 32, at the dev's request; identical copies exist as `ResetExpired
 ## 4. New elements (not in the repo before this draft)
 | Element | Path | Why existing ones didn't fit | Promote to shared? |
 |---|---|---|---|
-| Preview state panel, device host, preview bridge | `page.tsx` (bottom of file), `_components/DevicePreviewHost.tsx`, `_components/previewBridge.ts` | Draft-only tools (round 31: same as the signup draft's) | no, delete on promotion |
+| Preview state panel, device host, preview bridge | `page.tsx` (bottom of file), `_components/DraggablePanel.tsx`, `_components/DevicePreviewHost.tsx`, `_components/previewBridge.ts` | Draft-only tools (round 31: same as the signup draft's) | no, delete on promotion |
 | `ForgotSuccessCard` (a `parch-sheet` card since round 23) | `_components/ForgotSuccessCard.tsx` | The live success card is a single block; the redesign needs the grouped layout and the resend logic | no (page-specific) |
 | Address info card | `ForgotSuccessCard.tsx` | No "information card" exists; a 2px `#c9ad77` border, `#efe0b8` at 45% fill and a faint inner line, from the existing palette | yes, if other pages need an info card |
 | `maskEmail` | `_utils/maskEmail.ts` | Display masking for the success view; the account draft has a different local `maskEmail`, `src/utils` has none | yes, with the account one, if a shared util is wanted |
@@ -58,7 +59,7 @@ New colours / fonts / spacing / animations / CSS (anything beyond `docs/ai/COMPO
 - otherwise nothing new: only Tailwind utilities with palette colours already used on the page (`#c9ad77`, `#8a7350`, `#6b5533`, `#4d6b32`).
 
 ## 5. Needs dev (couldn't be done inside the draft)
-- Wire submit to `authService.forgotPassword({ email })` (`src/api/services/auth.service.ts`), show `ApiError.message` on failure.
+- Wire submit to `authService.forgotPassword({ email })` (`src/api/services/auth.service.ts`). On failure show the page's own text by status, not `ApiError.message` (round 34, already done in live): 429 → `errorRateLimited`, no response (`TypeError`) → `errorNetwork`, anything else → `errorGeneric`.
 - Copy via `useTranslations("forgotPassword")` (new / changed keys: §8); swap `next/link` for `Link` from `@/i18n/navigation`; the back link goes to the real login (`routes.login`, or the login popup).
 - Resend: "ส่งอีเมลอีกครั้ง" calls the same `authService.forgotPassword({ email })` again; the 60 s cooldown (and any rate limit) must be enforced by the server, the draft's countdown is only a mock. Keep the answer generic (it must not reveal whether the account exists); the masked address is display only (mask on the client from what the user typed; the server must not return the stored address).
 - Apply the new success layout to the live view (`src/views/public/forgot-password/index.tsx`).
@@ -71,7 +72,9 @@ New colours / fonts / spacing / animations / CSS (anything beyond `docs/ai/COMPO
 |---|---|---|
 | Empty | page load | Main heading, text, then a card (signup style) with the empty email field, button "ส่งลิงก์รีเซ็ต", link "กลับไปหน้าเข้าสู่ระบบ" |
 | Loading | request in flight | Button "กำลังส่ง…", disabled; email field disabled |
-| Error | API error | Red banner above the form with the message (sample "Something went wrong") |
+| Error | API error | Red banner above the form with the generic message ("Something went wrong. Please try again."; Preview "เกิดข้อผิดพลาด") |
+| Error, too many requests | HTTP 429 (Preview "ส่งคำขอบ่อยเกินไป") | Same banner with "Too many requests. Please wait a few minutes and try again." / "ส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง" |
+| Error, no connection | request could not reach the server (Preview "เชื่อมต่อไม่ได้") | Same banner with "Can't reach the server. Check your connection and try again." / "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง" |
 | Success | request accepted | Success view (§2b) with the resend countdown running ("ส่งอีเมลอีกครั้งได้ใน 0:59", button disabled) |
 | Success, can resend | countdown over (Preview "ส่งสำเร็จ (ส่งซ้ำได้แล้ว)") | Same view, the text link "ส่งอีเมลอีกครั้ง" is shown; a click → "กำลังส่ง…" → green "✓ ส่งลิงก์ใหม่แล้ว โปรดใช้ลิงก์ล่าสุดเท่านั้น", countdown restarts |
 | Change email | link "เปลี่ยนอีเมล" in the success view | Back to the form with the previous address in the field and the focus on it (Preview "ปกติ"); ignored while a resend is in flight |
@@ -80,7 +83,7 @@ New colours / fonts / spacing / animations / CSS (anything beyond `docs/ai/COMPO
 | Mock field | Type | Likely API source | Notes |
 |---|---|---|---|
 | `email` | string | `authService.forgotPassword({ email })` | Success wording is deliberately generic (does not reveal if the account exists). Link expires in 30 min (stated in copy). Shown masked in the success view. |
-| `sampleError` | string | `ApiError.message` | Placeholder only |
+| `errorGeneric`, `errorRateLimited`, `errorNetwork` | string | none: chosen by the page from the HTTP status (the server's `error` text is not shown) | Placeholders for the three red banners |
 
 User actions that will need an endpoint:
 | Action (UI) | Likely call | Notes |
@@ -89,7 +92,7 @@ User actions that will need an endpoint:
 | Resend email | the same call, again | Cooldown 60 s: guess, copied from the verification dialog; server must enforce it |
 
 ## 8. Thai strings to move to i18n
-Already in `messages/{th,en}/forgot-password.json` (namespace `forgotPassword`): `pageTitle, pageSub, heading, body, emailLabel, emailPlaceholder, submit, submitting, successHeading, successBody, backToSignIn`. Changes from the draft: `heading` is no longer shown (round 22; round 21 had changed it to "ลืมรหัสผ่าน" / "Forgot Password"); the form view's title is `formHeading`; (the keys of the link expired, new password and password changed cards moved out in round 32: see the reset-password draft); **add** `formHeading` ("ลืมรหัสผ่าน" / "Forgot Password", the form card title; it now has the same text as the unused `heading`, so the dev can keep one key); **change** `body` ("กรุณากรอกอีเมลที่คุณใช้ลงทะเบียน เพื่อรับลิงก์สำหรับรีเซ็ตรหัสผ่าน" / "Enter the email you registered with to receive a password reset link.", round 24; no forced line break any more), `backToSignIn` ("กลับไปหน้าเข้าสู่ระบบ" / "Back to Log In", no "↩"), `successHeading` ("ตรวจสอบอีเมลของคุณ" / "Check Your Email") and `successBody` ("หากอีเมลนี้มีบัญชีผู้ใช้งานอยู่ ระบบจะส่งลิงก์สำหรับรีเซ็ตรหัสผ่านไปให้คุณ" / "If an account exists for this email, we'll send a password reset link."); **add** `sentTo` ("ส่งลิงก์ไปยัง" / "Link sent to"), `expiresNote` ("ลิงก์หมดอายุภายใน 30 นาที" / "The link expires in 30 minutes"), `noEmail` ("ไม่ได้รับอีเมล?" / "Didn't get the email?"), `resend` ("ส่งอีเมลอีกครั้ง" / "Resend email"), `resendIn` with `{time}` ("ส่งอีเมลอีกครั้งได้ใน {time}" / "You can resend in {time}"), `resent` ("ส่งลิงก์ใหม่แล้ว โปรดใช้ลิงก์ล่าสุดเท่านั้น" / "A new link was sent. Only the newest link works."), `spamHint` ("กรุณาตรวจสอบโฟลเดอร์ Spam หากไม่ได้รับอีเมล" / "Check your spam folder too."), `changeBefore` ("อีเมลผิด?" / "Wrong email?"), `changeLink` ("เปลี่ยนอีเมล" / "Change it"). `pageTitle` and `pageSub` are no longer shown by the draft (the page header is gone); keep them only if the live page keeps its page header. Do not move `close` or `successBodyBefore` … `successBodyEnd` (only the unused dialog uses them). The live page's hard-coded English fallback "Something went wrong" is not in the messages files.
+Already in `messages/{th,en}/forgot-password.json` (namespace `forgotPassword`): `pageTitle, pageSub, heading, body, emailLabel, emailPlaceholder, submit, submitting, successHeading, successBody, backToSignIn`. Changes from the draft: `heading` is no longer shown (round 22; round 21 had changed it to "ลืมรหัสผ่าน" / "Forgot Password"); the form view's title is `formHeading`; (the keys of the link expired, new password and password changed cards moved out in round 32: see the reset-password draft); **add** `formHeading` ("ลืมรหัสผ่าน" / "Forgot Password", the form card title; it now has the same text as the unused `heading`, so the dev can keep one key); **change** `body` ("กรุณากรอกอีเมลที่คุณใช้ลงทะเบียน เพื่อรับลิงก์สำหรับรีเซ็ตรหัสผ่าน" / "Enter the email you registered with to receive a password reset link.", round 24; no forced line break any more), `backToSignIn` ("กลับไปหน้าเข้าสู่ระบบ" / "Back to Log In", no "↩"), `successHeading` ("ตรวจสอบอีเมลของคุณ" / "Check Your Email") and `successBody` ("หากอีเมลนี้มีบัญชีผู้ใช้งานอยู่ ระบบจะส่งลิงก์สำหรับรีเซ็ตรหัสผ่านไปให้คุณ" / "If an account exists for this email, we'll send a password reset link."); **add** `sentTo` ("ส่งลิงก์ไปยัง" / "Link sent to"), `expiresNote` ("ลิงก์หมดอายุภายใน 30 นาที" / "The link expires in 30 minutes"), `noEmail` ("ไม่ได้รับอีเมล?" / "Didn't get the email?"), `resend` ("ส่งอีเมลอีกครั้ง" / "Resend email"), `resendIn` with `{time}` ("ส่งอีเมลอีกครั้งได้ใน {time}" / "You can resend in {time}"), `resent` ("ส่งลิงก์ใหม่แล้ว โปรดใช้ลิงก์ล่าสุดเท่านั้น" / "A new link was sent. Only the newest link works."), `spamHint` ("กรุณาตรวจสอบโฟลเดอร์ Spam หากไม่ได้รับอีเมล" / "Check your spam folder too."), `changeBefore` ("อีเมลผิด?" / "Wrong email?"), `changeLink` ("เปลี่ยนอีเมล" / "Change it"). `pageTitle` and `pageSub` are no longer shown by the draft (the page header is gone); keep them only if the live page keeps its page header. Do not move `close` or `successBodyBefore` … `successBodyEnd` (only the unused dialog uses them). **Live keys added in round 34:** `errorRateLimited` ("Too many requests. Please wait a few minutes and try again." / "ส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง") and `errorNetwork` ("Can't reach the server. Check your connection and try again." / "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง"); `errorGeneric` ("Something went wrong. Please try again." / "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง") is the live key for the generic banner (the draft's old sample "Something went wrong" is replaced by it).
 
 ## 9. Assumptions and open questions
 - **Assumed (designer to confirm):** with no card, no page header and no "?" seal, the form view starts straight with the heading; heading font and the body fonts copy the signup verify dialog ("เปลี่ยนอีเมล" state), the heading size is the old page-title size (round 11); the buttons were not changed; the footer text sits at the bottom of the viewport when the content is short, and after the content when it is long. The red error banner stays above the form. Should the live app (`/forgot-password` and the other public pages) drop their page header the same way, or only this page?
@@ -138,3 +141,5 @@ Already in `messages/{th,en}/forgot-password.json` (namespace `forgotPassword`):
 | 33 | 2026-12-15 | Live change copied to draft (uncommitted live changes of 2026-12-15): `page.tsx`: `ParchShell` `backHref` is now `BACK_HOME` (`/draft/landing`); the in-card "กลับไปหน้าเข้าสู่ระบบ" link keeps `?open=1`. Back link and "Whatever" label come from the shared `ParchShell` | Dev via Claude Code |
 | — | 2026-12-15 | Live change, no design impact: Back link 10.5px to 11px in the shared ParchShell; the draft uses the same component, so it already shows it | Dev |
 | — | 2026-12-15 | Live change, no design impact: Header padding in the shared ParchShell now matches the landing header; the draft uses the same component, so it already shows it | Dev |
+| 34 | 2026-12-18 | Live change copied to draft (uncommitted live changes of 2026-12-18): `_mock/copy.ts`: `sampleError` replaced by `errorGeneric`, `errorRateLimited`, `errorNetwork` (th, en); `ForgotState` + Preview options got `errorRate`, `errorNetwork`, `resendLimited`; `page.tsx`: banner text per state, `resendLimited` counts as the success view; `_components/ForgotSuccessCard.tsx`: `resendLimited` starts with the countdown over and the resend fails with `errorRateLimited` under the address card (red `role="alert"`); `_components/ForgotPasswordDialog.tsx` (unused): `sampleError` → `errorGeneric`. Not copied (developer-only): `locale` in the request, countdown start from the server, timer stops at 0, aria attributes, noindex page title, error mapping file. Backend suggestions are in `docs/handoffs/forgot-password/API-TODO.md` | Dev via Claude Code |
+| 35 | 2026-12-18 | Preview panel fits its content on every load: new `_components/DraggablePanel.tsx` (copy of the signup draft's panel; the size is no longer remembered, so it is not stuck at an older, smaller size and the State row is not cut off; content taller than the window scrolls); `page.tsx` imports it instead of signup's. Draft-only tool: the live page is not affected, status stays `promoted` | Designer request via Claude Code ("update the preview panel to be max content when on page load") |

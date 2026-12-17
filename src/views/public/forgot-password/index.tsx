@@ -3,11 +3,11 @@
 import { useRef, useState, FormEvent } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { authService } from "@/api/services/auth.service"
-import { ApiError } from "@/api/client"
 import { Link } from "@/i18n/navigation"
 import { ParchShell, InkDivider, Flourish } from "@/components/Parchment"
 import { routes } from "@/config/routes"
 import ForgotSuccessCard from "./components/ForgotSuccessCard"
+import { cooldownFrom, forgotErrorKey, type ForgotErrorKey } from "./errors"
 
 export default function ForgotPasswordView() {
   const t = useTranslations("forgotPassword")
@@ -15,18 +15,23 @@ export default function ForgotPasswordView() {
   const [email, setEmail] = useState("")
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ForgotErrorKey | null>(null)
+  /** Resend wait from the server's answer, when it sent one (the card has its own default). */
+  const [cooldown, setCooldown] = useState<number | undefined>()
   const emailRef = useRef<HTMLInputElement>(null)
+
+  /** One request for both the form and "resend": the server answers the same whether or not the account exists, and enforces the real cooldown. */
+  const sendLink = async () => cooldownFrom((await authService.forgotPassword({ email, locale: lang }))?.retryAfterSeconds)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
     setLoading(true)
     try {
-      await authService.forgotPassword({ email })
+      setCooldown(await sendLink())
       setSubmitted(true)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("errorGeneric"))
+      setError(forgotErrorKey(err))
     } finally {
       setLoading(false)
     }
@@ -40,10 +45,8 @@ export default function ForgotPasswordView() {
           {submitted ? (
             <ForgotSuccessCard
               email={email}
-              // the same request as the form; the server answers the same whether or not the account exists, and enforces the cooldown
-              onResend={async () => {
-                await authService.forgotPassword({ email })
-              }}
+              cooldownSeconds={cooldown}
+              onResend={sendLink}
               onChangeEmail={() => {
                 setSubmitted(false)
                 requestAnimationFrame(() => emailRef.current?.focus())
@@ -57,8 +60,9 @@ export default function ForgotPasswordView() {
               </InkDivider>
               <p className="mb-6 whitespace-pre-line text-[15px] leading-relaxed text-[#4a3820]">{t("body")}</p>
               {error && (
-                <div role="alert" className="mb-4 border border-[#8a2a1f]/40 bg-red-50/60 p-3 text-left text-[13px] text-[#8a2a1f]">
-                  ⚠️ {error}
+                <div id="forgot-error" role="alert" className="mb-4 border border-[#8a2a1f]/40 bg-red-50/60 p-3 text-left text-[13px] text-[#8a2a1f]">
+                  <span aria-hidden="true">⚠️ </span>
+                  {t(error)}
                 </div>
               )}
 
@@ -74,6 +78,8 @@ export default function ForgotPasswordView() {
                     placeholder={t("emailPlaceholder")}
                     required
                     disabled={loading}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? "forgot-error" : undefined}
                     className="parch-input w-full"
                   />
                 </div>

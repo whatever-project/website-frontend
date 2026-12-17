@@ -10,8 +10,8 @@ route_group: public
 route_path: /forgot-password
 status: promoted
 created: 2026-10-24
-updated: 2026-12-15
-round: 33
+updated: 2026-12-18
+round: 35
 ---
 
 # Design request: ลืมรหัสผ่าน
@@ -23,6 +23,16 @@ round: 33
 - **Related existing page:** /login, /reset-password
 
 ## Request log (newest first)
+
+### Round 35 · 2026-12-18 · Designer via Claude Code
+- "update the previee panel to be max content when on page load, not like attached image" (the attachment: the Preview panel with a scroll bar and the State row cut off)
+
+### Round 34 · 2026-12-18 · Dev via Claude Code
+- "act as a system design analyst, analyse @src/views/public/forgot-password/ , and tell me what works, what could be improved and give suggestions" … "for backend change, put suggestions in the context file for backend to implement. For frontend, you can proceed with the change"
+- Confirmed with the dev: copy the visible changes of the live page into this draft (error wording; the rest is developer-only).
+- Copied from the live page (uncommitted live changes of 2026-12-18):
+  - Two new error messages, in Thai and English: "too many requests, wait a few minutes" and "can't reach the server, check your connection".
+  - Error messages are always in the page's language, never the server's own English text; a failed "send again" shows the "too many requests" message under the address card.
 
 ### Round 33 · 2026-12-15 · Dev via Claude Code
 - "whatever word in the top left corner for every pages should navigate back to the landing page"

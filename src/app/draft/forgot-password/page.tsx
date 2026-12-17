@@ -16,8 +16,8 @@ import {
   writeDeviceParams,
   type DeviceSpec,
 } from "../landing/_components/draft-tools/previewRoute"
-// the signup draft's draggable / resizable panel, reused as-is (round 31)
-import DraggablePanel from "../signup/_components/DraggablePanel"
+// the signup draft's draggable / resizable panel, copied (round 35) so that its size is not remembered: it is as big as its content on every load
+import DraggablePanel from "./_components/DraggablePanel"
 import DevicePreviewHost from "./_components/DevicePreviewHost"
 import {
   FORGOT_PREVIEW_SET_EVENT,
@@ -131,9 +131,13 @@ export default function ForgotPasswordDraft() {
       writeForgotStateParams(p, { view: state, lang })
     })
 
-  const success = state === "success" || state === "resend"
+  const success = state === "success" || state === "resend" || state === "resendLimited"
   const loading = state === "loading"
-  const error = state === "error" ? COPY.sampleError : null
+  const error =
+    state === "error" ? COPY.errorGeneric
+    : state === "errorRate" ? COPY.errorRateLimited
+    : state === "errorNetwork" ? COPY.errorNetwork
+    : null
 
   // Preview host: the real page in a device-sized iframe (all hooks above have already run).
   if (preview.device && !preview.embed) {

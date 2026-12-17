@@ -31,7 +31,7 @@ export default function ForgotSuccessCard({
   onChangeEmail,
 }: {
   lang: DraftLang;
-  /** "success" = resend countdown running, "resend" = countdown already over (draft Preview state). */
+  /** "success" = resend countdown running, "resend" = countdown already over, "resendLimited" = countdown over and "send again" fails with the rate-limit message (draft Preview state). */
   state: ForgotState;
   email: string;
   /** "Wrong email? Change it": the page goes back to the form (the typed address stays in the field). */
@@ -45,6 +45,7 @@ export default function ForgotSuccessCard({
   );
   const [resending, setResending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sendError, setSendError] = useState(false);
   const resendTimer = useRef<number | undefined>(undefined);
   const resendLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
@@ -52,9 +53,10 @@ export default function ForgotSuccessCard({
   useEffect(() => {
     const t = Date.now();
     setNow(t);
-    setResendAt(state === "resend" ? t : t + RESEND_COOLDOWN_SECONDS * 1000);
+    setResendAt(state === "resend" || state === "resendLimited" ? t : t + RESEND_COOLDOWN_SECONDS * 1000);
     setResending(false);
     setSent(false);
+    setSendError(false);
   }, [state]);
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
@@ -69,7 +71,14 @@ export default function ForgotSuccessCard({
     if (resending || resendLeft > 0) return;
     setResending(true);
     setSent(false);
+    setSendError(false);
     resendTimer.current = window.setTimeout(() => {
+      if (state === "resendLimited") {
+        // round 34: the server refused (rate limit): nothing was sent, the clock is not restarted
+        setResending(false);
+        setSendError(true);
+        return;
+      }
       const t = Date.now();
       setNow(t);
       setResendAt(t + RESEND_COOLDOWN_SECONDS * 1000);
@@ -129,9 +138,12 @@ export default function ForgotSuccessCard({
         <div role="status" className="mx-auto min-h-0 w-full max-w-md text-left text-[13px] text-[#4d6b32]">
           {sent && <p className="mt-3">✓ {COPY.resent}</p>}
         </div>
+        <div role="alert" className="mx-auto w-full max-w-md text-left text-[13px] text-[#8a2a1f]">
+          {sendError && <p className="mt-3">✕ {COPY.errorRateLimited}</p>}
+        </div>
 
         {/* 3. resend: plain text, not a button: the question, then "send again" as an underlined link (counting-down / sending text while it cannot be used), then the spam reminder */}
-        <div className="mt-7">
+        <div className="mt-5">
           <p className="text-[13px] text-[#6b5533]">
             {COPY.noEmail}{" "}
             {resending ? (
@@ -154,7 +166,7 @@ export default function ForgotSuccessCard({
         </div>
 
         {/* 4. change email: a secondary text link under a decorative divider */}
-        <div className="mt-7">
+        <div className="mt-5">
           <InkDivider />
           <p className="text-[13px] text-[#6b5533]">
             {COPY.changeBefore}{" "}
