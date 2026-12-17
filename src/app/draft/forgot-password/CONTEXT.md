@@ -4,11 +4,11 @@ status: promoted
 route_group: public
 target_route: /forgot-password
 draft_url: /draft/forgot-password
-round: 32
-updated: 2026-12-13
-live_paths: src/views/public/forgot-password, src/app/[locale]/(public)/forgot-password/page.tsx, src/messages/th/forgot-password.json, src/messages/en/forgot-password.json, src/utils/maskEmail.ts, src/components/Parchment
-live_fingerprint: 00dfc1b0325f
-live_synced: 2026-12-13
+round: 33
+updated: 2026-12-15
+live_paths: src/views/public/forgot-password, src/app/[locale]/(public)/forgot-password/page.tsx, src/messages/th/forgot-password.json, src/messages/en/forgot-password.json, src/components/Parchment, src/utils/maskEmail.ts
+live_fingerprint: 05eeb55075a7
+live_synced: 2026-12-15
 ---
 
 # Forgot password: dev context
@@ -19,7 +19,7 @@ Draft of the **already-live** `/forgot-password` page. Round 1 was a copy of `sr
 ## 2. Files in the draft
 | File | Purpose |
 |---|---|
-| `page.tsx` | Page frame (`ParchShell` with `title=""`, so no page header), the form view and, after submit, the success view, with no card around them; "Preview state (draft only)" switch (idle / loading / error / success / success-can-resend); back link → `/draft/landing?open=1` |
+| `page.tsx` | Page frame (`ParchShell` with `title=""`, so no page header), the form view and, after submit, the success view, with no card around them; "Preview state (draft only)" switch (idle / loading / error / success / success-can-resend); frame back link → `/draft/landing`, in-card back link → `/draft/landing?open=1` |
 | `_components/ForgotSuccessCard.tsx` | The success view (round 8; heading is the main `h1` since round 9): heading, divider, description, address card, resend text with countdown, spam reminder, change-email link; resend mock |
 | `_components/previewBridge.ts` | Dev tool (round 31): this page's device-preview state in the URL (`?view=<state>&lang=`), read / write helpers, host <-> frame event names |
 | `_components/DevicePreviewHost.tsx` | Dev tool (round 31): device preview host (toolbar with Device / Custom size / Language / State + an iframe of this route at the device size) |
@@ -93,7 +93,7 @@ Already in `messages/{th,en}/forgot-password.json` (namespace `forgotPassword`):
 
 ## 9. Assumptions and open questions
 - **Assumed (designer to confirm):** with no card, no page header and no "?" seal, the form view starts straight with the heading; heading font and the body fonts copy the signup verify dialog ("เปลี่ยนอีเมล" state), the heading size is the old page-title size (round 11); the buttons were not changed; the footer text sits at the bottom of the viewport when the content is short, and after the content when it is long. The red error banner stays above the form. Should the live app (`/forgot-password` and the other public pages) drop their page header the same way, or only this page?
-- **Assumed:** the back link and the frame's back button go to `/draft/landing?open=1`, because the login now lives in the landing popup (`?open=1` opens it in development builds); the live app should link to the real login.
+- **Assumed:** the in-card back link goes to `/draft/landing?open=1` (the frame's back link goes to `/draft/landing`), because the login now lives in the landing popup (`?open=1` opens it in development builds); the live app should link to the real login.
 - **Assumed:** the success view has no seal image any more (removed in round 12; rounds 4-11 used the verify dialog's wax seal image). "Increase the width of the border" was read as a thicker border line on the address card (1px → 2px), not a wider card; the card is still `max-w-sm`. The mask keeps the first 2 characters of the name. The resend cooldown (60 s) and the "resent" note are copied from the verification dialog. "เปลี่ยนอีเมล" returns to the form with the address kept.
 - **Open:** may `_components/ForgotPasswordDialog.tsx` (unused) be deleted? (A decision for the designer or dev; nothing was deleted.)
 
@@ -135,3 +135,6 @@ Already in `messages/{th,en}/forgot-password.json` (namespace `forgotPassword`):
 | — | 2026-12-13 | Promoted to live | Dev via Claude Code |
 | — | 2026-12-13 | Live change, no design impact: Back-to-login links now open the landing page with the login dialog (?login=1), as the draft already does; no design impact | Dev |
 | 32 | 2026-12-13 | The reset-link views removed from this draft, now in `draft/reset-password`: `page.tsx` no longer imports or renders the link-expired, new-password and password-changed cards; `_mock/copy.ts`: `ForgotState` and Preview options cut to idle / loading / error / success / resend, the keys `expired*`, `newPw*`, `newPassword`, `confirmPassword`, `passwordPlaceholder`, `passwordRequirements`, `passRules`, `passwordMismatch`, `done*` removed (th, en); deleted `_components/ForgotExpiredCard.tsx`, `ForgotNewPasswordCard.tsx`, `ForgotDoneCard.tsx` (the dev asked for the deletion; identical `Reset*Card` copies are in `draft/reset-password`). Status stays `promoted`: the live page never had these views, so nothing changes there. Docs: §1, §2, §2b, §2d, §4, §5, §6, §8 | Dev request via Claude Code ("update draft/forgot-password folders for reset-password portion since its has its own folder now") |
+| 33 | 2026-12-15 | Live change copied to draft (uncommitted live changes of 2026-12-15): `page.tsx`: `ParchShell` `backHref` is now `BACK_HOME` (`/draft/landing`); the in-card "กลับไปหน้าเข้าสู่ระบบ" link keeps `?open=1`. Back link and "Whatever" label come from the shared `ParchShell` | Dev via Claude Code |
+| — | 2026-12-15 | Live change, no design impact: Back link 10.5px to 11px in the shared ParchShell; the draft uses the same component, so it already shows it | Dev |
+| — | 2026-12-15 | Live change, no design impact: Header padding in the shared ParchShell now matches the landing header; the draft uses the same component, so it already shows it | Dev |

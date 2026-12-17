@@ -122,7 +122,7 @@ export default function PreviewPanel({
         className={`${styles.panel} fixed bottom-3 left-3 z-50 max-w-[calc(100vw-1.5rem)] border border-[#c9ad77] bg-[#f6ecd2]/95 p-3 font-ui text-[12px] text-[#3a2c1a] shadow`}
         onClick={(event) => event.stopPropagation()}
       >
-        <PreviewCollapsible title="Preview state (draft only)">
+        <PreviewCollapsible title="Preview state (draft only)" defaultCollapsed>
         <div className="flex flex-wrap gap-1.5">
           {LOGIN_STATE_OPTIONS.map((option) => (
             <button

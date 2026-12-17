@@ -16,19 +16,19 @@
       "th": "ลืมรหัสผ่าน",
       "en": "Forgot password",
       "state": "synced",
-      "synced": "2026-12-13"
+      "synced": "2026-12-15"
     },
     "landing": {
       "th": "หน้าแรก (Landing)",
       "en": "Landing",
       "state": "synced",
-      "synced": "2026-12-13"
+      "synced": "2026-12-15"
     },
     "reset-password": {
       "th": "รีเซ็ตรหัสผ่าน",
       "en": "Reset password",
       "state": "synced",
-      "synced": "2026-12-13"
+      "synced": "2026-12-15"
     },
     "signup": {
       "th": "สมัครสมาชิก",

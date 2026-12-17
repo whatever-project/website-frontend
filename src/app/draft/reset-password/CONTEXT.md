@@ -4,12 +4,12 @@ status: promoted
 route_group: public
 target_route: /reset-password
 draft_url: /draft/reset-password
-round: 1
-updated: 2026-12-13
+round: 2
+updated: 2026-12-15
 # Sync point (DESIGN-RULES §9). Leave empty: written only by scripts/check-live-drift.mjs (--fingerprint, --accept) once the page is live.
-live_paths: src/views/public/reset-password, src/app/[locale]/(public)/reset-password/page.tsx, src/messages/th/reset-password.json, src/messages/en/reset-password.json, src/utils/maskEmail.ts
-live_fingerprint: 6896b85fb2ae
-live_synced: 2026-12-13
+live_paths: src/views/public/reset-password, src/app/[locale]/(public)/reset-password/page.tsx, src/messages/th/reset-password.json, src/messages/en/reset-password.json, src/components/Parchment, src/utils/maskEmail.ts
+live_fingerprint: 761bc88c5578
+live_synced: 2026-12-15
 ---
 
 # Reset password: dev context
@@ -90,3 +90,6 @@ User actions that will need an endpoint:
 | — | 2026-12-13 | Marked ready-for-dev by dev (designer approval not recorded) | Dev via Claude Code |
 | — | 2026-12-13 | Promoted to live | Dev via Claude Code |
 | — | 2026-12-13 | Live change, no design impact: Back-to-login links now open the landing page with the login dialog (?login=1), as the draft already does; no design impact | Dev |
+| 2 | 2026-12-15 | Live change copied to draft (uncommitted live changes of 2026-12-15): `page.tsx`: `ParchShell` `backHref` is now `BACK_HOME` (`/draft/landing`); the in-card "กลับไปหน้าเข้าสู่ระบบ" links keep `?open=1`. Back link and "Whatever" label come from the shared `ParchShell` | Dev via Claude Code |
+| — | 2026-12-15 | Live change, no design impact: Back link 10.5px to 11px in the shared ParchShell; the draft uses the same component, so it already shows it | Dev |
+| — | 2026-12-15 | Live change, no design impact: Header padding in the shared ParchShell now matches the landing header; the draft uses the same component, so it already shows it | Dev |

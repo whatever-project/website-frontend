@@ -1,6 +1,7 @@
 "use client"
 
 import { DEV_PREVIEW_ENABLED } from "./devPreviewFlag"
+import type { Season } from "../../_utils/assets"
 import type { PreviewSnapshot } from "./previewRoute"
 
 /**
@@ -33,6 +34,8 @@ export const INITIAL_STATUS: PreviewStatus = { ready: false, modalOpen: false, s
 export type PreviewCommand = Partial<PreviewSnapshot> & {
   /** Opens the email-verification dialog in that state (an id from VERIFY_PREVIEW_OPTIONS). Not part of the snapshot / URL. */
   verifyId?: string
+  /** Backdrop season to preview (draft only); null = Auto (the site date). Not part of the snapshot: it travels in the URL (`?season=`). */
+  season?: Season | null
 }
 
 declare global {

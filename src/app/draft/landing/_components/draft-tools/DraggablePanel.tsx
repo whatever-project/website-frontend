@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react"
 
 const STORAGE_KEY = "draft-landing-preview-pos"
-const SIZE_KEY = "draft-landing-preview-size"
 const KEEP_VISIBLE = 48 // px of the panel that must stay on screen
 const MIN_W = 240
 const MIN_H = 110
@@ -12,7 +11,7 @@ const MIN_H = 110
  * Draft-only floating panel that can be dragged out of the way (it covers the form's bottom-left corner). Press on the panel's
  * background or title and drag; buttons, inputs, labels and links keep working normally. The offset is applied as a translate on top of
  * the panel's own fixed position, clamped so the panel can never be dragged off screen, and remembered in localStorage.
- * The grip in the bottom-right corner resizes it (min `MIN_W` x `MIN_H`, never larger than the window); once resized, the content scrolls inside if it no longer fits.
+ * The grip in the bottom-right corner resizes it (min `MIN_W` x `MIN_H`, never larger than the window); once resized, the content scrolls inside if it no longer fits. The size is NOT remembered: on every page load the panel is as big as its content (a remembered small size used to cut the rows off and add a scrollbar); only the position is remembered.
  */
 export default function DraggablePanel({ className, children, onClick }: { className: string; children: ReactNode; onClick?: (event: React.MouseEvent<HTMLDivElement>) => void }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -52,18 +51,6 @@ export default function DraggablePanel({ className, children, onClick }: { class
       if (typeof saved.x === "number" && typeof saved.y === "number") apply(clamp(saved.x, saved.y))
     } catch {}
   }, [apply, clamp])
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(SIZE_KEY)
-      if (!raw) return
-      const saved = JSON.parse(raw) as { w: number; h: number }
-      if (typeof saved.w === "number" && typeof saved.h === "number") {
-        sizeRef.current = saved
-        setSize(saved)
-      }
-    } catch {}
-  }, [])
 
   // Keep it reachable if the window is resized smaller.
   useEffect(() => {
@@ -119,7 +106,6 @@ export default function DraggablePanel({ className, children, onClick }: { class
     resize.current = null
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
     try {
-      localStorage.setItem(SIZE_KEY, JSON.stringify(sizeRef.current))
       localStorage.setItem(STORAGE_KEY, JSON.stringify(offsetRef.current))
     } catch {}
   }

@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { LOGIN_STATE_OPTIONS } from "../../_mock/login"
+import { getSeason, parseSeason, type Season } from "../../_utils/assets"
+import { TIME_ZONE } from "@/i18n/timeZone"
 import { VERIFY_PREVIEW_OPTIONS } from "../../../signup/_mock/verify"
 import DeviceButtons from "./DeviceButtons"
+import SeasonButtons from "./SeasonButtons"
 import { getModeNote } from "./PreviewPanel"
 import { INITIAL_STATUS, PREVIEW_SET_EVENT, PREVIEW_STATUS_EVENT, type PreviewCommand, type PreviewStatus } from "./previewBridge"
 import {
@@ -73,6 +76,9 @@ function HostInner({ device, snapshot }: { device: DeviceSpec; snapshot: Preview
   const [status, setStatus] = useState<PreviewStatus>(INITIAL_STATUS)
   const [reported, setReported] = useState<[number, number] | null>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
+  // Backdrop season (draft only). Kept in `?season=` (the frame is loaded with it, and Desktop / a reload keep it); changes are also sent to the frame.
+  const [siteSeason] = useState<Season>(() => getSeason(new Date(), TIME_ZONE))
+  const [season, setSeason] = useState<Season | null>(() => parseSeason(new URLSearchParams(window.location.search).get("season")))
   const readySeen = useRef(false)
   /**
    * Called by every control that is about to REMOVE this frame (another device, Desktop): empties the iframe first so the embedded page, its
@@ -127,6 +133,11 @@ function HostInner({ device, snapshot }: { device: DeviceSpec; snapshot: Preview
     [send],
   )
 
+  const changeSeason = (next: Season | null) => {
+    setSeason(next)
+    replacePreviewSearch((p) => (next ? p.set("season", next) : p.delete("season")))
+    send({ season: next })
+  }
   const flat = snap.forceFlat || status.sceneError
   const modeNote = getModeNote(flat, status.sceneError)
   const applyCustom = () => {
@@ -159,6 +170,11 @@ function HostInner({ device, snapshot }: { device: DeviceSpec; snapshot: Preview
             Viewport {device.width} × {device.height}px
             {reported && (reported[0] !== device.width || reported[1] !== device.height) ? ` (iframe reports ${reported[0]} × ${reported[1]})` : ""}
           </span>
+        </div>
+
+        <div className={`${rowClass} items-stretch`}>
+          <span className="parch-label mr-1 self-center">Season</span>
+          <SeasonButtons value={season} siteSeason={siteSeason} onSelect={changeSeason} />
         </div>
 
         <div className={rowClass}>

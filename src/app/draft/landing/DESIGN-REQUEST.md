@@ -10,8 +10,8 @@ route_group: public
 route_path: /
 status: promoted
 created: 2026-10-24
-updated: 2026-12-10
-round: 44
+updated: 2026-12-18
+round: 51
 ---
 
 # Design request: หน้าแรก (Landing)
@@ -23,6 +23,40 @@ round: 44
 - **Related existing page:** /login, /signup
 
 ## Request log (newest first)
+
+### Round 51 · 2026-12-18 · Dev via Claude Code
+- "season pills should be shown for other devices too" (understood as: the Season buttons also appear in the device preview toolbar, where a mobile / tablet / laptop size is shown)
+
+### Round 50 · 2026-12-18 · Dev via Claude Code
+- "it should be max content when on page load, not like attached image" (screenshot: the Preview panel opened small, with a scrollbar and the Device / Season rows cut off)
+
+### Round 49 · 2026-12-18 · Dev via Claude Code
+- "don't make the preview panel expandable by default" (understood as: the panel starts collapsed)
+
+### Round 48 · 2026-12-18 · Dev via Claude Code
+- "change the device panel in landing to be the same as the preview panel for login"
+
+### Round 47 · 2026-12-18 · Dev via Claude Code
+- "help me add the mock data for backgroung image changing for each season in the preview panel in the draft page"
+- Confirmed with the dev: the season buttons go in the Device pill at the top of the landing page only (not the login Preview panel), each showing its months and image file. "make sure this new update won't be applied to live page as it's only preview state in draft page".
+
+### Round 46 · 2026-12-15 · Dev via Claude Code
+- "whatever word in the top left corner for every pages should navigate back to the landing page"
+- "change back to home to Back to Welcome Page/กลับสู่หน้าต้อนรับ"
+- Confirmed with the dev: both the "Whatever" name and the top-left back links, going to the landing page without the login popup; live pages only, copied into their drafts.
+- Copied from the live page (uncommitted live changes):
+  - The site name at the top left is a link to the landing page.
+  - In daytime, when the stars are invisible, they are no longer drawn at all.
+
+### Round 45 · 2026-12-14 · Dev via Claude Code
+- Copied from the live page (uncommitted live changes of 2026-12-14, from a system-design review of the landing page):
+  - The backdrop follows the season in the site time zone (spring / summer / autumn / winter pictures, WebP); `?season=<season>` previews one.
+  - The sky (grade, stars, glows) and the time slider fade in once the visitor's clock is known, instead of first showing the server's hour.
+  - `?t=<hour>` really forces the hour now (it used to be overwritten by the live clock).
+  - Full-screen height follows the visible screen on phones (`h-dvh`), so the slider is not under the browser bars.
+  - With "reduce motion" on, the mist, stars, glows and the rise-in of the title stand still.
+  - Backdrop is decorative (`alt=""`); the Real Time button reports on/off and the slider reads its time to screen readers.
+- Dev's answers: backdrop by "both season and time of the day, but currently there's only one version of time (day and the rest were just tinting down). Season would be set by the website timezone"; the night glows (placed for the old village picture): "Keep for now".
 
 ### Marked ready-for-dev by dev · 2026-12-13
 

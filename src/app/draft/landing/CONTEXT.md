@@ -4,11 +4,11 @@ status: promoted
 route_group: public
 target_route: /
 draft_url: /draft/landing
-round: 44
-updated: 2026-12-10
-live_paths: src/views/public/landing, src/app/[locale]/(public)/page.tsx, src/messages/th/landing.json, src/messages/en/landing.json, src/messages/th/login.json, src/messages/en/login.json, src/messages/th/verify-code.json, src/messages/en/verify-code.json, src/components/LoginModal, src/components/VerifyEmailModal
-live_fingerprint: d76945ecc36a
-live_synced: 2026-12-13
+round: 51
+updated: 2026-12-18
+live_paths: src/views/public/landing, src/app/[locale]/(public)/page.tsx, src/messages/th/landing.json, src/messages/en/landing.json, src/components/LanguageSwitcher, src/components/LoginModal, src/messages/th/login.json, src/messages/en/login.json, src/messages/th/verify-code.json, src/messages/en/verify-code.json, src/components/VerifyEmailModal
+live_fingerprint: 6f5a8067ca36
+live_synced: 2026-12-15
 ---
 
 # Landing: dev context
@@ -48,17 +48,17 @@ landing/
       scroll/                       the 3D parchment: scrollLoginAnimation.ts (Three.js engine), useScrollLoginAnimation.ts (hook + preload/release), sheetLayout.ts (paper size formula, shared with the flat card)
       quill/                        QuillFeather.tsx, QuillShadow.tsx (shadow on the paper), QuillBackdropShadow.tsx (shadow on the backdrop, round 36), Quill.module.css (animation + cast shadows), useQuillAnchor.ts (keeps the nib on the sign-up line), useQuillWanted.ts (only from 980px)
   _utils/assets.ts                  every asset URL in one place (the GLB URL is resolved here with new URL(..., import.meta.url))
-  _mock/                            copy.ts (landing copy, TH/EN), login.ts (login copy, preview states)
+  _mock/                            copy.ts (landing copy, TH/EN), login.ts (login copy, preview states), seasons.ts (draft-only Season buttons: label, months, image file)
   _assets/scroll/Parchment_Rolling_Animation.glb   the ONLY runtime model
 public/assets/landing/quill/        midnight-arcane-quill.png
-public/assets/landing-autumn.png    the draft backdrop (the live landing page still uses village.jpg); see "Backdrop image and its crop per viewport"
+public/assets/landing-<season>.webp  the backdrops, one per season (spring, summer, autumn, winter), as on the live page; see "Backdrop image and its crop per viewport"
 ```
 
 ### Device preview (Phase 6A: preview and diagnosis only, no responsive redesign)
 
 Inspect the real landing page and login at mobile / tablet viewport sizes without resizing the browser. Development builds only (`DEV_PREVIEW_ENABLED` in draft-tools/devPreviewFlag.ts, the same rule as the other preview controls); in a production build the URL parameters are ignored and no control is rendered.
 
-- Open: on `/draft/landing` use the **Device** pill at the top (login closed) or the **Device** row of the Preview panel inside the login dialog. Presets: Mobile Small 360 x 800, Mobile Standard 390 x 844, Mobile Large 430 x 932, Tablet 768 x 1024, Tablet Landscape 1024 x 768, Laptop 1366 x 768, Desktop HD 1920 x 1080, plus Custom (width x height, 240-1920). **Desktop** returns to the normal page.
+- Open: on `/draft/landing` use the **Device** row of the Preview panel at the bottom-left (login closed; the same box as the login's panel) or the **Device** row of the Preview panel inside the login dialog. Presets: Mobile Small 360 x 800, Mobile Standard 390 x 844, Mobile Large 430 x 932, Tablet 768 x 1024, Tablet Landscape 1024 x 768, Laptop 1366 x 768, Desktop HD 1920 x 1080, plus Custom (width x height, 240-1920). **Desktop** returns to the normal page.
 - How it works: the URL of the ONE landing route selects the mode (`?device=...` host, `?embed=1` the real page inside the host's iframe, `?open=1&lang=&state=&flat=1` the login selections). The host is a toolbar plus an **iframe of the same route with exactly the device's CSS size**, so real media queries / viewport units respond (a scaled-down desktop page would not). The host does NOT mount the landing page itself, so there is only ever one 3D engine: the one inside the iframe; every device switch builds a fresh iframe (the old one is emptied first). If the viewport is larger than the window the area scrolls; it is never shrunk.
 - Controls (all outside the simulated viewport): Device, Login Open / Close (Close rolls the sheet up like Esc), Lang, Mode (3D scroll / Flat fallback), State (5 preview states). They survive device switches, reloads (URL) and "Desktop".
 - Host <-> iframe: same origin, no postMessage. The host dispatches a CustomEvent on `iframe.contentWindow`; the embedded page dispatches status events on its own window (`previewBridge.ts`). The in-page Preview panel and launcher are not drawn inside the simulated viewport, and the global "Back to Dev Tools" badge is hidden there (embedded page only).
@@ -66,7 +66,7 @@ Inspect the real landing page and login at mobile / tablet viewport sizes withou
 
 ### Backdrop image and its crop per viewport
 
-- File: `public/assets/landing-autumn.png`, 1670 x 941 (16:9). The URL is `BACKDROP_SRC` in `_utils/assets.ts`; `page.tsx` draws it as a full-screen `<img>` with `object-cover`. The spring / summer / winter PNGs of the same size are in `public/assets` but the draft does not use them (the live landing page still uses `village.jpg`).
+- Files: `public/assets/landing-{spring,summer,autumn,winter}.webp`, 1670 x 941 (16:9), the same picture repainted per season (round 45; converted from the PNGs). `BACKDROPS` + `getSeason(date, TIME_ZONE)` in `_utils/assets.ts` pick one from the month in the site time zone (live: `src/views/public/landing/constants.ts`, chosen on the server in `src/app/[locale]/(public)/page.tsx`); `?season=` previews another. `page.tsx` draws it as a full-screen decorative `<img alt="">` with `object-cover` (live: `next/image`).
 - Focus subject: the man on the steps, about x 980 to 1280 of the source (centre about x 1130, 68% across).
 - How the crop works: `object-cover` keeps the full height of the image and crops the sides. `object-position` chooses which slice stays visible; a higher horizontal % moves the image further left, so more of the right side (the man) is shown. Vertical is always 50%. Current rules, on the `<img>` in `page.tsx`:
 
@@ -217,13 +217,14 @@ The file tree with each file's role is under "Current file structure" above. Eve
 | `_components/login-ui/scroll/scrollLoginAnimation.ts`, `useScrollLoginAnimation.ts`, `sheetLayout.ts`, `preloadLoginAssets.ts`, `react-dom-preload.d.ts` | Three.js engine, React hook + preload/release, paper size formula, early preload hints, local type for `react-dom` `preload` |
 | `_components/login-ui/quill/QuillFeather.tsx`, `QuillShadow.tsx`, `QuillBackdropShadow.tsx`, `Quill.module.css`, `useQuillAnchor.ts`, `useQuillWanted.ts` | The quill, its shadow on the paper, its shadow on the backdrop (round 36), animation CSS, anchoring to the sign-up line, only rendered from 980px |
 | `_components/draft-tools/PreviewPanel.tsx`, `PreviewPanel.module.css`, `PreviewCollapse.tsx`, `DraggablePanel.tsx` | Draft-only Preview panel (state / language / mode / device / verification states), collapsible, draggable and resizable (round 36) |
-| `_components/draft-tools/DevicePreviewHost.tsx`, `DevicePreviewLauncher.tsx`, `DeviceButtons.tsx`, `GenericDevicePreview.tsx`, `previewRoute.ts`, `previewBridge.ts`, `devPreviewFlag.ts`, `previewStyles.ts` | Draft-only device preview (also used by `/draft/signup` and, through `GenericDevicePreview`, the other drafts; round 37: `/draft/login` removed from `OWN_PREVIEW_PATHS`, the draft no longer exists) |
+| `_components/draft-tools/DevicePreviewHost.tsx`, `DevicePreviewLauncher.tsx`, `DeviceButtons.tsx`, `SeasonButtons.tsx` (Season buttons shared by the landing Preview panel and the device host, rounds 47-51), `GenericDevicePreview.tsx`, `previewRoute.ts`, `previewBridge.ts`, `devPreviewFlag.ts`, `previewStyles.ts` | Draft-only device preview (also used by `/draft/signup` and, through `GenericDevicePreview`, the other drafts; round 37: `/draft/login` removed from `OWN_PREVIEW_PATHS`, the draft no longer exists) |
 | `_utils/assets.ts` | Every asset URL (GLB via `new URL(..., import.meta.url)`, quill, backdrop) |
 | `_mock/copy.ts`, `_mock/login.ts` | Landing copy (TH/EN, `to12Hour`); login copy (TH/EN), login states, preview options |
+| `_mock/seasons.ts` | Draft-only mock data for the Season buttons of the landing Preview panel: `SEASON_OPTIONS` (label, months, image file taken from `BACKDROPS`) (round 47) |
 | `_assets/scroll/Parchment_Rolling_Animation.glb` | The only runtime model (56 MB, 40 morph targets, one 6 s clip) |
 
 ## 2b. Changes since promotion (what the dev applies to the live page)
-Promoted to live on 2026-12-13 (draft round 44); the live page matches this draft, nothing is pending. Draft-only, not in the live page: the Preview panel, the device preview and the draft-local TH/EN toggle (the live page keeps its own `LanguageSwitcher`). The verify / resend / change-email / username-check calls run on a temporary mock (`src/api/services/auth.mock.ts`) until the backend endpoints ship. Later design rounds list their differences here.
+Promoted to live on 2026-12-13 (draft round 44); the live page matches this draft, nothing is pending. Draft-only, not in the live page: the Preview panel, the device preview, the landing Preview panel with its Device and Season rows (rounds 47-48: `_mock/seasons.ts`, `DevicePreviewLauncher.tsx`, and the `changeSeason` handler in `page.tsx`; nothing to apply to the live page, and the live page gets no season switcher: it picks the season on the server from the date) and the draft-local TH/EN toggle (the live page keeps its own `LanguageSwitcher`). The verify / resend / change-email / username-check calls run on a temporary mock (`src/api/services/auth.mock.ts`) until the backend endpoints ship. Later design rounds list their differences here.
 
 ## 2d. Unused files (dev may delete)
 
@@ -242,7 +243,7 @@ Promoted to live on 2026-12-13 (draft round 44); the live page matches this draf
 | `three` (+ `GLTFLoader`, `EffectComposer`, `RenderPass`, `SSAOPass`, `OutputPass` from `three/examples/jsm`)                                                                  | npm, **newly installed by the designer/dev for this round** | 3D scroll                                                   |
 | `routes`                                                                                                                                                                      | `@/config/routes`                                           | Signup and forgot-password link targets                     |
 | `gallery-btn`, `sun-slider`, `rise-in`, `mist-drift`, `candle-flicker`, `star-twinkle`, `parch-sheet`, `parch-label`, `parch-input`, `parch-check`, `parch-btn`, font classes | `src/styles/globals.css`                                    | Existing scene, form, and type styling                      |
-| `/assets/village.jpg`                                                                                                                                                         | `public/assets/`                                            | Live landing page's backdrop only; the draft uses `landing-autumn.png` (see "Backdrop image and its crop per viewport") |
+| `TIME_ZONE` | `@/i18n/timeZone` | Site time zone (Asia/Bangkok) for the backdrop season (round 45) |
 
 ## 4. New elements (not in the repo before this draft)
 
@@ -260,6 +261,7 @@ Promoted to live on 2026-12-13 (draft round 44); the live page matches this draf
 | Quill backdrop shadow (round 36)    | `_components/login-ui/quill/QuillBackdropShadow.tsx`, `Quill.module.css` | The paper shadow (`QuillShadow`) is clipped to the paper; the part of the quill past the paper needs its own shadow on the backdrop | with the quill |
 | Draggable Preview panel (round 36)  | `_components/draft-tools/DraggablePanel.tsx` | Draft-only: the panel covered the form | no; remove on promotion |
 | Login preview state switch          | `_components/login-ui/LoginModal.tsx`                    | Draft-only control for empty/loading/error/unverified/generic states                                                                                                                                                                           | no; remove on promotion                                                                                  |
+| Season preview buttons (round 47)   | `_components/draft-tools/DevicePreviewLauncher.tsx`, `_mock/seasons.ts`, `page.tsx` (`changeSeason`) | Draft-only: designers had to type `?season=` to see another backdrop. The landing Preview panel (round 48: bottom-left, the same box as the login Preview panel; starts collapsed since round 49: collapsible, draggable, resizable, `DraggablePanel` + `PreviewCollapsible`, position and collapsed state shared with it through localStorage; the size is not remembered, round 50) has a Season row under the Device row: Auto (site date) + Spring / Summer / Autumn / Winter, each with its months and image file; writes `?season=` so it survives reloads and reaches the device-preview iframe | no; remove on promotion (the live page has no switcher) |
 | Draft-local landing language toggle | `page.tsx`, `_mock/copy.ts`                              | Present in the current working copy outside the requested popup scope; shared `LanguageSwitcher` renders nothing on `/draft/*`                                                                                                                 | no; keep the existing live language switch when promoting                                                |
 
 New colours / fonts / spacing / animations / CSS:
@@ -301,8 +303,11 @@ New colours / fonts / spacing / animations / CSS:
 
 | State            | Trigger                                                          | What the draft shows                                                                                                   |
 | ---------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Real time        | default device clock, refresh every 30 s                         | Existing time-of-day scene and "● เวลาจริง"                                                                            |
+| Clock not known  | server render and the first client render                        | Backdrop, mist, title and buttons only; the sky (grade, stars, glows) and the time slider fade in (0.7 s) once the device clock is read (round 45) |
+| Real time        | default device clock, refreshed every 5 s                        | Existing time-of-day scene and "● เวลาจริง"                                                                            |
 | Manual time      | slider or `?t=<hour>`                                            | Existing selected-hour scene and "○ เวลาจริง"                                                                          |
+| Season           | month in the site time zone (`TIME_ZONE`, Asia/Bangkok); `?season=spring\|summer\|autumn\|winter` or the Season buttons in the landing Preview panel and in the device preview toolbar (draft only, rounds 47 and 51; Auto = site date) preview one | That season's backdrop (round 45) |
+| Reduced motion   | OS "reduce motion" setting                                       | Mist, stars, glows and the title rise-in stand still (shared rule in `globals.css`, class `landing-ambient`) (round 45) |
 | Landing language | TH/EN button in the draft | Landing copy switches language; the login dialog opens in the same language (its own TH/EN row in the Preview panel) |
 | Dialog closed    | initial page / tap outside the form (dim area or paper) / Escape | Sheet rolls back up (~1.35 s), then the village scene without login form; focus returns explicitly to the login button |
 | Loading model    | open "เข้าสู่ระบบ"                                               | Dimmed backdrop with a small rolling-paper spinner until the GLB is ready                                              |
@@ -323,6 +328,7 @@ New colours / fonts / spacing / animations / CSS:
 | Mock field        | Type         | Likely API source            | Notes                      |
 | ----------------- | ------------ | ---------------------------- | -------------------------- |
 | `hour`            | number       | browser clock / slider / URL | No API                     |
+| `season`          | `Season`     | site time zone / URL         | No API now; admin-managed backdrops later (see `docs/handoffs/landing/API-TODO.md`) |
 | `lang`            | `DraftLang`  | draft-local UI state         | Landing copy only; no API  |
 | `loginOpen`       | boolean      | local UI state               | No API                     |
 | `usernameOrEmail` | string       | `authService.login`          | Existing login payload     |
@@ -353,6 +359,8 @@ User actions that will need an endpoint:
 - No X button (removed in round 4). Any tap outside the form (dim area or the paper around it, including while the sheet is still unrolling) and Esc close the dialog; taps on the form, the fallback card and the Preview panel do not. Chosen because phones have no Esc and the sheet covers the whole screen there.
 - Round 13 assumptions: the verification dialog is not dismissed by tapping the backdrop (unlike the login sheet) and Esc closes only it first; the mock trigger is an identifier containing "unverified".
 - Round 36 was reconstructed from the code (commits 866fa88 2026-11-25 and 851c307 2026-11-27, no docs round at the time): designer to confirm the fonts, copy and the quill's backdrop shadow.
+- Round 45: month -> season uses northern-hemisphere meteorological seasons (Mar-May spring, Jun-Aug summer, Sep-Nov autumn, Dec-Feb winter), in `_utils/assets.ts` and the live `constants.ts`; designer to confirm the months.
+- Round 45: the four night glows were placed for the old village picture (windows); the seasonal pictures have no windows, so they sit over the rocks and stairs. Kept for now (dev's answer); the design team decides whether to remove them or move one onto the arch.
 - **Open:** none for the requested dialog.
 
 ## 10. Iteration log
@@ -413,3 +421,10 @@ User actions that will need an endpoint:
 | — | 2026-12-13 | Promoted to live | Dev via Claude Code |
 | — | 2026-12-13 | Live change, no design impact: Back-to-login links now open the landing page with the login dialog (?login=1), as the draft already does; no design impact | Dev |
 | — | 2026-12-13 | Live change, no design impact: login.json: removed the keys only the deleted /login page used; no design impact | Dev |
+| 45 | 2026-12-14 | Live change copied to draft (uncommitted live changes of 2026-12-14): `_utils/assets.ts`: `BACKDROP_SRC` replaced by `BACKDROPS` (one WebP per season), `getSeason` (site time zone) and `parseSeason` (`?season=`); `page.tsx`: season backdrop with `alt=""`, `h-dvh`, time state is `now` (device clock, one 5 s ticker) + `manualHour` (slider / `?t=`, which now works), sky layers and footer fade in once the clock is known, `aria-pressed` on Real Time, `aria-valuetext` on the slider, `landing-ambient` on the mist and glows; `_components/landing/Stars.tsx`: `landing-ambient` on each star | Dev via Claude Code |
+| 46 | 2026-12-15 | Live change copied to draft (uncommitted live changes of 2026-12-15): `page.tsx`: the brand label at the top left is a link to `/draft/landing` (hover brightens it); `_components/landing/Stars.tsx`: renders nothing while the stars' opacity is below 0.01 | Dev via Claude Code |
+| 47 | 2026-12-18 | Draft-only preview tool, the landing page itself and the live page are unchanged: `_mock/seasons.ts` (new: `SEASON_OPTIONS` with label, months and image file taken from `BACKDROPS`); `_components/draft-tools/DevicePreviewLauncher.tsx`: second row "Season" in the Device pill (Auto + 4 seasons, months and file on each button; props `season`, `siteSeason`, `onSeasonChange`); `page.tsx`: `changeSeason` sets `seasonOverride` and writes / removes `?season=` (the embed URL copies it, so a device preview shows the same season). Status stays `promoted`: nothing differs from the live page, §2b unchanged | Dev request via Claude Code ("add the mock data for background image changing for each season in the preview panel in the draft page"; "make sure this new update won't be applied to live page") |
+| 48 | 2026-12-18 | Draft-only preview tool, the landing page itself and the live page are unchanged: `_components/draft-tools/DevicePreviewLauncher.tsx`: the small pill at the top is now the same kind of panel as the login dialog's Preview panel: bottom-left, parchment box, `DraggablePanel` + `PreviewCollapsible` (title "Preview (draft only)"), `styles.panel` pop-in from `PreviewPanel.module.css`, rows separated by dividers (Device, Season), max width `sm:max-w-sm` so it does not cover the time slider; position, size and collapsed state are shared with the login panel (same localStorage keys). Props and behaviour of the buttons unchanged; `page.tsx` unchanged. Status stays `promoted`: nothing differs from the live page, §2b unchanged | Dev request via Claude Code ("change the device panel in landing to be the same as the preview panel for login") |
+| 49 | 2026-12-18 | Draft-only preview tool, the landing page itself and the live page are unchanged: the landing Preview panel and the login dialog's Preview panel now start collapsed (a small "Preview" pill) until the designer expands them: `_components/draft-tools/PreviewCollapse.tsx` (`usePreviewCollapsed` / `PreviewCollapsible` take `defaultCollapsed`, default `false`; a choice remembered in localStorage `draft-preview-collapsed` still wins), `DevicePreviewLauncher.tsx` and `PreviewPanel.tsx` pass `defaultCollapsed`. The signup, forgot-password and reset-password drafts use the same component without the prop, so they still start expanded. Status stays `promoted`, §2b unchanged | Dev request via Claude Code ("don't make the preview panel expandable by default") |
+| 50 | 2026-12-18 | Draft-only preview tool, the landing page itself and the live page are unchanged: `_components/draft-tools/DraggablePanel.tsx` no longer restores or stores the panel's SIZE (`draft-landing-preview-size` removed; a small size saved by an earlier resize made the panel open cut off with a scrollbar). On every page load the Preview panel is as big as its content (width still capped at `sm:max-w-sm` on the landing panel); resizing with the grip still works until the next load. The position is still remembered. Applies to the landing panel and the login dialog's Preview panel (same component). Status stays `promoted`, §2b unchanged | Dev request via Claude Code ("it should be max content when on page load, not like attached image") |
+| 51 | 2026-12-18 | Draft-only preview tool, the landing page itself and the live page are unchanged: the Season buttons are now also in the device preview (Mobile / Tablet / Laptop / Desktop HD / Custom): `_components/draft-tools/SeasonButtons.tsx` (new: Auto + 4 seasons with months and file, extracted from `DevicePreviewLauncher.tsx` so both use the same buttons), `DevicePreviewHost.tsx` (a "Season" row in the toolbar over the iframe; the choice is kept in `?season=` and sent to the frame), `previewBridge.ts` (`PreviewCommand.season`, `null` = Auto, not part of the snapshot), `page.tsx` (the embedded page applies `command.season` with `changeSeason`; effect deps `[changeSeason]`). Status stays `promoted`, §2b unchanged | Dev request via Claude Code ("season pills should be shown for other devices too") |

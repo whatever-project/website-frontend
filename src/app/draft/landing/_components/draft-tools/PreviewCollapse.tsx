@@ -8,12 +8,15 @@ const STORAGE_KEY = "draft-preview-collapsed"
  * Collapsed / expanded state of the draft-only "Preview state" panels. Starts expanded (same on the server and the first client render);
  * the choice is remembered in localStorage so it survives reloads and moving between the draft pages that use it.
  */
-export function usePreviewCollapsed(): [boolean, () => void] {
-  const [collapsed, setCollapsed] = useState(false)
+export function usePreviewCollapsed(defaultCollapsed = false): [boolean, () => void] {
+  const [collapsed, setCollapsed] = useState(defaultCollapsed)
 
+  // A remembered choice ("1" collapsed, "0" expanded) wins over the default; with none stored yet the panel starts as `defaultCollapsed`.
   useEffect(() => {
     try {
-      if (localStorage.getItem(STORAGE_KEY) === "1") setCollapsed(true)
+      const stored = localStorage.getItem(STORAGE_KEY)
+      if (stored === "1") setCollapsed(true)
+      else if (stored === "0") setCollapsed(false)
     } catch {}
   }, [])
 
@@ -35,8 +38,8 @@ export function usePreviewCollapsed(): [boolean, () => void] {
  * Usage: <PreviewCollapsible title="Preview state (draft only)">...rows...</PreviewCollapsible> inside the panel's own box
  * (the box keeps its `fixed` position and look; collapsed, it shrinks to the title row).
  */
-export function PreviewCollapsible({ title, children }: { title: string; children: ReactNode }) {
-  const [collapsed, toggle] = usePreviewCollapsed()
+export function PreviewCollapsible({ title, children, defaultCollapsed = false }: { title: string; children: ReactNode; defaultCollapsed?: boolean }) {
+  const [collapsed, toggle] = usePreviewCollapsed(defaultCollapsed)
   const bodyId = useId()
   return (
     <>

@@ -10,8 +10,8 @@ route_group: public
 route_path: /reset-password
 status: promoted
 created: 2026-12-13
-updated: 2026-12-13
-round: 1
+updated: 2026-12-15
+round: 2
 ---
 
 # Design request: รีเซ็ตรหัสผ่าน
@@ -23,6 +23,14 @@ round: 1
 - **Related existing page:** /forgot-password, /login
 
 ## Request log (newest first)
+
+### Round 2 · 2026-12-15 · Dev via Claude Code
+- "whatever word in the top left corner for every pages should navigate back to the landing page"
+- "change back to home to Back to Welcome Page/กลับสู่หน้าต้อนรับ"
+- Confirmed with the dev: both the "Whatever" name and the top-left back links, going to the landing page without the login popup; live pages only, copied into their drafts.
+- Copied from the live page (uncommitted live changes):
+  - The top-left back link reads "Back to Welcome Page" / "กลับสู่หน้าต้อนรับ" and goes to the landing page without the login popup.
+  - The "Whatever" name at the top right is a link to the landing page (hidden on phones).
 
 ### Marked ready-for-dev by dev · 2026-12-13
 

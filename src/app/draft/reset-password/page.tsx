@@ -13,6 +13,8 @@ import ResetExpiredCard from "./_components/ResetExpiredCard"
 
 /** "Back to login": the login is the popup on the draft landing page (?open=1 opens it in development builds). */
 const BACK_TO_LOGIN = `${DRAFT_PREFIX}/landing?open=1`
+/** The top-left "back to welcome page" link: the landing page without the login dialog. */
+const BACK_HOME = `${DRAFT_PREFIX}/landing`
 
 /** Type and layout of the cards: copied from the forgot-password draft (its FORGOT_CSS), class names renamed to .reset-*. */
 const RESET_CSS = `
@@ -71,7 +73,7 @@ export default function ResetPasswordDraft() {
   return (
     <>
       {/* title="" hides the shell's page header: each card's own heading is the main header */}
-      <ParchShell title="" backHref={BACK_TO_LOGIN} fill>
+      <ParchShell title="" backHref={BACK_HOME} fill>
         <style>{RESET_CSS}</style>
         <div lang={lang} className="reset-page relative z-20 mx-auto w-full max-w-[38rem] px-6 pt-12 pb-14">
           <div className="reset-view text-center">

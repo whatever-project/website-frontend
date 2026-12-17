@@ -13,7 +13,8 @@ import { preloadScrollLogin, releaseScrollLogin } from "./_components/login-ui/s
 import { preloadLoginAssets } from "./_components/login-ui/scroll/preloadLoginAssets";
 import sliderStyles from "./_components/landing/TimeSlider.module.css";
 import { COPY_BY_LANG, type DraftLang } from "./_mock/copy";
-import { BACKDROP_SRC } from "./_utils/assets";
+import { BACKDROPS, getSeason, parseSeason, type Season } from "./_utils/assets";
+import { TIME_ZONE } from "@/i18n/timeZone";
 import DevicePreviewHost from "./_components/draft-tools/DevicePreviewHost";
 import DevicePreviewLauncher from "./_components/draft-tools/DevicePreviewLauncher";
 import { DEV_PREVIEW_ENABLED } from "./_components/draft-tools/devPreviewFlag";
@@ -46,14 +47,24 @@ export default function LandingDraftRoute() {
   return <LandingDraft embed={route.embed} />;
 }
 
-function LandingDraft({ embed }: { embed: boolean }) {
-  const nowHour = () => {
-    const d = new Date();
-    return d.getHours() + d.getMinutes() / 60;
-  };
+/** 14.5 -> "14:30" (rounded to the minute first, so float steps do not come out one minute short). */
+function hourToClock(hour: number) {
+  const minutes = Math.round(hour * 60) % (24 * 60);
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
 
-  const [hour, setHour] = useState(nowHour());
-  const [live, setLive] = useState(true);
+/** Hour shown before the visitor's clock is known (server render): only places the slider, which is hidden until then. */
+const FALLBACK_HOUR = 12;
+
+function LandingDraft({ embed }: { embed: boolean }) {
+  // Backdrop season from the site time zone (as the live page does on the server); `?season=winter` previews another one.
+  const [siteSeason] = useState<Season>(() => getSeason(new Date(), TIME_ZONE));
+  const [seasonOverride, setSeasonOverride] = useState<Season | null>(null);
+  // Device clock: null on the server and the first client render, so nothing that depends on the visitor's hour is drawn until the
+  // browser has read its own clock.
+  const [now, setNow] = useState<Date | null>(null);
+  // Hour picked with the slider or `?t=`; null = live (follows `now`).
+  const [manualHour, setManualHour] = useState<number | null>(null);
   const [lang, setLang] = useState<DraftLang>("th");
   const COPY = COPY_BY_LANG[lang];
   const [loginOpen, setLoginOpen] = useState(false);
@@ -63,6 +74,13 @@ function LandingDraft({ embed }: { embed: boolean }) {
     // On the normal page the preview selections carried over from a device preview apply to that one opening only.
     if (!parsePreviewRoute(window.location.search).embed) setCurrentSnapshot(null);
     window.requestAnimationFrame(() => loginButtonRef.current?.focus());
+  }, []);
+
+  // Draft-only Season buttons (Device pill): preview another backdrop. Written to `?season=` so it survives a reload and reaches the
+  // device-preview iframe (the embed URL copies the query string); null = Auto (season of the site date).
+  const changeSeason = useCallback((next: Season | null) => {
+    setSeasonOverride(next);
+    replacePreviewSearch((p) => (next ? p.set("season", next) : p.delete("season")));
   }, []);
 
   // Developer device preview only (a no-op in a production build and on a plain /draft/landing URL).
@@ -81,6 +99,7 @@ function LandingDraft({ embed }: { embed: boolean }) {
       const stop = listenPreviewCommands((command) => {
         mergeCurrentSnapshot(command);
         if (command.loginOpen === true) setLoginOpen(true);
+        if (command.season !== undefined) changeSeason(command.season);
       });
       return () => {
         window.clearTimeout(open);
@@ -99,7 +118,7 @@ function LandingDraft({ embed }: { embed: boolean }) {
       }, 0);
       return () => window.clearTimeout(apply);
     }
-  }, []);
+  }, [changeSeason]);
 
   // Build the login parchment (download, parse, GPU upload), decode the quill and load the login fonts as soon as the browser is idle
   // (at most 1 s after mount), so it is ready before the visitor clicks Login. Waiting for idle keeps it out of the first paint.
@@ -115,52 +134,44 @@ function LandingDraft({ embed }: { embed: boolean }) {
   // Free the warm WebGL context (and its GPU memory) when the landing page unmounts.
   useEffect(() => releaseScrollLogin, []);
 
-  // `?t=<hour>` forces a time of day (handy for designers: /draft/landing?t=21)
+  // `?t=<hour>` forces a time of day (designers: /draft/landing?t=21); `?season=<season>` previews another backdrop.
+  // The clock below never writes the hour (the live hour is derived from `now`), so it cannot overwrite the forced one.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const forced = parseFloat(params.get("t") ?? "");
-    if (Number.isFinite(forced)) {
-      setHour(((forced % 24) + 24) % 24);
-      setLive(false);
-    }
+    if (Number.isFinite(forced)) setManualHour(((forced % 24) + 24) % 24);
+    setSeasonOverride(parseSeason(params.get("season")));
   }, []);
 
+  // One ticker for the Real Time label and the live sky.
   useEffect(() => {
-    if (!live) return;
-    const id = setInterval(() => setHour(nowHour()), 30_000);
-    setHour(nowHour());
-    return () => clearInterval(id);
-  }, [live]);
-
-  // Device clock for the toggle label. Starts empty so server and first client render match.
-  const [clock, setClock] = useState("");
-  useEffect(() => {
-    const tick = () => {
-      const d = new Date();
-      setClock(
-        `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
-      );
-    };
+    const tick = () => setNow(new Date());
     tick();
     const id = setInterval(tick, 5_000);
     return () => clearInterval(id);
   }, []);
 
-  const ts = getTimeState(hour);
+  const live = manualHour === null;
+  const liveHour = now ? now.getHours() + now.getMinutes() / 60 : null;
+  const hour = manualHour ?? liveHour; // null until the device clock is known
+  const ready = hour !== null;
+  const sliderHour = hour ?? FALLBACK_HOUR;
+  const ts = getTimeState(sliderHour);
+  const clock = now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "";
 
   return (
-    <div lang={lang} className="landing-typography relative h-screen w-full overflow-hidden bg-[#10131f] select-none">
-      {/* village backdrop */}
+    <div lang={lang} className="landing-typography relative h-dvh w-full overflow-hidden bg-[#10131f] select-none">
+      {/* backdrop, one per season: decorative (the title carries the meaning) */}
       <img
-        src={BACKDROP_SRC}
-        alt="Whatever Village"
+        src={BACKDROPS[seasonOverride ?? siteSeason]}
+        alt=""
         className="absolute inset-0 h-full w-full object-cover max-sm:object-[74%_50%] sm:max-[979px]:object-[65%_50%]"
         draggable={false}
       />
 
       {/* drifting mist layers */}
       <div
-        className="pointer-events-none absolute inset-x-[-10%] bottom-0 h-[38vh] opacity-40 mix-blend-screen"
+        className="landing-ambient pointer-events-none absolute inset-x-[-10%] bottom-0 h-[38vh] opacity-40 mix-blend-screen"
         style={{
           background:
             "radial-gradient(60% 100% at 30% 100%, rgba(200,220,255,.35), transparent 70%), radial-gradient(50% 100% at 75% 100%, rgba(210,225,255,.28), transparent 70%)",
@@ -168,44 +179,51 @@ function LandingDraft({ embed }: { embed: boolean }) {
         }}
       />
 
-      {/* time-of-day colour grade */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-all duration-1000"
-        style={{ background: ts.grade }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 transition-all duration-1000"
-        style={{ background: ts.wash }}
-      />
+      {/* Everything that depends on the visitor's hour: hidden until the device clock is known, then fades in once. */}
+      <div className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+        {ready && (
+          <>
+            {/* time-of-day colour grade */}
+            <div
+              className="pointer-events-none absolute inset-0 transition-all duration-1000"
+              style={{ background: ts.grade }}
+            />
+            <div
+              className="pointer-events-none absolute inset-0 transition-all duration-1000"
+              style={{ background: ts.wash }}
+            />
 
-      {/* stars */}
-      <Stars opacity={ts.stars} />
+            {/* stars */}
+            <Stars opacity={ts.stars} />
 
-      {/* warm window glows at night */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-1000"
-        style={{ opacity: ts.windowGlow }}
-      >
-        {[
-          { l: "56%", t: "62%", s: 90 },
-          { l: "79%", t: "66%", s: 120 },
-          { l: "87%", t: "60%", s: 80 },
-          { l: "41%", t: "70%", s: 70 },
-        ].map((w, i) => (
-          <div
-            key={i}
-            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{
-              left: w.l,
-              top: w.t,
-              width: w.s,
-              height: w.s,
-              background:
-                "radial-gradient(circle, rgba(255,178,80,.55) 0%, rgba(255,150,50,.22) 45%, transparent 70%)",
-              animation: `candle-flicker ${3 + i * 1.3}s ease-in-out ${i * 0.7}s infinite`,
-            }}
-          />
-        ))}
+            {/* warm window glows at night */}
+            <div
+              className="pointer-events-none absolute inset-0 transition-opacity duration-1000"
+              style={{ opacity: ts.windowGlow }}
+            >
+              {[
+                { l: "56%", t: "62%", s: 90 },
+                { l: "79%", t: "66%", s: 120 },
+                { l: "87%", t: "60%", s: 80 },
+                { l: "41%", t: "70%", s: 70 },
+              ].map((w, i) => (
+                <div
+                  key={i}
+                  className="landing-ambient absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  style={{
+                    left: w.l,
+                    top: w.t,
+                    width: w.s,
+                    height: w.s,
+                    background:
+                      "radial-gradient(circle, rgba(255,178,80,.55) 0%, rgba(255,150,50,.22) 45%, transparent 70%)",
+                    animation: `candle-flicker ${3 + i * 1.3}s ease-in-out ${i * 0.7}s infinite`,
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* bottom vignette */}
@@ -213,14 +231,21 @@ function LandingDraft({ embed }: { embed: boolean }) {
 
       {/* Developer device preview (dev builds only, normal page only, hidden while the login is open: its Preview panel has the same buttons).
           In the embedded page the host's own "Back to Dev Tools" badge is hidden so the simulated viewport shows the page, not dev chrome. */}
-      {!embed && !loginOpen && <DevicePreviewLauncher snapshot={{ ...DEFAULT_SNAPSHOT, uiLang: lang }} />}
+      {!embed && !loginOpen && (
+        <DevicePreviewLauncher
+          snapshot={{ ...DEFAULT_SNAPSHOT, uiLang: lang }}
+          season={seasonOverride}
+          siteSeason={siteSeason}
+          onSeasonChange={changeSeason}
+        />
+      )}
       {embed && <style>{`a[href="/draft/dev-tools"] { display: none !important; }`}</style>}
 
       {/* top bar */}
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 sm:px-10">
-        <div data-typo="brand" className="text-[11px] tracking-[0.5em] text-amber-100/80 uppercase">
+        <Link href={`${DRAFT_PREFIX}/landing`} data-typo="brand" className="text-[11px] tracking-[0.5em] text-amber-100/80 uppercase transition hover:text-amber-100">
           {COPY.whatever}
-        </div>
+        </Link>
         {/* Draft-local toggle: the shared LanguageSwitcher renders nothing on /draft/*, so it swaps mock copy instead */}
         <button
           type="button"
@@ -302,14 +327,18 @@ function LandingDraft({ embed }: { embed: boolean }) {
         </div>
       </main>
 
-      {/* time scrubber */}
-      <footer className="absolute inset-x-0 bottom-0 z-20 px-6 pb-7 sm:px-10">
+      {/* time scrubber (fades in with the sky: its position and icon depend on the visitor's hour) */}
+      <footer
+        className={`absolute inset-x-0 bottom-0 z-20 px-6 pb-7 transition-opacity duration-700 sm:px-10 ${ready ? "opacity-100" : "opacity-0"}`}
+      >
         <div className="mx-auto flex max-w-xl flex-col gap-2">
           {/* relative z-10: stays above the slider's enlarged click area, which reaches a few px up */}
           <div data-typo="realtime" className="relative z-10 flex items-center justify-center text-[10px] font-light tracking-[0.25em] text-amber-100/40 uppercase">
             <button
               type="button"
-              onClick={() => setLive((v) => !v)}
+              aria-pressed={live}
+              // Turning live off keeps the sky where it is; turning it on follows the device clock again.
+              onClick={() => setManualHour(live ? (liveHour ?? FALLBACK_HOUR) : null)}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1 transition ${
                 live
                   ? "text-amber-100/90"
@@ -325,26 +354,24 @@ function LandingDraft({ embed }: { embed: boolean }) {
               min={0}
               max={24}
               step={0.05}
-              value={hour}
-              onChange={(e) => {
-                setLive(false);
-                setHour(parseFloat(e.target.value));
-              }}
+              value={sliderHour}
+              onChange={(e) => setManualHour(parseFloat(e.target.value))}
               className={`sun-slider ${sliderStyles.timeSlider}`}
               aria-label={COPY.timeLabel}
+              aria-valuetext={hourToClock(sliderHour)}
             />
             {/* Icon follows the thumb: sun 06:00-18:00, moon 18:01-05:59 */}
-            {hour >= 6 && hour <= 18 ? (
+            {sliderHour >= 6 && sliderHour <= 18 ? (
               <MdSunny
                 aria-hidden
                 className={`${sliderStyles.icon} ${sliderStyles.sun}`}
-                style={{ "--pos": hour / 24 } as CSSProperties}
+                style={{ "--pos": sliderHour / 24 } as CSSProperties}
               />
             ) : (
               <BsMoonStarsFill
                 aria-hidden
                 className={`${sliderStyles.icon} ${sliderStyles.moon}`}
-                style={{ "--pos": hour / 24 } as CSSProperties}
+                style={{ "--pos": sliderHour / 24 } as CSSProperties}
               />
             )}
           </div>

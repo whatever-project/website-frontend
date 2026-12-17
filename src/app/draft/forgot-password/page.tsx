@@ -30,6 +30,8 @@ import ForgotSuccessCard from "./_components/ForgotSuccessCard"
 
 /** "Back to login in": the login is the popup on the draft landing page (?open=1 opens it in development builds). */
 const BACK_TO_LOGIN = `${DRAFT_PREFIX}/landing?open=1`
+/** The top-left "back to welcome page" link: the landing page without the login dialog. */
+const BACK_HOME = `${DRAFT_PREFIX}/landing`
 
 /**
  * Type for the content: card titles in Jim Thompson like the signup form card's title (.forgot-card-title, below; since round 23 both views are cards),
@@ -147,7 +149,7 @@ html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; width: 0; height: 0; }`}</style>
       )}
       {/* title="" hides the shell's page header: the content's own heading is the main header (round 9) */}
-      <ParchShell title="" backHref={BACK_TO_LOGIN}>
+      <ParchShell title="" backHref={BACK_HOME}>
         <style>{FORGOT_CSS}</style>
         <div lang={lang} className="forgot-page relative z-20 mx-auto w-full max-w-[38rem] px-6 pt-12 pb-14">
           <div className="forgot-view text-center">
